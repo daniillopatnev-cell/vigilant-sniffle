@@ -1,0 +1,39 @@
+{
+  "styles": [
+    "styles/base.css",
+    "styles/header.css",
+    "styles/home.css",
+    "styles/covers.css",
+    "styles/aside.css",
+    "styles/master.css",
+    "styles/history.css",
+    "styles/drawer.css",
+    "styles/modal.css",
+    "styles/portraits.css",
+    "styles/gallery.css",
+    "styles/drawer-article.css",
+    "styles/music.css",
+    "styles/chat.css",
+    "styles/responsive.css"
+  ],
+  "scripts": [
+    "js/i18n.js",
+    "data/masters.js",
+    "data/terms.js",
+    "data/catalog.js",
+    "js/i18n-extra.js",
+    "data/portraits.js",
+    "data/gallery.js",
+    "data/terms-extended.js",
+    "js/state.js",
+    "js/media.js",
+    "js/ai.js",
+    "js/render.js",
+    "data/tracks.js",
+    "js/music.js",
+    "js/chat.js",
+    "js/notes.js",
+    "js/actions.js",
+    "js/start.js"
+  ]
+}

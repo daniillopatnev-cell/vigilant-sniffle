@@ -1,0 +1,152 @@
+/* =====================================================================
+   ДЕЙСТВИЯ
+   ===================================================================== */
+function addPage(id,viaAI){
+  if(S.pages.some(p=>p.id===id)){current=id;view="page";render();return}
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:""});
+  log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
+}
+function findLocal(name){
+  const q=norm(name); if(!q) return null;
+  for(const [id,m] of Object.entries(M)) for(const l of Object.keys(LANGS)){const n=m[l].name;if(norm(n)===q||n.toLowerCase().split(/\s+/).some(w=>norm(w)===q))return id}
+  return null;
+}
+function addCustom(name,disc,viaAI,genre){
+  name=name.trim();
+  const local=findLocal(name); if(local){addPage(local,viaAI);return}
+  const dup=S.pages.find(p=>p.custom&&Object.values(p.custom.i18n||{}).concat([{name:p.custom.seedName}]).some(x=>x?.name?.toLowerCase()===name.toLowerCase()));
+  if(dup){current=dup.id;view="page";render();return}
+  const id="custom-"+Date.now();
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{}}});
+  log(viaAI?"aiSuggest":"add",{id,name}); save();
+  current=id; view="page"; confirmRemove=false; render();
+}
+function setLang(l){
+  if(!LANGS[l]||l===LANG) return;
+  LANG=l; try{localStorage.setItem("folio-lang",l)}catch{}
+  if(aiSug&&aiSug!=="loading"&&aiSug.lang!==LANG) aiSug=null;
+  render(true); renderDrawer();
+}
+
+const THEME_KEY="folio-theme";
+try{const th=localStorage.getItem(THEME_KEY);if(th==="dark"||th==="light")document.documentElement.dataset.theme=th}catch{}
+function toggleTheme(){
+  const root=document.documentElement;
+  const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme=dark?"light":"dark";
+  try{localStorage.setItem(THEME_KEY,root.dataset.theme)}catch{}
+}
+
+const modal=document.getElementById("modal"), mname=document.getElementById("mname"), msugg=document.getElementById("msugg");
+let modalGenre=null;
+/* направления, которые есть у мастеров выбранной области */
+const modalGenres=d=>sortGenres([...Object.values(M).filter(m=>m.disc===d).map(m=>m.term),...CATALOG.filter(c=>c.d===d).map(c=>c.g)]);
+function renderModalFilters(){
+  document.getElementById("m-area").textContent=t("mArea");
+  document.getElementById("m-genre").textContent=t("movement");
+  document.getElementById("mdisc").innerHTML=["art","lit","music"].map(d=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${d===modalDisc}">${t("disc_"+d)}</button>`).join("");
+  document.getElementById("mgenre").innerHTML=[`<button type="button" class="chip sm" data-g="" aria-pressed="${!modalGenre}">${t("all")}</button>`,
+    ...modalGenres(modalDisc).map(g=>`<button type="button" class="chip sm" data-g="${g}" aria-pressed="${g===modalGenre}">${esc(genreName(g))}</button>`)].join("");
+}
+function fillSugg(auto){
+  const raw=mname.value.trim(), q=norm(raw);
+  // если имя узнано — сразу выбрать его область
+  if(auto&&q){
+    const known=findLocal(raw), c=known?null:findCatalog(raw), d=known?M[known].disc:c?.d;
+    if(d&&d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}
+  }
+  const owned=new Set(S.pages.map(p=>p.id));
+  const ownedNames=new Set(S.pages.map(p=>norm(info(p).name)));
+  const hit=n=>!q||norm(n).includes(q);
+  // без запроса — мастера выбранной области и направления; с запросом — поиск по всем
+  const fits=(d,g)=>q?true:(d===modalDisc&&(!modalGenre||g===modalGenre));
+  const built=Object.keys(M).filter(k=>!owned.has(k)&&fits(M[k].disc,M[k].term)&&Object.keys(LANGS).some(l=>hit(M[k][l].name)));
+  const cat=CATALOG.map((c,i)=>({c,i})).filter(({c})=>fits(c.d,c.g)&&!ownedNames.has(norm(c[LANG]))&&[c.ru,c.uk,c.en].some(hit));
+  if(auto&&q){const ds=new Set([...built.map(k=>M[k].disc),...cat.map(({c})=>c.d)]);
+    if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
+  const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}"><span class="nm">${esc(M[k][LANG].name)}<span class="tag">${esc(genreName(M[k].term))}</span></span><span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
+    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catAI")}</span></button>`)].slice(0,q?10:40);
+  msugg.innerHTML=rows.length?rows.join(""):(q?"":`<p class="mhint" style="padding:8px 12px">${t("mNoMore")}</p>`);
+}
+mname.addEventListener("input",()=>fillSugg(true));
+document.getElementById("mdisc").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;modalDisc=b.dataset.d;modalGenre=null;renderModalFilters();fillSugg(false)});
+document.getElementById("mgenre").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;modalGenre=b.dataset.g||null;renderModalFilters();fillSugg(false)});
+document.getElementById("mform").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=mname.value.trim(); if(!name){mname.focus();return}
+  modal.close();
+  const c=findLocal(name)?null:findCatalog(name);
+  addCustom(c?c[LANG]:name,c?c.d:modalDisc,false,c?.g);
+});
+
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-action]"); if(!b) return;
+  const a=b.dataset.action;
+  if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
+  if(a==="mp-toggle"){if(P)P.playing?pause():resume();return}
+  if(a==="mp-prev"){stepTrack(-1);return}
+  if(a==="mp-next"){stepTrack(1);return}
+  if(a==="mp-close"){stopTrack();return}
+  if(a==="mp-open"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render();setTimeout(()=>document.querySelector(".listen")?.scrollIntoView({behavior:"smooth",block:"center"}),50);return}
+  if(a==="notes-size"){stepNoteH(+b.dataset.d);return}
+  if(a==="chat-q"){chatAsk(current,b.textContent);return}
+  if(a==="chat-note"){chatToNotes(+b.dataset.k);return}
+  if(a==="chat-clear"){chatConfirm=true;renderChat(current);return}
+  if(a==="chat-clear-no"){chatConfirm=false;renderChat(current);return}
+  if(a==="chat-clear-yes"){const p=S.pages.find(x=>x.id===current);if(p){p.chat=[];save()}chatConfirm=false;delete chatErr[current];renderChat(current);return}
+  if(a==="lightbox"){lbOpen(b.closest("[data-gal]").dataset.gal,b.dataset.k);return}
+  if(a==="lb-close"){lbClose();return}
+  if(a==="lb-prev"){lbStep(-1);return}
+  if(a==="lb-next"){lbStep(1);return}
+  if(a==="lb-zoom"){if(lbSwiped)return;LB.zoom=!LB.zoom;renderLB();return}
+  if(a==="gal-prev"){galGo(galIndex()-1);return}
+  if(a==="gal-next"){galGo(galIndex()+1);return}
+  if(a==="gal-go"){galGo(+b.dataset.k);return}
+  if(a==="term"){e.preventDefault();openTerm(b.dataset.term,b.dataset.label,b.dataset.disc);return}
+  if(a==="term-close"){closeTerm();return}
+  if(a==="term-retry"){const k=termOpen.key+":"+LANG;delete termErr[k];renderDrawer();return}
+  if(a==="person"){closeTerm();addPage(b.dataset.id);return}
+  if(a==="theme"){toggleTheme()}
+  else if(a==="lang"){setLang(b.dataset.lang)}
+  else if(a==="nav"){view=b.dataset.view;confirmRemove=false;render()}
+  else if(a==="filter"){filter=b.dataset.f;gfilter=null;render(true)}
+  else if(a==="gfilter"){gfilter=b.dataset.g||null;render(true)}
+  else if(a==="openpage"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render()}
+  else if(a==="open"){mname.value="";modalGenre=null;renderModalFilters();fillSugg(false);modal.showModal();mname.focus()}
+  else if(a==="close"){modal.close()}
+  else if(a==="pick"){modal.close();addPage(b.dataset.id)}
+  else if(a==="pick-cat"){const c=CATALOG[+b.dataset.i];modal.close();addCustom(c[LANG],c.d,false,c.g)}
+  else if(a==="ai-pick"){
+    if(!sample){const s=suggestion();modal.close();if(s)addPage(s.id,true);else toast(t("tAllOwned"));return}
+    b.disabled=true;b.textContent=t("mAIbusy");
+    try{const s=await aiSuggest(modalDisc,modalGenre);modal.close();addCustom(s.name,s.disc,true,modalGenre&&s.disc===modalDisc?modalGenre:undefined);if(s.why)toast(s.why)}
+    catch(err){toast(aiErr(err))}
+    finally{b.disabled=false;b.textContent=t("mAI")}
+  }
+  else if(a==="adopt"){aiQueue=0;addPage(b.dataset.id,true)}
+  else if(a==="next"){aiQueue++;render(true)}
+  else if(a==="ask-ai"){askAI()}
+  else if(a==="adopt-ai"){const s=aiSug;aiSug=null;addCustom(s.name,s.disc,true)}
+  else if(a==="build"){buildPage(current,LANG)}
+  else if(a==="more"){moreFacts(current)}
+  else if(a==="read"){const p=S.pages.find(x=>x.id===current);const k=b.dataset.k;p.read[k]=!p.read[k];
+    if(p.read[k]){const n=info(p).name;log("study",{id:p.id,name:n,k});if(pct(p)===100){log("full",{id:p.id,name:n});toast(t("tFull"))}}
+    save();render(true)}
+  else if(a==="remove"){confirmRemove=true;render(true)}
+  else if(a==="remove-no"){confirmRemove=false;render(true)}
+  else if(a==="remove-yes"){const p=S.pages.find(x=>x.id===current);const n=p?info(p).name:"";S.pages=S.pages.filter(x=>x.id!==current);if(p)log("removed",{name:n});confirmRemove=false;save();view="home";render();toast(t("tRemoved"))}
+});
+document.addEventListener("keydown",e=>{
+  if(LB){
+    if(e.key==="Escape"){lbClose();e.preventDefault()}
+    else if(e.key==="ArrowRight"){lbStep(1);e.preventDefault()}
+    else if(e.key==="ArrowLeft"){lbStep(-1);e.preventDefault()}
+    else if(e.key==="+"||e.key==="="||e.key==="z"){LB.zoom=!LB.zoom;renderLB()}
+    return;
+  }
+  if(e.target?.id==="galTrack"&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();galGo(galIndex()+(e.key==="ArrowRight"?1:-1));return}
+  if(e.key==="Escape"&&termOpen){closeTerm();return}
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[role="button"][data-action]')){e.preventDefault();e.target.click()}
+});
+document.addEventListener("input",e=>{if(e.target.dataset.action==="notes"){const p=S.pages.find(x=>x.id===current);if(p){p.notes=e.target.value;save()}}});
+

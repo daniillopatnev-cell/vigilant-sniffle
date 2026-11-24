@@ -81,6 +81,11 @@
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;cursor:pointer}
   .card:hover{transform:translateY(-2px);box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
+  .qrow{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;flex-wrap:wrap}
+  .qsearch{flex:1;min-width:200px;max-width:360px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:14px;color:var(--ink)}
+  .qsearch:focus{outline:none;border-color:var(--accent)}
+  .qnone{font-size:13px;color:var(--muted)}
+  .card[hidden]{display:none}
   /* covers: painting / book / vinyl */
   .cv{--s:112px;position:relative;height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .cv-art{background:#2A2622}
@@ -341,24 +346,69 @@
   .drawer{width:min(500px,100%)}
   .drawer>*{flex-shrink:0}
 
-  /* музыка */
+  /* музыка: фрагменты на странице композитора */
   .listen{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
   .listen h4{margin-bottom:2px}
-  .track{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,background .2s}
+  .track{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,background .2s}
   .track.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
-  .play{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:14px;letter-spacing:-2px}
-  .track.on .play{background:var(--accent);color:#fff}
+  .play,.mp-play{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;position:relative;flex-shrink:0;transition:transform .15s}
+  .play:active,.mp-play:active{transform:scale(.94)}
+  .play svg,.mp-play svg{width:20px;height:20px}
+  .track.on .play,.mp-play{background:var(--accent);color:#fff}
+  .play.loading svg,.mp-play.loading svg{opacity:0}
+  .play.loading::after,.mp-play.loading::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .tinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
   .tinfo b{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.15}
   .tinfo span{font-size:12px;color:var(--muted)}
-  .tbar{height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
-  .tbar i{display:block;height:100%;width:0;background:var(--accent)}
   .ttime{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .yt{font-size:12px;color:var(--accent);white-space:nowrap;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
   .yt:hover{border-bottom-color:var(--accent)}
   .yt.inline{display:inline-block;margin-top:4px}
+
+  /* ползунки перемотки и громкости */
+  input.seek,input.vol{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer;margin:4px 0 0;padding:0;--p:0%}
+  input.seek::-webkit-slider-runnable-track,input.vol::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p),var(--line) var(--p))}
+  input.seek::-moz-range-track,input.vol::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+  input.seek::-moz-range-progress,input.vol::-moz-range-progress{height:4px;border-radius:4px;background:var(--accent)}
+  input.seek::-webkit-slider-thumb,input.vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);margin-top:-5px;border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .15s}
+  input.seek::-moz-range-thumb,input.vol::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
+  input.seek:hover::-webkit-slider-thumb,input.seek:focus-visible::-webkit-slider-thumb{transform:scale(1.25)}
+  .track:not(.on) input.seek::-webkit-slider-thumb{opacity:0}
+  .track:not(.on):hover input.seek::-webkit-slider-thumb{opacity:1}
   @media(max-width:600px){.track{grid-template-columns:44px minmax(0,1fr) auto}.track .yt{grid-column:2/-1;justify-self:start}}
 
+  /* мини-плеер внизу экрана: музыка играет дальше при переходах по сайту */
+  .mp{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);box-shadow:0 -12px 40px -24px rgba(0,0,0,.45);
+    padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:mpIn .35s cubic-bezier(.2,.8,.2,1)}
+  .mp[hidden]{display:none}
+  @keyframes mpIn{from{transform:translateY(100%)}}
+  .mp-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) 150px auto;gap:14px;align-items:center}
+  .mp-ctl{display:flex;align-items:center;gap:4px}
+  .mp-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+  .mp-btn:hover:not(:disabled){color:var(--ink);background:var(--paper)}
+  .mp-btn:disabled{opacity:.3;cursor:default}
+  .mp-btn svg{width:18px;height:18px}
+  .mp-info{min-width:0;display:flex;flex-direction:column;gap:0}
+  .mp-line{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .mp-title{font-family:var(--serif);font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;min-width:0}
+  button.mp-title:hover{color:var(--accent)}
+  .mp-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+  .mp-seekrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mp-seekrow input{margin:0}
+  .mp-vol{display:flex;align-items:center;gap:8px;color:var(--muted)}
+  .mp-vol svg{width:18px;height:18px;flex-shrink:0}
+  .mp-vol input{margin:0}
+  body.has-mp{padding-bottom:84px}
+  body.has-mp .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  @media(max-width:700px){
+    .mp-in{grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+    .mp-vol{display:none}
+    .mp-ctl .mp-btn[data-action="mp-prev"]{display:none}
+    .mp-sub{display:none}
+    body.has-mp{padding-bottom:96px}
+  }
   /* чат с ИИ */
   .chat{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px}
   .chat-intro{font-size:14px;color:var(--muted);max-width:62ch}
@@ -439,6 +489,7 @@
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" hidden></div>
+<div class="mp" id="mp" role="region" aria-label="Folio player" hidden></div>
 
 <script>
 /* =====================================================================
@@ -875,7 +926,7 @@ function findCatalog(q){q=norm(q);if(!q)return null;return CATALOG.find(c=>[c.ru
 
 
 /* ---------- дополнительные подписи интерфейса ---------- */
-Object.assign(T.ru,{listen:"Послушать фрагменты",play:"Слушать",pause:"Остановить",full:"Полностью ↗",listenFull:"▶ Найти запись",noAudio:"Этот браузер не умеет проигрывать звук.",listenNote:"Фрагменты сыграны прямо в браузере по нотам: это синтезатор, а не запись оркестра. Настоящую запись откроет ссылка «Полностью».",inst_piano:"фортепиано",inst_organ:"орган",inst_oboe:"гобой и струнные",inst_strings:"струнные",inst_violin:"скрипка и струнные",inst_choir:"хор",mArea:"Область",mNoMore:"Все мастера этого направления уже в коллекции. Впиши любое имя или нажми «Пусть выберет ИИ».",notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
+Object.assign(T.ru,{searchPh:"Найти в коллекции…",searchNone:"Никого не нашлось.",listen:"Послушать фрагменты",play:"Слушать",pause:"Остановить",full:"Полностью ↗",listenFull:"▶ Найти запись",noAudio:"Этот браузер не умеет проигрывать звук.",listenNote:"Фрагменты сыграны прямо в браузере по нотам: это синтезатор, а не запись оркестра. Настоящую запись откроет ссылка «Полностью».",inst_piano:"фортепиано",inst_organ:"орган",inst_oboe:"гобой и струнные",inst_strings:"струнные",inst_violin:"скрипка и струнные",inst_choir:"хор",mArea:"Область",mNoMore:"Все мастера этого направления уже в коллекции. Впиши любое имя или нажми «Пусть выберет ИИ».",notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
   chatPh:"Твой вопрос…",send:"Спросить",chatThinking:"ИИ отвечает…",toNotes:"В заметки",addedNotes:"Добавлено в заметки",inNotes:"В заметках ✓",
   clearChat:"Очистить разговор",clearAsk:"Удалить весь разговор?",yes:"Да, удалить",you:"Ты",chatNoAI:"Чат с ИИ работает в версии сайта на claude.ai. Здесь ИИ-ассистент недоступен.",
   chatQs:["С чего начать знакомство с этим мастером?","Почему этот мастер важен сегодня?","Расскажи подробнее о самой известной работе","Кто повлиял на этого мастера и на кого повлиял он?"],
@@ -884,7 +935,7 @@ Object.assign(T.ru,{listen:"Послушать фрагменты",play:"Слу�
   galNote:"Изображения — Wikimedia Commons, общественное достояние. Нажми на картину, чтобы открыть её на весь экран; стрелки ← → листают.",
   kahloNote:"Картины Фриды Кало ещё защищены авторским правом, поэтому здесь только список работ без изображений.",
   origin:"Как появилось",recognize:"Как узнать",keyWorks:"Ключевые работы",beforeAfter:"До и после",before:"До",after:"После",fact:"Интересно",portrait:"Портрет"});
-Object.assign(T.uk,{listen:"Послухати фрагменти",play:"Слухати",pause:"Зупинити",full:"Повністю ↗",listenFull:"▶ Знайти запис",noAudio:"Цей браузер не вміє відтворювати звук.",listenNote:"Фрагменти зіграно просто в браузері за нотами: це синтезатор, а не запис оркестру. Справжній запис відкриє посилання «Повністю».",inst_piano:"фортепіано",inst_organ:"орган",inst_oboe:"гобой і струнні",inst_strings:"струнні",inst_violin:"скрипка і струнні",inst_choir:"хор",mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
+Object.assign(T.uk,{searchPh:"Знайти в колекції…",searchNone:"Нікого не знайдено.",listen:"Послухати фрагменти",play:"Слухати",pause:"Зупинити",full:"Повністю ↗",listenFull:"▶ Знайти запис",noAudio:"Цей браузер не вміє відтворювати звук.",listenNote:"Фрагменти зіграно просто в браузері за нотами: це синтезатор, а не запис оркестру. Справжній запис відкриє посилання «Повністю».",inst_piano:"фортепіано",inst_organ:"орган",inst_oboe:"гобой і струнні",inst_strings:"струнні",inst_violin:"скрипка і струнні",inst_choir:"хор",mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
   chatPh:"Твоє запитання…",send:"Запитати",chatThinking:"ШІ відповідає…",toNotes:"У нотатки",addedNotes:"Додано в нотатки",inNotes:"У нотатках ✓",
   clearChat:"Очистити розмову",clearAsk:"Видалити всю розмову?",yes:"Так, видалити",you:"Ти",chatNoAI:"Чат із ШІ працює у версії сайту на claude.ai. Тут ШІ-асистент недоступний.",
   chatQs:["З чого почати знайомство з цим майстром?","Чому цей майстер важливий сьогодні?","Розкажи докладніше про найвідоміший твір","Хто вплинув на цього майстра і на кого вплинув він?"],
@@ -893,7 +944,7 @@ Object.assign(T.uk,{listen:"Послухати фрагменти",play:"Слу�
   galNote:"Зображення — Wikimedia Commons, суспільне надбання. Натисни на картину, щоб відкрити її на весь екран; стрілки ← → гортають.",
   kahloNote:"Картини Фріди Кало ще захищені авторським правом, тому тут лише список робіт без зображень.",
   origin:"Як з’явилося",recognize:"Як упізнати",keyWorks:"Ключові твори",beforeAfter:"До і після",before:"До",after:"Після",fact:"Цікаво",portrait:"Портрет"});
-Object.assign(T.en,{listen:"Listen to excerpts",play:"Play",pause:"Stop",full:"Full piece ↗",listenFull:"▶ Find a recording",noAudio:"This browser can’t play sound.",listenNote:"These excerpts are played right in your browser from the notes: it’s a synthesiser, not an orchestra recording. “Full piece” opens a real recording.",inst_piano:"piano",inst_organ:"organ",inst_oboe:"oboe and strings",inst_strings:"strings",inst_violin:"violin and strings",inst_choir:"choir",mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
+Object.assign(T.en,{searchPh:"Search your collection…",searchNone:"No one found.",listen:"Listen to excerpts",play:"Play",pause:"Stop",full:"Full piece ↗",listenFull:"▶ Find a recording",noAudio:"This browser can’t play sound.",listenNote:"These excerpts are played right in your browser from the notes: it’s a synthesiser, not an orchestra recording. “Full piece” opens a real recording.",inst_piano:"piano",inst_organ:"organ",inst_oboe:"oboe and strings",inst_strings:"strings",inst_violin:"violin and strings",inst_choir:"choir",mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
   chatPh:"Your question…",send:"Ask",chatThinking:"The AI is answering…",toNotes:"Add to notes",addedNotes:"Added to notes",inNotes:"In notes ✓",
   clearChat:"Clear conversation",clearAsk:"Delete the whole conversation?",yes:"Yes, delete",you:"You",chatNoAI:"The AI chat works in the claude.ai version of the site. The AI assistant isn’t available here.",
   chatQs:["Where should I start with this master?","Why does this master still matter today?","Tell me more about the most famous work","Who influenced this master, and whom did they influence?"],
@@ -1429,10 +1480,20 @@ function renderChrome(){
   renderModalFilters();
 }
 
-let lastPage=null;
+/* ---------- поиск по коллекции: прячет карточки без перерисовки страницы ---------- */
+let qfilter="";
+function allNames(p){
+  if(M[p.id]) return Object.keys(LANGS).map(l=>M[p.id][l].name).join(" ");
+  return [p.custom.seedName,...Object.values(p.custom.i18n||{}).map(x=>x?.name)].filter(Boolean).join(" ");
+}
+function applySearch(){
+  const q=norm(qfilter); let shown=0, cards=document.querySelectorAll(".cards .card[data-names]");
+  cards.forEach(c=>{const ok=!q||norm(c.dataset.names).includes(q)||c.dataset.names.toLowerCase().split(/\s+/).some(w=>norm(w).startsWith(q)); c.hidden=!ok; if(ok)shown++});
+  const none=document.getElementById("qnone"); if(none) none.hidden=!(q&&cards.length&&!shown);
+}
+document.addEventListener("input",e=>{if(e.target.id==="qsearch"){qfilter=e.target.value;applySearch()}});
+
 function render(keepScroll){
-  if(PLAY&&(view!=="page"||current!==lastPage)) stopTrack();
-  lastPage=view==="page"?current:null;
   renderChrome();
   const app=document.getElementById("app"), y=scrollY;
   const ta=document.activeElement?.dataset?.action==="notes"?document.activeElement:null;
@@ -1442,6 +1503,9 @@ function render(keepScroll){
   else app.innerHTML=homeView();
   scrollTo({top:keepScroll?y:0});
   scrollMsgs();
+  applySearch();
+  paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk)}
   if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
   // собрать материалы на выбранном языке, если их ещё нет
   if(view==="page"&&sample){const p=S.pages.find(x=>x.id===current);
@@ -1521,10 +1585,11 @@ function homeView(){
       ${glist.length>1?`<div class="subfilter" role="group" aria-label="${t("movement")}"><span class="flabel">${t("movement")}</span>
         <button class="chip sm" data-action="gfilter" data-g="" aria-pressed="${!gfilter}">${t("all")}</button>
         ${glist.map(g=>`<button class="chip sm" data-action="gfilter" data-g="${esc(g)}" aria-pressed="${g===gfilter}">${esc(gmap.get(g))}</button>`).join("")}</div>`:""}
+      ${S.pages.length>=6?`<div class="qrow"><input class="qsearch" id="qsearch" type="search" autocomplete="off" placeholder="${esc(t("searchPh"))}" aria-label="${esc(t("searchPh"))}" value="${esc(qfilter)}"><span class="qnone" id="qnone" hidden>${t("searchNone")}</span></div>`:""}
       <div class="cards">
         <button class="card add" data-action="open"><span class="plus" aria-hidden="true">+</span><strong>${t("newPage")}</strong><span>${t("newPageSub")}</span></button>
         ${list.map(p=>{const i=info(p),v=pct(p),busy=[...generating].some(k=>k.startsWith(p.id+":"));return `
-        <div class="card" role="button" tabindex="0" data-action="openpage" data-id="${esc(p.id)}">
+        <div class="card" role="button" tabindex="0" data-action="openpage" data-id="${esc(p.id)}" data-names="${esc(allNames(p))}">
           <div class="cvwrap">${cover(p)}${avatar(p.id)}</div>
           <div class="body">
             <span class="disc">${t("disc_"+i.disc)}</span>
@@ -1579,12 +1644,12 @@ function pageView(){
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}
         ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
     const tk=i.disc==="music"&&trackKey(p);
-    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${tk?`<div style="margin-top:22px">${tracksHTML(tk,i.name)}</div>`:""}</div></section>${notes}</div>`;
+    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${tk?`<div style="margin-top:22px">${tracksHTML(tk)}</div>`:""}</div></section>${notes}</div>`;
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"&&trackKey(p)?tracksHTML(trackKey(p),i.name):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink((M[p.id]?.en?.name||i.name)+" "+tt)}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"&&trackKey(p)?tracksHTML(trackKey(p)):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink((M[p.id]?.en?.name||i.name)+" "+tt)}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}
@@ -1726,8 +1791,20 @@ function trackKey(p){
   return c?TRACK_BY_EN[c.en]:null;
 }
 
-/* ---------- синтезатор ---------- */
-let AC=null, MASTER=null, REVERB=null;
+/* =====================================================================
+   ПРОИГРЫВАТЕЛЬ
+   Каждый фрагмент один раз просчитывается собственным синтезатором
+   в фоновом потоке, а дальше играет как обычная запись: без рывков,
+   с паузой, перемоткой, переходом к следующему фрагменту и мини-плеером.
+   ===================================================================== */
+Object.assign(T.ru,{trPrev:"Предыдущий фрагмент",trNext:"Следующий фрагмент",volume:"Громкость",seekLbl:"Перемотка",closePlayer:"Закрыть плеер",
+  preparing:"Готовлю звук…",openComposer:"Открыть страницу композитора",resume:"Продолжить"});
+Object.assign(T.uk,{trPrev:"Попередній фрагмент",trNext:"Наступний фрагмент",volume:"Гучність",seekLbl:"Перемотування",closePlayer:"Закрити плеєр",
+  preparing:"Готую звук…",openComposer:"Відкрити сторінку композитора",resume:"Продовжити"});
+Object.assign(T.en,{trPrev:"Previous excerpt",trNext:"Next excerpt",volume:"Volume",seekLbl:"Seek",closePlayer:"Close player",
+  preparing:"Preparing audio…",openComposer:"Open the composer’s page",resume:"Resume"});
+
+/* ---------- ноты ---------- */
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function hz(n){const m=/^([A-G])([#b]?)(\d)$/.exec(n);if(!m)return 0;const midi=(+m[3]+1)*12+SEMI[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0);return 440*Math.pow(2,(midi-69)/12)}
 function parseSeq(str){
@@ -1740,19 +1817,12 @@ function parseSeq(str){
   }
   return {notes,len:at};
 }
-function audio(){
-  if(AC) return AC;
-  const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx) return null;
-  AC=new Ctx();
-  const comp=AC.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(AC.destination);
-  MASTER=AC.createGain(); MASTER.gain.value=.8; MASTER.connect(comp);
-  // небольшой зал: импульс из затухающего шума
-  const len=AC.sampleRate*2.2, ir=AC.createBuffer(2,len,AC.sampleRate);
-  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
-  REVERB=AC.createConvolver(); REVERB.buffer=ir;
-  const wet=AC.createGain(); wet.gain.value=.22; REVERB.connect(wet); wet.connect(comp);
-  return AC;
-}
+const TAIL=1.4; // секунды на затухание после последней ноты
+const trackDur=tr=>Math.max(...tr.v.map(v=>parseSeq(v.s).len))*60/tr.bpm+TAIL;
+const fmtSec=x=>{x=Math.max(0,Math.floor(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
+const ytLink=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+
+/* ---------- синтезатор ---------- */
 const INSTR={
   piano:{osc:[["triangle",1,1],["sine",2,.25],["sine",3,.06]],a:.004,decay:1.6,sus:0,rel:.25,lp:3800},
   organ:{osc:[["sine",1,1],["sine",2,.6],["sine",3,.3],["sine",4,.25],["sine",.5,.35]],a:.04,sus:.9,rel:.18,lp:4200},
@@ -1761,67 +1831,298 @@ const INSTR={
   strings:{osc:[["sawtooth",1,.5],["sawtooth",.997,.5],["sawtooth",1.004,.3]],a:.22,sus:.8,rel:.4,lp:1400},
   choir:{osc:[["sine",1,1],["triangle",2,.18],["sine",3,.1]],a:.12,sus:.85,rel:.35,lp:2600,vib:[4.8,.004]}
 };
-function noteOn(dest,ins,f,t0,dur,gain){
-  const I=INSTR[ins]||INSTR.piano, env=AC.createGain(), lp=AC.createBiquadFilter();
-  lp.type="lowpass"; lp.frequency.value=Math.min(I.lp,f*8+800); lp.connect(env); env.connect(dest);
-  const peak=gain*(f<200?1.1:f>1200?.7:1), end=t0+dur;
-  env.gain.setValueAtTime(0,t0); env.gain.linearRampToValueAtTime(peak,t0+I.a);
-  if(I.decay){const tail=Math.max(.4,I.decay*(f<300?1.5:1)); env.gain.setTargetAtTime(0.0001,t0+I.a,tail/4); env.gain.setTargetAtTime(0,end,I.rel/3)}
-  else{env.gain.setTargetAtTime(peak*I.sus,t0+I.a,.08); env.gain.setValueAtTime(peak*I.sus,Math.max(t0+I.a+.01,end)); env.gain.linearRampToValueAtTime(0,end+I.rel)}
-  let lfo=null;
-  if(I.vib){lfo=AC.createOscillator(); lfo.frequency.value=I.vib[0]; const lg=AC.createGain(); lg.gain.value=f*I.vib[1]; lfo.connect(lg); lfo._g=lg; lfo.start(t0+.15); lfo.stop(end+I.rel+.1)}
-  for(const [type,mul,g] of I.osc){
-    const o=AC.createOscillator(), og=AC.createGain(); o.type=type; o.frequency.value=f*mul; og.gain.value=g/I.osc.length*1.6;
-    if(lfo) lfo._g.connect(o.frequency);
-    o.connect(og); og.connect(lp); o.start(t0); o.stop(end+I.rel+(I.decay?1.5:.2));
+/* Синтез на чистой математике: волновые таблицы с ограничением гармоник (без «цифровой грязи»),
+   огибающие, вибрато, небольшой зал (comb/allpass, как во Freeverb) и выравнивание громкости.
+   Работает в фоновом потоке (Web Worker), поэтому страница не подвисает. */
+function synthCore(job){
+  const {sr,len,voices,instr,dyn,spb}=job, N=Math.ceil(len*sr), L=new Float32Array(N), R=new Float32Array(N);
+  const TB=2048, tables={}, TWO_PI=Math.PI*2;
+  function table(type,h){
+    const key=type+h; if(tables[key]) return tables[key];
+    const tb=new Float32Array(TB+1);
+    for(let n=1;n<=h;n++){
+      const a=type==="sine"?(n===1?1:0):type==="sawtooth"?1/n:type==="square"?(n%2?1/n:0):(n%2?(((n-1)/2)%2?-1:1)/(n*n):0);
+      if(!a) continue;
+      for(let i=0;i<=TB;i++) tb[i]+=a*Math.sin(TWO_PI*n*i/TB);
+    }
+    let m=0; for(let i=0;i<=TB;i++) m=Math.max(m,Math.abs(tb[i])); for(let i=0;i<=TB;i++) tb[i]/=m||1;
+    return tables[key]=tb;
   }
+  for(const v of voices){
+    const I=instr[v.i], st=v.st||.98;
+    for(const [f,at,d] of v.notes){
+      const t0=.03+at*spb, dur=d*spb*st, peak=v.g*(f<200?1.1:f>1200?.7:1);
+      const dec=I.decay?Math.max(.4,I.decay*(f<300?1.5:1))/4:0, relTc=I.rel/3;
+      const life=I.decay?Math.min(I.a+dec*Math.log(peak/1e-4),dur+relTc*7):dur+I.rel;
+      const s0=Math.floor(t0*sr), n=Math.min(N-s0,Math.ceil(life*sr)); if(n<=0) continue;
+      const lpCut=Math.min(I.lp,f*8+800), envBuf=new Float32Array(n);
+      // огибающая
+      const susLvl=peak*(I.sus||0); let endLvl=0;
+      for(let i=0;i<n;i++){
+        const t=i/sr; let e;
+        if(t<I.a) e=peak*t/I.a;
+        else if(I.decay){e=peak*Math.exp(-(t-I.a)/dec); if(t>dur) e*=Math.exp(-(t-dur)/relTc)}
+        else if(t<dur){e=susLvl+(peak-susLvl)*Math.exp(-(t-I.a)/.08); endLvl=e}
+        else e=Math.max(0,endLvl*(1-(t-dur)/I.rel));
+        envBuf[i]=e;
+      }
+      for(const [type,mul,g] of I.osc){
+        const fr=f*mul, h=Math.max(1,Math.min(16,Math.floor(Math.min(lpCut,sr*.45)/fr))), tb=table(type,h);
+        const amp=g/I.osc.length*1.6, inc=fr*TB/sr, vib=I.vib;
+        let ph=(f*13.7)%TB; // разная начальная фаза у слоёв — звук «живее»
+        for(let i=0;i<n;i++){
+          const e=envBuf[i]; if(e<1e-5&&i>I.a*sr){if(I.decay) break; continue}
+          const ix=ph|0, fr2=ph-ix, x=tb[ix]+(tb[ix+1]-tb[ix])*fr2;
+          const smp=x*e*amp, j=s0+i; L[j]+=smp; R[j]+=smp;
+          ph+=vib&&i>sr*.15?inc*(1+vib[1]*Math.sin(TWO_PI*vib[0]*i/sr)):inc;
+          if(ph>=TB) ph-=TB;
+        }
+      }
+    }
+  }
+  // динамика (громко/тихо по долям)
+  if(dyn&&dyn.length){
+    const pts=dyn.map(([b,g])=>[Math.floor((.03+b*spb)*sr),g]);
+    for(let p=0;p<pts.length;p++){const [a,g]=pts[p], z=p+1<pts.length?pts[p+1][0]:N; for(let i=a;i<z&&i<N;i++){L[i]*=g;R[i]*=g}}
+  }
+  // зал: 4 гребенчатых и 2 всепропускающих фильтра на канал
+  function reverb(src,spread){
+    const k=sr/44100, combs=[1116,1188,1277,1356].map(d=>({buf:new Float32Array(Math.round((d+spread)*k)),i:0,st:0}));
+    const aps=[556,441].map(d=>({buf:new Float32Array(Math.round((d+spread)*k)),i:0}));
+    const out=new Float32Array(src.length), fb=.8, damp=.3;
+    for(let n=0;n<src.length;n++){
+      const x=src[n]*.12; let y=0;
+      for(const c of combs){const o=c.buf[c.i]; c.st=o*(1-damp)+c.st*damp; c.buf[c.i]=x+c.st*fb; if(++c.i>=c.buf.length)c.i=0; y+=o}
+      for(const a of aps){const o=a.buf[a.i]; const z=-y+o; a.buf[a.i]=y+o*.5; if(++a.i>=a.buf.length)a.i=0; y=z}
+      out[n]=y;
+    }
+    return out;
+  }
+  const wl=reverb(L,0), wr=reverb(R,23);
+  let peak=0;
+  for(let i=0;i<N;i++){L[i]=L[i]*.8+wl[i]*.9; R[i]=R[i]*.8+wr[i]*.9; peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]))}
+  // одинаковая громкость у всех фрагментов
+  const gain=peak>0?.82/peak:1;
+  for(let i=0;i<N;i++){L[i]*=gain; R[i]*=gain}
+  return {L,R,sr};
 }
-let PLAY=null; // {key,k,t0,len,bus,raf}
-function trackDur(tr){return Math.max(...tr.v.map(v=>parseSeq(v.s).len))*60/tr.bpm}
-const fmtSec=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
-function stopTrack(){
-  if(!PLAY) return;
-  const {bus}=PLAY; cancelAnimationFrame(PLAY.raf);
-  try{bus.gain.cancelScheduledValues(AC.currentTime);bus.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>bus.disconnect(),400)}catch{}
-  const id=PLAY.key+":"+PLAY.k; PLAY=null; paintTrack(id,0,false);
+let WORKER=null, JOB=0;
+const JOBS=new Map();
+function worker(){
+  if(WORKER!==null) return WORKER;
+  try{
+    const src=`const synthCore=${synthCore.toString()};onmessage=e=>{const r=synthCore(e.data.job);postMessage({id:e.data.id,r},[r.L.buffer,r.R.buffer])}`;
+    WORKER=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));
+    WORKER.onmessage=e=>{const cb=JOBS.get(e.data.id); JOBS.delete(e.data.id); cb?.(e.data.r)};
+    WORKER.onerror=()=>{WORKER=false; for(const [id,cb] of JOBS){JOBS.delete(id); cb(null)}};
+  }catch{WORKER=false}
+  return WORKER;
 }
-function playTrack(key,k){
-  const was=PLAY&&PLAY.key===key&&PLAY.k===k; stopTrack(); if(was) return;
-  if(!audio()){toast(t("noAudio"));return}
-  if(AC.state==="suspended") AC.resume();
-  const tr=TRACKS[key][k], spb=60/tr.bpm, t0=AC.currentTime+.08;
-  const bus=AC.createGain(); bus.gain.value=1; bus.connect(MASTER); bus.connect(REVERB);
-  for(const [beat,g] of tr.dyn||[]) bus.gain.setValueAtTime(g,t0+beat*spb);
-  let len=0;
-  for(const v of tr.v){const {notes,len:l}=parseSeq(v.s);len=Math.max(len,l);for(const n of notes)noteOn(bus,v.i,n.f,t0+n.at*spb,n.dur*spb*(v.st||.98),v.g)}
-  PLAY={key,k,t0,len:len*spb,bus};
-  const tick=()=>{if(!PLAY)return;const el=AC.currentTime-PLAY.t0;
-    if(el>=PLAY.len+.6){const id=key+":"+k;PLAY=null;paintTrack(id,0,false);return}
-    paintTrack(key+":"+k,Math.min(1,el/PLAY.len),true,el);PLAY.raf=requestAnimationFrame(tick)};
-  tick();
-}
-function paintTrack(id,frac,on,el){
-  document.querySelectorAll(`.track[data-tk="${id}"]`).forEach(row=>{
-    row.classList.toggle("on",on);
-    const b=row.querySelector(".play"); if(b){b.innerHTML=on?"❚❚":"▶";b.setAttribute("aria-label",on?t("pause"):t("play"))}
-    const f=row.querySelector(".tbar i"); if(f) f.style.width=(frac*100)+"%";
-    const tm=row.querySelector(".ttime"); if(tm&&on) tm.textContent=fmtSec(el)+" / "+tm.dataset.total;
-    else if(tm) tm.textContent=tm.dataset.total;
+function synth(job){
+  return new Promise(res=>{
+    const w=worker();
+    if(!w){setTimeout(()=>res(synthCore(job)),0);return}
+    const id=++JOB; JOBS.set(id,r=>res(r||synthCore(job))); w.postMessage({id,job});
   });
 }
-const ytLink=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
-function tracksHTML(key,composer){
+
+/* ---------- просчёт фрагмента (с кэшем) ---------- */
+const PCM=new Map(), PENDING=new Map(), BUFS=new Map();
+function renderTrack(key,k){
+  const id=key+":"+k;
+  if(PCM.has(id)) return Promise.resolve(PCM.get(id));
+  if(PENDING.has(id)) return PENDING.get(id);
+  const tr=TRACKS[key][k];
+  const job={sr:32000,len:trackDur(tr),spb:60/tr.bpm,dyn:tr.dyn||null,instr:INSTR,
+    voices:tr.v.map(v=>({i:v.i,g:v.g,st:v.st,notes:parseSeq(v.s).notes.map(n=>[n.f,n.at,n.dur])}))};
+  const p=synth(job).then(r=>{PCM.set(id,r);PENDING.delete(id);return r});
+  PENDING.set(id,p); return p;
+}
+function bufferFor(id){
+  if(BUFS.has(id)) return BUFS.get(id);
+  const r=PCM.get(id); if(!r||!AC) return null;
+  const b=AC.createBuffer(2,r.L.length,r.sr); b.copyToChannel(r.L,0); b.copyToChannel(r.R,1);
+  BUFS.set(id,b); return b;
+}
+const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:2000}):setTimeout(fn,400);
+function warmUp(key){ if(TRACKS[key]) idle(()=>renderTrack(key,0).catch(()=>{})) }
+
+/* ---------- воспроизведение ---------- */
+let AC=null, OUT=null, P=null, RAF=0, DRAG=null;
+// P = {key,k,dur,offset,startedAt,playing,loading,src}
+let VOL=(()=>{try{const v=parseFloat(localStorage.getItem("folio-vol"));if(v>=0&&v<=1)return v}catch{}return .85})();
+function audioCtx(){
+  if(AC) return AC;
+  const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+  AC=new C(); OUT=AC.createGain(); OUT.gain.value=VOL; OUT.connect(AC.destination);
+  return AC;
+}
+const pos=()=>!P?0:P.playing?Math.min(P.dur,AC.currentTime-P.startedAt):P.offset;
+function killSrc(){ if(P?.src){P.src.onended=null;try{P.src.stop()}catch{}P.src.disconnect();P.src=null} }
+function startAt(sec){
+  const buf=bufferFor(P.key+":"+P.k); if(!buf) return;
+  killSrc();
+  sec=Math.max(0,Math.min(sec,buf.duration-.05));
+  const src=AC.createBufferSource(); src.buffer=buf; src.connect(OUT);
+  src.onended=()=>{if(P&&P.src===src&&P.playing)trackEnded()};
+  src.start(0,sec);
+  Object.assign(P,{src,playing:true,offset:sec,startedAt:AC.currentTime-sec});
+  paintAll(); tick();
+}
+async function playTrack(key,k,from=0){
+  if(!audioCtx()){toast(t("noAudio"));return}
+  if(AC.state==="suspended") AC.resume();
+  if(P&&P.key===key&&P.k===k&&!P.loading){ if(from){seek(from);if(!P.playing)resume()} else P.playing?pause():resume(); return }
+  killSrc();
+  P={key,k,dur:trackDur(TRACKS[key][k]),offset:from,playing:false,loading:!PCM.has(key+":"+k)};
+  paintAll(); mediaSession();
+  try{ await renderTrack(key,k) }catch{ P=null; paintAll(); toast(t("noAudio")); return }
+  if(!P||P.key!==key||P.k!==k) return; // пока готовился звук, выбрали другой фрагмент
+  P.loading=false; startAt(from);
+  if(k+1<TRACKS[key].length) idle(()=>renderTrack(key,k+1).catch(()=>{}));
+}
+function pause(){ if(!P||!P.playing) return; P.offset=pos(); killSrc(); P.playing=false; paintAll(); mediaSession() }
+function resume(){ if(!P||P.playing||P.loading) return; startAt(P.offset>=P.dur-.1?0:P.offset); mediaSession() }
+function seek(sec){
+  if(!P||P.loading) return;
+  sec=Math.max(0,Math.min(P.dur,sec));
+  if(P.playing) startAt(sec); else {P.offset=sec; paintAll()}
+}
+function stepTrack(d){
+  if(!P) return;
+  const k=P.k+d;
+  if(k<0){seek(0);return}
+  if(k>=TRACKS[P.key].length) return;
+  playTrack(P.key,k);
+}
+function trackEnded(){
+  if(P.k+1<TRACKS[P.key].length) playTrack(P.key,P.k+1);
+  else {killSrc(); P.playing=false; P.offset=P.dur; paintAll(); mediaSession()}
+}
+function stopTrack(){ killSrc(); P=null; paintAll(); mediaSession() }
+function setVolume(v){
+  VOL=Math.max(0,Math.min(1,v));
+  if(OUT) OUT.gain.setTargetAtTime(VOL,AC.currentTime,.03);
+  try{localStorage.setItem("folio-vol",String(VOL))}catch{}
+}
+function tick(){
+  cancelAnimationFrame(RAF);
+  const f=()=>{ if(!P||!P.playing) return; paintProgress(); RAF=requestAnimationFrame(f) };
+  f();
+}
+
+/* ---------- кнопки на экране блокировки и в системе (если браузер поддерживает) ---------- */
+function mediaSession(){
+  const ms=navigator.mediaSession; if(!ms) return;
+  try{
+    if(!P){ms.metadata=null;ms.playbackState="none";return}
+    const tr=TRACKS[P.key][P.k];
+    ms.metadata=new MediaMetadata({title:loc(tr.t),artist:composerName(P.key),album:"Folio"});
+    ms.playbackState=P.playing?"playing":"paused";
+    ms.setActionHandler("play",resume); ms.setActionHandler("pause",pause);
+    ms.setActionHandler("previoustrack",()=>stepTrack(-1)); ms.setActionHandler("nexttrack",()=>stepTrack(1));
+    ms.setActionHandler("seekto",d=>seek(d.seekTime));
+  }catch{}
+}
+
+/* ---------- внешний вид ---------- */
+const ICO={
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5.5v13L9.5 12z" fill="currentColor"/></svg>',
+  next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5.5v13L14.5 12z" fill="currentColor"/></svg>',
+  vol:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  close:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+function composerName(key){
+  if(M[key]) return M[key][LANG].name;
+  const c=CATALOG.find(c=>TRACK_BY_EN[c.en]===key); return c?c[LANG]:"";
+}
+const isCur=(key,k)=>P&&P.key===key&&P.k===k;
+function btnState(key,k){ return !isCur(key,k)?"play":P.loading?"loading":P.playing?"pause":"play" }
+function tracksHTML(key){
   const list=TRACKS[key]; if(!list) return "";
   return `<div class="listen"><h4 class="flabel">${t("listen")}</h4>
-    ${list.map((tr,k)=>{const id=key+":"+k, on=PLAY&&PLAY.key===key&&PLAY.k===k, tot=fmtSec(trackDur(tr));
-      return `<div class="track ${on?"on":""}" data-tk="${id}">
-        <button class="play" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${on?t("pause"):t("play")}">${on?"❚❚":"▶"}</button>
-        <div class="tinfo"><b>${esc(loc(tr.t))}</b><span>${esc(loc(tr.y))} · ${t("inst_"+tr.inst)}</span><div class="tbar"><i></i></div></div>
-        <span class="ttime" data-total="${tot}">${tot}</span>
+    ${list.map((tr,k)=>{const d=trackDur(tr), cur=isCur(key,k), at=cur?pos():0;
+      return `<div class="track ${cur?"on":""}" data-tk="${key}:${k}">
+        <button class="play ${btnState(key,k)}" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${cur&&P.playing?t("pause"):t("play")}">${cur&&P.playing?ICO.pause:ICO.play}</button>
+        <div class="tinfo"><b>${esc(loc(tr.t))}</b><span>${esc(loc(tr.y))} · ${t("inst_"+tr.inst)}</span>
+          <input class="seek" type="range" min="0" max="${d.toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${k}" aria-label="${esc(t("seekLbl"))}: ${esc(loc(tr.t))}" style="--p:${(at/d*100).toFixed(2)}%"></div>
+        <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span>
         <a class="yt" href="${ytLink(tr.q)}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}
     <p class="gal-note">${t("listenNote")}</p></div>`;
 }
+function setRange(el,sec,dur){ if(el===DRAG) return; el.value=sec.toFixed(2); el.style.setProperty("--p",(sec/dur*100).toFixed(2)+"%") }
+function paintProgress(){
+  if(!P) return;
+  const at=pos(), id=P.key+":"+P.k;
+  document.querySelectorAll(`.track[data-tk="${id}"]`).forEach(row=>{
+    const r=row.querySelector(".seek"); if(r) setRange(r,at,P.dur);
+    const c=row.querySelector(".cur"); if(c&&DRAG!==r) c.textContent=fmtSec(at);
+  });
+  const ms=document.querySelector("#mp .seek"); if(ms) setRange(ms,at,P.dur);
+  const mc=document.querySelector("#mp .mp-cur"); if(mc&&DRAG!==ms) mc.textContent=fmtSec(at);
+}
+function paintAll(){
+  // строки фрагментов на странице композитора
+  document.querySelectorAll(".track[data-tk]").forEach(row=>{
+    const [key,k]=row.dataset.tk.split(":"), cur=isCur(key,+k), st=btnState(key,+k), b=row.querySelector(".play");
+    row.classList.toggle("on",!!cur);
+    if(b){b.className="play "+st; b.innerHTML=st==="pause"?ICO.pause:ICO.play; b.setAttribute("aria-label",st==="pause"?t("pause"):st==="loading"?t("preparing"):t("play"))}
+    if(!cur){const r=row.querySelector(".seek"); if(r&&r!==DRAG){r.value=0;r.style.setProperty("--p","0%")} const c=row.querySelector(".cur"); if(c) c.textContent="0:00"}
+  });
+  renderMini(); paintProgress();
+  document.body.classList.toggle("has-mp",!!P);
+}
+function renderMini(){
+  const el=document.getElementById("mp"); if(!el) return;
+  if(!P){el.hidden=true;el.innerHTML="";el.dataset.tk="";return}
+  const tr=TRACKS[P.key][P.k], n=TRACKS[P.key].length, id=P.key+":"+P.k, st=P.loading?"loading":P.playing?"pause":"play";
+  const page=S.pages.find(p=>trackKey(p)===P.key);
+  if(el.dataset.tk!==id||el.dataset.lang!==LANG){
+    el.dataset.tk=id; el.dataset.lang=LANG; el.hidden=false;
+    el.innerHTML=`<div class="mp-in">
+      <div class="mp-ctl">
+        <button class="mp-btn" type="button" data-action="mp-prev" aria-label="${t("trPrev")}" title="${t("trPrev")}">${ICO.prev}</button>
+        <button class="mp-play" type="button" data-action="mp-toggle"></button>
+        <button class="mp-btn" type="button" data-action="mp-next" aria-label="${t("trNext")}" title="${t("trNext")}" ${P.k+1>=n?"disabled":""}>${ICO.next}</button>
+      </div>
+      <div class="mp-info">
+        <div class="mp-line">${page?`<button class="mp-title" type="button" data-action="mp-open" data-id="${esc(page.id)}" title="${t("openComposer")}">${esc(loc(tr.t))}</button>`:`<span class="mp-title">${esc(loc(tr.t))}</span>`}
+          <span class="mp-sub">${esc(composerName(P.key))} · ${P.k+1}/${n}</span></div>
+        <div class="mp-seekrow"><span class="mp-cur">0:00</span><input class="seek" type="range" min="0" max="${P.dur.toFixed(2)}" step="0.1" value="0" data-mini="1" aria-label="${esc(t("seekLbl"))}"><span class="mp-tot">${fmtSec(P.dur)}</span></div>
+      </div>
+      <label class="mp-vol" title="${t("volume")}">${ICO.vol}<input class="vol" type="range" min="0" max="1" step="0.01" value="${VOL}" aria-label="${t("volume")}" style="--p:${VOL*100}%"></label>
+      <button class="mp-btn" type="button" data-action="mp-close" aria-label="${t("closePlayer")}" title="${t("closePlayer")}">${ICO.close}</button>
+    </div>`;
+  }
+  const b=el.querySelector(".mp-play");
+  b.className="mp-play "+st; b.innerHTML=st==="pause"?ICO.pause:ICO.play;
+  b.setAttribute("aria-label",st==="pause"?t("pause"):st==="loading"?t("preparing"):t("play"));
+}
 
+/* ---------- управление ---------- */
+document.addEventListener("input",e=>{
+  const r=e.target;
+  if(r.classList?.contains("vol")){setVolume(+r.value);r.style.setProperty("--p",(r.value*100)+"%");return}
+  if(!r.classList?.contains("seek")) return;
+  DRAG=r;
+  const max=+r.max||1; r.style.setProperty("--p",(r.value/max*100)+"%");
+  const lbl=r.dataset.mini?document.querySelector("#mp .mp-cur"):r.closest(".track")?.querySelector(".cur");
+  if(lbl) lbl.textContent=fmtSec(+r.value);
+});
+document.addEventListener("change",e=>{
+  const r=e.target; if(!r.classList?.contains("seek")) return;
+  DRAG=null;
+  if(r.dataset.mini){seek(+r.value);return}
+  const key=r.dataset.key, k=+r.dataset.k;
+  if(isCur(key,k)) seek(+r.value); else playTrack(key,k,+r.value);
+});
+document.addEventListener("keydown",e=>{
+  // пробел — пауза/продолжить, когда фокус не в поле ввода и не на кнопке
+  if(e.code!=="Space"||!P||LB||e.target.closest?.("input,textarea,select,button,a,[contenteditable],dialog,[role=button]")) return;
+  e.preventDefault(); P.playing?pause():resume();
+});
 /* =====================================================================
    ЧАТ С ИИ НА СТРАНИЦЕ МАСТЕРА (разговор хранится в p.chat)
    ===================================================================== */
@@ -2020,6 +2321,11 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
   if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
+  if(a==="mp-toggle"){if(P)P.playing?pause():resume();return}
+  if(a==="mp-prev"){stepTrack(-1);return}
+  if(a==="mp-next"){stepTrack(1);return}
+  if(a==="mp-close"){stopTrack();return}
+  if(a==="mp-open"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render();setTimeout(()=>document.querySelector(".listen")?.scrollIntoView({behavior:"smooth",block:"center"}),50);return}
   if(a==="notes-size"){stepNoteH(+b.dataset.d);return}
   if(a==="chat-q"){chatAsk(current,b.textContent);return}
   if(a==="chat-note"){chatToNotes(+b.dataset.k);return}

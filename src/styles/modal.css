@@ -1,0 +1,25 @@
+  /* modal */
+  dialog{max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:20px;padding:0;margin:auto;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
+  dialog::backdrop{background:var(--scrim);backdrop-filter:blur(2px)}
+  .mbody{padding:24px;display:flex;flex-direction:column;gap:16px}
+  .mbody h3{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1}
+  .f{display:flex;flex-direction:column;gap:6px}
+  .f label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .input{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;font-size:16px;color:var(--ink)}
+  .sugg{display:flex;flex-direction:column;gap:2px;max-height:252px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+  .sugg:empty{display:none}
+  .sugg .nm{color:var(--ink);font-size:15px}
+  @media(max-width:600px){.sugg button{flex-direction:column;gap:2px}}
+  .sugg .tag{font-size:11px;color:var(--accent);margin-left:6px;white-space:nowrap}
+  .flabel{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .chip.sm{padding:4px 10px;font-size:12px}
+  .subfilter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 16px}
+  .subfilter .flabel{margin-right:4px}
+  .sugg button{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;text-align:left}
+  .sugg button:hover,.sugg button:focus-visible{background:var(--paper)}
+  .sugg span{color:var(--muted);font-size:13px}
+  .mhint{font-size:13px;color:var(--muted)}
+  .mfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:16px 24px;border-top:1px solid var(--line)}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:calc(100% - 32px)}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .banner{margin-top:16px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--muted)}

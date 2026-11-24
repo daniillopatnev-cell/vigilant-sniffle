@@ -1,0 +1,20 @@
+  /* подробная статья о направлении */
+  .dsec{display:flex;flex-direction:column;gap:10px}
+  .dsec p{font-size:14.5px;line-height:1.65}
+  .recog{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:r}
+  .recog li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:14px;align-items:start}
+  .recog li::before{counter-increment:r;content:counter(r);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:600}
+  .kworks{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .kworks li{font-family:var(--serif);font-size:18px;line-height:1.2;padding-left:14px;border-left:2px solid var(--line)}
+  .befaft{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .befaft div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;line-height:1.5;background:var(--paper)}
+  .befaft b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:4px}
+  .befaft .now{grid-column:1/-1;text-align:center;font-family:var(--serif);font-size:18px;border-style:dashed}
+  .dfact{background:var(--ai-bg);color:var(--ai-fg);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55}
+  .dfact b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ai-muted);font-weight:500;margin-bottom:4px}
+  .dimg{margin:0;border-radius:14px;overflow:hidden;background:#221F1B;position:relative}
+  .dimg img{width:100%;height:190px;object-fit:cover;display:block}
+  .dimg figcaption{position:absolute;left:10px;bottom:10px;background:var(--cap-bg);color:var(--ink);font-size:11px;padding:3px 9px;border-radius:999px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drawer{width:min(500px,100%)}
+  .drawer>*{flex-shrink:0}
+

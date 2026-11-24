@@ -1,0 +1,27 @@
+  /* Layout: фолиант — бумажная коллекция карточек, справа ИИ-ассистент; страница мастера как глава книги; справа выезжает словарная статья о направлении */
+  :root{
+    --paper:#F3EEE4; --card:#FBF8F2; --ink:#1B1A17; --muted:#6E675C; --line:#DCD4C4; --accent:#C8442B;
+    --ai-bg:#1B1A17; --ai-fg:#F3EEE4; --ai-muted:#D9D1C2; --ai-line:#4A4740;
+    --cap-bg:rgba(251,248,242,.92); --stripe-a:#E6DED0; --stripe-b:#DCD4C4; --scrim:rgba(27,26,23,.42);
+    --serif:"Cormorant Garamond", Georgia, serif; --sans:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#16140F; --card:#1F1C17; --ink:#EEE7D9; --muted:#A79E8E; --line:#37322A; --accent:#E2694E;
+      --ai-bg:#2A251E; --ai-fg:#F3EEE4; --ai-muted:#CFC6B5; --ai-line:#4F483D;
+      --cap-bg:rgba(22,20,15,.85); --stripe-a:#24201A; --stripe-b:#2B2720; --scrim:rgba(0,0,0,.55); color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#16140F; --card:#1F1C17; --ink:#EEE7D9; --muted:#A79E8E; --line:#37322A; --accent:#E2694E;
+    --ai-bg:#2A251E; --ai-fg:#F3EEE4; --ai-muted:#CFC6B5; --ai-line:#4F483D;
+    --cap-bg:rgba(22,20,15,.85); --stripe-a:#24201A; --stripe-b:#2B2720; --scrim:rgba(0,0,0,.55); color-scheme:dark;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input,textarea,select{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+

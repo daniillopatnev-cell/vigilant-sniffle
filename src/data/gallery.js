@@ -1,0 +1,61 @@
+/* ---------- галереи картин (Wikimedia Commons, общественное достояние) ---------- */
+const G=(img,y,t,n,pl,src)=>({img:"./img/art/"+img+".webp",y,t,n,pl,src});
+const GALLERY={
+monet:[
+  G("monet-impression","1872",{ru:"Впечатление. Восходящее солнце",uk:"Враження. Схід сонця",en:"Impression, Sunrise"},
+    {ru:"Порт Гавра в утреннем тумане. Картина дала имя импрессионизму.",uk:"Порт Гавра в ранковому тумані. Картина дала назву імпресіонізму.",en:"The port of Le Havre in morning mist. The painting gave Impressionism its name."},
+    {ru:"Музей Мармоттан-Моне, Париж",uk:"Музей Мармоттан-Моне, Париж",en:"Musée Marmottan Monet, Paris"},"File:Monet - Impression, Sunrise.jpg"),
+  G("monet-parasol","1875",{ru:"Прогулка. Женщина с зонтиком",uk:"Прогулянка. Жінка з парасолькою",en:"Woman with a Parasol"},
+    {ru:"Камилла и сын Жан на ветреном холме. Написано быстро, как моментальный снимок.",uk:"Камілла і син Жан на вітряному пагорбі. Написано швидко, як миттєвий знімок.",en:"Camille and their son Jean on a windy hill, painted quickly like a snapshot."},
+    {ru:"Национальная галерея искусства, Вашингтон",uk:"Національна галерея мистецтва, Вашингтон",en:"National Gallery of Art, Washington"},"File:Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg"),
+  G("monet-saintlazare","1877",{ru:"Вокзал Сен-Лазар",uk:"Вокзал Сен-Лазар",en:"The Saint-Lazare Station"},
+    {ru:"Пар, стекло и железо: Моне написал целую серию о современном вокзале.",uk:"Пара, скло й залізо: Моне написав цілу серію про сучасний вокзал.",en:"Steam, glass and iron: Monet painted a whole series about the modern railway station."},
+    null,"File:Claude Monet - The Saint-Lazare Station - Google Art Project.jpg"),
+  G("monet-haystacks","1890–91",{ru:"Стога. Конец лета",uk:"Стоги. Кінець літа",en:"Wheatstacks (End of Summer)"},
+    {ru:"Одна из серии, где один и тот же мотив написан в разный час и сезон.",uk:"Одна з серії, де той самий мотив написано в різну годину й пору року.",en:"One of a series showing the same motif at different hours and seasons."},
+    {ru:"Художественный институт Чикаго",uk:"Художній інститут Чикаго",en:"Art Institute of Chicago"},"Wheatstacks (End of Summer)"),
+  G("monet-rouen","1894",{ru:"Руанский собор. Западный фасад, солнечный свет",uk:"Руанський собор. Західний фасад, сонячне світло",en:"Rouen Cathedral, West Façade, Sunlight"},
+    {ru:"Камень собора словно растворяется в свете. Моне написал больше 30 таких видов.",uk:"Камінь собору ніби розчиняється у світлі. Моне написав понад 30 таких видів.",en:"The stone seems to dissolve in light. Monet painted more than 30 such views."},
+    {ru:"Национальная галерея искусства, Вашингтон",uk:"Національна галерея мистецтва, Вашингтон",en:"National Gallery of Art, Washington"},"File:Claude Monet - Rouen Cathedral, West Façade, Sunlight - Google Art Project.jpg"),
+  G("monet-lilies","1896–1926",{ru:"Кувшинки",uk:"Латаття",en:"Water Lilies"},
+    {ru:"Пруд в Живерни без неба и берегов: только вода, отражения и цветы.",uk:"Ставок у Живерні без неба й берегів: лише вода, відображення і квіти.",en:"The pond at Giverny with no sky or banks: only water, reflections and flowers."},
+    null,"File:Claude Monet - Water Lilies - Google Art Project.jpg")],
+hokusai:[
+  G("hokusai-wave","ок. 1831",{ru:"Большая волна в Канагаве",uk:"Велика хвиля в Канаґаві",en:"The Great Wave off Kanagawa"},
+    {ru:"Волна нависает над лодками, а вдали — маленькая гора Фудзи.",uk:"Хвиля нависає над човнами, а вдалині — маленька гора Фудзі.",en:"The wave towers over the boats, with tiny Mount Fuji in the distance."},
+    {ru:"Серия «36 видов горы Фудзи»",uk:"Серія «36 видів гори Фудзі»",en:"Series: Thirty-six Views of Mount Fuji"},"File:Tsunami by hokusai 19th century.jpg"),
+  G("hokusai-redfuji","ок. 1831",{ru:"Красная Фудзи (Ясный день с южным ветром)",uk:"Червона Фудзі (Ясний день із південним вітром)",en:"Fine Wind, Clear Morning (Red Fuji)"},
+    {ru:"Гора на рассвете окрашена в красный — один из самых простых и сильных листов серии.",uk:"Гора на світанку забарвлена в червоне — один із найпростіших і найсильніших аркушів серії.",en:"The mountain glows red at dawn — one of the simplest and strongest prints of the series."},
+    {ru:"Серия «36 видов горы Фудзи»",uk:"Серія «36 видів гори Фудзі»",en:"Series: Thirty-six Views of Mount Fuji"},"File:Katsushika Hokusai - Fine Wind, Clear Morning (Gaifū kaisei) - Google Art Project.jpg"),
+  G("hokusai-ejiri","ок. 1832",{ru:"Эдзири в провинции Суруга",uk:"Еджірі в провінції Суруґа",en:"Ejiri in Suruga Province"},
+    {ru:"Порыв ветра срывает шляпы и бумаги — гравюра ловит одно мгновение.",uk:"Порив вітру зриває капелюхи й папери — гравюра ловить одну мить.",en:"A gust of wind snatches hats and papers — the print catches a single moment."},
+    {ru:"Серия «36 видов горы Фудзи»",uk:"Серія «36 видів гори Фудзі»",en:"Series: Thirty-six Views of Mount Fuji"},"Ejiri in Suruga Province"),
+  G("hokusai-kirifuri","ок. 1832",{ru:"Водопад Кирифури на горе Куроками",uk:"Водоспад Кірифурі на горі Курокамі",en:"Kirifuri Waterfall at Mount Kurokami"},
+    {ru:"Падающая вода похожа на корни дерева — так Хокусай видел природу как живое существо.",uk:"Вода, що падає, схожа на коріння дерева — так Хокусай бачив природу як живу істоту.",en:"The falling water looks like the roots of a tree — Hokusai saw nature as a living being."},
+    {ru:"Серия «Путешествие по водопадам разных провинций»",uk:"Серія «Подорож водоспадами різних провінцій»",en:"Series: A Tour of Waterfalls in the Provinces"},"File:Kirifuri Waterfall at Kurokami Mountain in Shimotsuke MET DP141256.jpg"),
+  G("hokusai-manga","1817",{ru:"Хокусай манга, том 6",uk:"Хокусай манґа, том 6",en:"Hokusai Manga, vol. 6"},
+    {ru:"Наброски людей в движении. Эти книги служили учебником рисования.",uk:"Замальовки людей у русі. Ці книжки слугували підручником малювання.",en:"Sketches of people in motion. These books served as a drawing manual."},
+    null,"File:Hokusai sketches - hokusai manga vol6.jpg")],
+vangogh:[
+  G("vangogh-potato","1885",{ru:"Едоки картофеля",uk:"Їдці картоплі",en:"The Potato Eaters"},
+    {ru:"Тёмная ранняя работа: Ван Гог хотел показать честный труд крестьян.",uk:"Темна рання робота: Ван Гог хотів показати чесну працю селян.",en:"A dark early work: Van Gogh wanted to show the honest labour of peasants."},
+    {ru:"Музей Ван Гога, Амстердам",uk:"Музей Ван Гога, Амстердам",en:"Van Gogh Museum, Amsterdam"},"File:Vincent van Gogh - The potato eaters - Google Art Project.jpg"),
+  G("vangogh-sunflowers","1888",{ru:"Подсолнухи",uk:"Соняшники",en:"Sunflowers"},
+    {ru:"Почти вся картина написана оттенками жёлтого — смелый опыт с цветом.",uk:"Майже всю картину написано відтінками жовтого — сміливий експеримент із кольором.",en:"Almost the whole picture is painted in shades of yellow — a bold experiment in colour."},
+    {ru:"Национальная галерея, Лондон",uk:"Національна галерея, Лондон",en:"National Gallery, London"},"File:Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg"),
+  G("vangogh-cafe","1888",{ru:"Ночная терраса кафе",uk:"Нічна тераса кав’ярні",en:"Café Terrace at Night"},
+    {ru:"Ночь без чёрной краски: синее небо, жёлтый свет фонаря и звёзды.",uk:"Ніч без чорної фарби: синє небо, жовте світло ліхтаря і зорі.",en:"A night without black paint: blue sky, yellow lamplight and stars."},
+    {ru:"Музей Крёллер-Мюллер, Оттерло",uk:"Музей Креллер-Мюллер, Оттерло",en:"Kröller-Müller Museum, Otterlo"},"File:Van Gogh - Terrasse des Cafés an der Place du Forum in Arles am Abend1.jpeg"),
+  G("vangogh-starry","1888",{ru:"Звёздная ночь над Роной",uk:"Зоряна ніч над Роною",en:"Starry Night Over the Rhône"},
+    {ru:"Огни Арля отражаются в реке. Ван Гог писал эту ночь прямо на набережной, при свете газовых фонарей.",uk:"Вогні Арля відбиваються в річці. Ван Гог писав цю ніч просто на набережній, при світлі газових ліхтарів.",en:"The lights of Arles reflected in the river. Van Gogh painted it on the embankment by gaslight."},
+    {ru:"Музей Орсе, Париж",uk:"Музей Орсе, Париж",en:"Musée d’Orsay, Paris"},""),
+  G("vangogh-bedroom","1888–89",{ru:"Спальня в Арле",uk:"Спальня в Арлі",en:"The Bedroom"},
+    {ru:"Его комната в «Жёлтом доме». Ван Гог написал три версии этой картины.",uk:"Його кімната в «Жовтому будинку». Ван Гог написав три версії цієї картини.",en:"His room in the Yellow House. Van Gogh painted three versions of it."},
+    null,"File:Vincent van Gogh - Van Gogh's Bedroom in Arles - Google Art Project.jpg"),
+  G("vangogh-crows","1890",{ru:"Пшеничное поле с воронами",uk:"Пшеничне поле з воронами",en:"Wheatfield with Crows"},
+    {ru:"Одна из последних работ: тревожное небо и дороги, уходящие в никуда.",uk:"Одна з останніх робіт: тривожне небо й дороги, що ведуть у нікуди.",en:"One of his last works: a restless sky and paths that lead nowhere."},
+    {ru:"Музей Ван Гога, Амстердам",uk:"Музей Ван Гога, Амстердам",en:"Van Gogh Museum, Amsterdam"},"File:Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg")]
+};
+const COMMONS="https://commons.wikimedia.org/wiki/";
+const CREDITS={"monet-impression": "Monet - Impression, Sunrise.jpg", "monet-parasol": "Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg", "monet-saintlazare": "Claude Monet - The Saint-Lazare Station - Google Art Project.jpg", "monet-haystacks": "Wheatstacks (End of Summer), 1890-91 (190 Kb); Oil on canvas, 60 x 100 cm (23 5-8 x 39 3-8 in), The Art Institute of Chicago.jpg", "monet-rouen": "Claude Monet - Rouen Cathedral, West Façade, Sunlight - Google Art Project.jpg", "monet-lilies": "Claude Monet - Water Lilies - Google Art Project.jpg", "monet-portrait": "Claude Monet 1899 Nadar crop.jpg", "hokusai-wave": "Tsunami by hokusai 19th century.jpg", "hokusai-redfuji": "Katsushika Hokusai - Fine Wind, Clear Morning (Gaifū kaisei) - Google Art Project.jpg", "hokusai-ejiri": "冨嶽三十六景 駿州江尻-Ejiri in Suruga Province (Sunshū Ejiri), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei) MET DP141030.jpg", "hokusai-kirifuri": "Kirifuri Waterfall at Kurokami Mountain in Shimotsuke MET DP141256.jpg", "hokusai-manga": "Hokusai sketches - hokusai manga vol6.jpg", "hokusai-portrait": "Hokusai portrait.png", "vangogh-potato": "Vincent van Gogh - The potato eaters - Google Art Project.jpg", "vangogh-sunflowers": "Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg", "vangogh-cafe": "Van Gogh - Terrasse des Cafés an der Place du Forum in Arles am Abend1.jpeg", "vangogh-bedroom": "Vincent van Gogh - Van Gogh's Bedroom in Arles - Google Art Project.jpg", "vangogh-starry": "Vincent van Gogh - Starry Night - Google Art Project.jpg", "vangogh-crows": "Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg", "vangogh-portrait": "Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg", "kahlo-portrait": "Frida Kahlo, by Guillermo Kahlo.jpg", "dostoevsky-portrait": "Vasily Perov - Портрет Ф.М.Достоевского - Google Art Project.jpg", "akhmatova-portrait": "Anna Akhmatova (1912).jpg", "bach-portrait": "Johann Sebastian Bach.jpg", "tchaikovsky-portrait": "Tchaikovsky by Reutlinger (cropped).jpg"};/*CREDITS*/
+

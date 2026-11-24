@@ -1,0 +1,139 @@
+/* ---------- обложки ---------- */
+function cover(p){
+  const i=info(p), c=COVERS[p.id], who=esc(String(i.name).split(" ").slice(-1)[0]);
+  if(p.custom && !hasContent(p)){
+    const busy=[...generating].some(k=>k.startsWith(p.id+":"));
+    return `<div class="cv cv-empty ${busy?"busy":""}" aria-hidden="true"><div class="frame">${esc(busy?t("aiBuildingShort"):t("draftCover"))}</div></div>`;
+  }
+  if(p.custom){
+    const cu=p.custom, pal=cu.palette||DEFAULT_PAL, ct=i.coverT||i.name, y=cu.coverY||"";
+    if(i.disc==="music") return `<div class="cv cv-music" role="img" aria-label="${esc(ct)}" style="--bg:${pal[2]};--sl:${pal[0]};--tx:${pal[2]};--lb:${pal[3]}">
+      <div class="sleeve"><span class="st">${esc(ct)}</span><span class="sa">${who}</span></div><div class="vinyl"><span class="lbl"></span></div></div>`;
+    if(i.disc==="lit") return `<div class="cv cv-lit" role="img" aria-label="${esc(ct)}" style="--bg:${pal[2]};--bk:${pal[0]};--tx:${pal[2]}">
+      <div class="book"><span class="ba">${who}</span><span class="bt">${esc(ct)}</span></div></div>`;
+    return `<div class="cv cv-paint" role="img" aria-label="${esc(t("palette"))}" style="--p0:${pal[0]};--p1:${pal[1]};--p2:${pal[2]};--p3:${pal[3]};--p4:${pal[4]}"><span class="cv-cap">${esc(t("palette"))} · ${esc(ct)}${y?", "+esc(y):""}</span></div>`;
+  }
+  const ct=loc(c.t);
+  if(i.disc==="music") return `<div class="cv cv-music" role="img" aria-label="${esc(ct)}" style="--bg:${c.bg};--sl:${c.sl};--tx:${c.tx};--lb:${c.lb}">
+    <div class="sleeve"><span class="st">${esc(ct)}</span><span class="sa">${who}</span></div><div class="vinyl"><span class="lbl"></span></div></div>`;
+  if(i.disc==="lit") return `<div class="cv cv-lit" role="img" aria-label="${esc(ct)}" style="--bg:${c.bg};--bk:${c.bk};--tx:${c.tx}">
+    <div class="book"><span class="ba">${who}</span><span class="bt">${esc(ct)}</span></div></div>`;
+  return `<div class="cv cv-art"><img src="${c.img}" alt="${esc(ct)} — ${esc(i.name)}" loading="lazy"><span class="cv-cap">${esc(ct)}, ${esc(loc(c.y))}</span></div>`;
+}
+
+/* ---------- портреты ---------- */
+function avatar(id){const pt=PORTRAITS[id];return pt&&!MISSING.has(pt.src)?`<span class="avatar"><img src="${pt.src}" alt="" loading="lazy"${pt.pos?` style="object-position:${pt.pos}"`:""}></span>`:""}
+function initials(n){const w=String(n||"").trim().split(/\s+/);return ((w[0]?.[0]||"")+(w.length>1?w[w.length-1][0]:"")).toUpperCase()}
+function portraitFig(id,i){
+  const pt=PORTRAITS[id];
+  if(!pt||MISSING.has(pt.src)) return `<figure class="portrait"><div class="frame"><span class="mono">${esc(initials(i.name))}</span></div></figure>`;
+  const key=id+"-portrait", cr=CREDITS[key];
+  return `<figure class="portrait"><div class="frame"><img src="${pt.src}" alt="${esc(t("portrait"))}: ${esc(i.name)}"${pt.pos?` style="object-position:${pt.pos}"`:""}></div>
+    <figcaption>${esc(loc(pt.cap))}${cr?` · <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia</a>`:""}</figcaption></figure>`;
+}
+
+/* ---------- галерея ---------- */
+const canHover=matchMedia("(hover:hover)").matches;
+const imgKey=src=>src.split("/").pop().replace(".webp","");
+const MISSING=new Set();
+const galItems=id=>(GALLERY[id]||[]).filter(w=>!MISSING.has(w.img));
+let missTimer=null;
+document.addEventListener("error",e=>{
+  const im=e.target; if(im?.tagName!=="IMG") return;
+  const src=im.getAttribute("src"); if(!src||MISSING.has(src)) return;
+  MISSING.add(src);
+  if(im.closest(".avatar,.av")){im.parentElement.remove();return}
+  clearTimeout(missTimer); missTimer=setTimeout(()=>{render(true);if(LB)renderLB();if(termOpen)renderDrawer()},60);
+},true);
+function galleryHTML(id){
+  const g=galItems(id);
+  return `<div class="gal" data-gal="${id}">
+    <div class="gal-bar"><span class="gal-count" id="galCount">${t("galCount",1,g.length)}</span>
+      <div class="gal-nav"><button data-action="gal-prev" aria-label="${t("prev")}">‹</button><button data-action="gal-next" aria-label="${t("next")}">›</button></div></div>
+    <div class="gal-track" id="galTrack" tabindex="0" aria-label="${t("gallery")}">
+      ${g.map((w,k)=>`<figure class="slide" data-k="${k}">
+        <button class="zoom" data-action="lightbox" data-k="${k}" aria-label="${esc(t("open"))}: ${esc(loc(w.t))}"><img src="${w.img}" alt="${esc(loc(w.t))}" loading="lazy" draggable="false"><span class="hint">${t(canHover?"zoomHint":"zoomTap")}</span></button>
+        <figcaption><span class="y">${esc(loc(w.y))}</span><span class="t">${esc(loc(w.t))}</span>${w.pl?`<span class="pl">${esc(loc(w.pl))}</span>`:""}<span class="n">${esc(loc(w.n))}</span></figcaption></figure>`).join("")}
+    </div>
+    <div class="thumbs">${g.map((w,k)=>`<button data-action="gal-go" data-k="${k}" aria-current="${k===0}" aria-label="${esc(loc(w.t))}"><img src="${w.img}" alt="" loading="lazy"></button>`).join("")}</div>
+    <p class="gal-note">${t("galNote")}</p></div>`;
+}
+function galIndex(){const tr=document.getElementById("galTrack");if(!tr)return 0;const sl=tr.querySelector(".slide");if(!sl)return 0;return Math.round(tr.scrollLeft/(sl.offsetWidth+14))}
+function galGo(k){
+  const tr=document.getElementById("galTrack"); if(!tr) return;
+  const sl=tr.querySelectorAll(".slide"); k=Math.max(0,Math.min(sl.length-1,k));
+  tr.scrollTo({left:sl[k].offsetLeft,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function galSync(){
+  const tr=document.getElementById("galTrack"); if(!tr) return;
+  const n=tr.querySelectorAll(".slide").length, max=tr.scrollWidth-tr.clientWidth;
+  const k=tr.scrollLeft>=max-4?n-1:galIndex();
+  const c=document.getElementById("galCount"); if(c) c.textContent=t("galCount",k+1,n);
+  document.querySelectorAll(".thumbs button").forEach((b,j)=>b.setAttribute("aria-current",String(j===k)));
+}
+document.addEventListener("scroll",e=>{if(e.target?.id==="galTrack")galSync()},true);
+// точка приближения мягко догоняет курсор, а не прыгает за ним
+const ZOOM=new Map(); let zoomRaf=null;
+function zoomTick(){
+  let moving=false;
+  for(const [img,z] of ZOOM){
+    if(!img.isConnected){ZOOM.delete(img);continue}
+    z.x+=(z.tx-z.x)*0.14; z.y+=(z.ty-z.y)*0.14;
+    img.style.setProperty("--zx",z.x.toFixed(2)+"%"); img.style.setProperty("--zy",z.y.toFixed(2)+"%");
+    if(Math.abs(z.tx-z.x)>.05||Math.abs(z.ty-z.y)>.05) moving=true;
+  }
+  zoomRaf=moving?requestAnimationFrame(zoomTick):null;
+}
+document.addEventListener("pointermove",e=>{
+  const box=e.target.closest?.(".zoom, .lb-stage"); if(!box) return;
+  const img=box.querySelector("img"); if(!img) return;
+  const r=img.getBoundingClientRect();
+  const tx=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)), ty=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));
+  let z=ZOOM.get(img);
+  if(!z){z={x:tx,y:ty,tx,ty};ZOOM.set(img,z);img.style.setProperty("--zx",tx+"%");img.style.setProperty("--zy",ty+"%");return}
+  z.tx=tx; z.ty=ty;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){z.x=tx;z.y=ty}
+  if(!zoomRaf) zoomRaf=requestAnimationFrame(zoomTick);
+});
+
+/* ---------- лайтбокс ---------- */
+let LB=null; // {id,k,zoom}
+function renderLB(){
+  const el=document.getElementById("lb");
+  if(!LB){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}
+  const g=galItems(LB.id), w=g[LB.k]; if(!w){LB=null;renderLB();return}
+  const cr=CREDITS[imgKey(w.img)];
+  el.hidden=false; document.body.style.overflow="hidden";
+  el.setAttribute("aria-label",loc(w.t));
+  el.innerHTML=`<div class="lb-top"><span>${LB.k+1} / ${g.length}</span>
+      <div class="tools"><button data-action="lb-zoom" aria-label="${t("lbZoom")}" aria-pressed="${LB.zoom}">${LB.zoom?"−":"+"}</button><button data-action="lb-close" aria-label="${t("lbClose")}">×</button></div></div>
+    <div class="lb-stage ${LB.zoom?"zoomed":""}" id="lbStage">
+      <button class="lb-arrow prev" data-action="lb-prev" aria-label="${t("prev")}">‹</button>
+      <img src="${w.img}" alt="${esc(loc(w.t))}" draggable="false" data-action="lb-zoom">
+      <button class="lb-arrow next" data-action="lb-next" aria-label="${t("next")}">›</button>
+    </div>
+    <div class="lb-cap"><span class="t">${esc(loc(w.t))}</span>
+      <span class="m">${esc(info({id:LB.id}).name)} · ${esc(loc(w.y))}${w.pl?" · "+esc(loc(w.pl)):""}</span>
+      <span class="m">${esc(loc(w.n))}</span>
+      ${cr?`<span class="m">${t("source")}: <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${t("pd")}</span>`:""}</div>`;
+}
+function lbOpen(id,k){LB={id,k:+k,zoom:false};renderLB();document.querySelector("#lb [data-action=lb-close]")?.focus()}
+function lbStep(d){if(!LB)return;const n=galItems(LB.id).length;LB.k=(LB.k+d+n)%n;LB.zoom=false;renderLB()}
+function lbClose(){const k=LB?.k;LB=null;renderLB();if(k!=null){galGo(k);document.querySelector(`.zoom[data-k="${k}"]`)?.focus({preventScroll:true})}}
+let swipeX=null;
+document.addEventListener("pointerdown",e=>{if(e.target.closest?.("#lbStage")&&!LB?.zoom)swipeX=e.clientX});
+document.addEventListener("pointerup",e=>{if(swipeX==null)return;const dx=e.clientX-swipeX;swipeX=null;if(Math.abs(dx)>60){lbStep(dx<0?1:-1);lbSwiped=true;setTimeout(()=>lbSwiped=false,50)}});
+let lbSwiped=false;
+
+/* ---------- подсказка из подборки ---------- */
+function suggestion(){
+  const owned=new Set(S.pages.map(p=>p.id));
+  const free=Object.keys(M).filter(k=>!owned.has(k));
+  if(!free.length) return null;
+  const last=[...S.pages].reverse().find(p=>LINKS[p.id]);
+  if(last && !owned.has(LINKS[last.id][0]) && aiQueue===0) return {id:LINKS[last.id][0],why:loc(LINKS[last.id][1])};
+  const pick=free[aiQueue%free.length];
+  const link=Object.values(LINKS).find(v=>v[0]===pick);
+  return {id:pick,why:link?loc(link[1]):t("defaultWhy")};
+}
+
