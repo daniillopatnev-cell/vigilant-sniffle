@@ -29,5 +29,6 @@
 | `img/people/akhmatova.webp` | [Anna Akhmatova (1912).jpg](https://commons.wikimedia.org/wiki/File:Anna_Akhmatova_(1912).jpg) | Anonymous photographer from Russian Empire (before 1917) Public domain image (ac | Public domain |
 | `img/people/bach.webp` | [Johann Sebastian Bach.jpg](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg) | Elias Gottlob Haussmann | Public domain |
 | `img/people/tchaikovsky.webp` | [Tchaikovsky by Reutlinger (cropped).jpg](https://commons.wikimedia.org/wiki/File:Tchaikovsky_by_Reutlinger_(cropped).jpg) | Émile Reutlinger | Public domain |
+| `img/people/shevchenko.webp` | автопортрет Тараса Шевченко; `tools/fetch_images.py` находит его поиском по Wikimedia Commons и берёт только файл в общественном достоянии | Тарас Шевченко | Public domain |
 
 Обложки `img/monet.webp`, `img/hokusai.webp`, `img/vangogh.webp`, `img/kahlo.webp` — из исходного макета проекта.

@@ -44,7 +44,8 @@ FILES = {
     "dostoevsky-portrait": "Vasily Perov - Портрет Ф.М.Достоевского - Google Art Project.jpg",
     "akhmatova-portrait": "Anna Akhmatova (1912).jpg",
     "bach-portrait": "Johann Sebastian Bach.jpg",
-    "tchaikovsky-portrait": "Tchaikovsky by Reutlinger (cropped).jpg"
+    "tchaikovsky-portrait": "Tchaikovsky by Reutlinger (cropped).jpg",
+    "shevchenko-portrait": "search:Taras Shevchenko self-portrait 1840"
 }
 
 
@@ -61,12 +62,24 @@ def get(url):
 
 
 def thumb_url(title, width):
-    q = urllib.parse.urlencode({"action": "query", "titles": "File:" + title, "prop": "imageinfo",
-                                "iiprop": "url", "iiurlwidth": width, "format": "json"})
-    data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q))
-    page = next(iter(data["query"]["pages"].values()))
-    info = page["imageinfo"][0]
-    return info.get("thumburl") or info["url"]
+    """Ссылка на уменьшенную копию. «search:запрос» — найти первый файл в общественном достоянии."""
+    if title.startswith("search:"):
+        params = {"action": "query", "generator": "search", "gsrsearch": title[7:] + " filetype:bitmap",
+                  "gsrnamespace": 6, "gsrlimit": 8, "prop": "imageinfo", "iiprop": "url|extmetadata",
+                  "iiurlwidth": width, "format": "json"}
+    else:
+        params = {"action": "query", "titles": "File:" + title, "prop": "imageinfo",
+                  "iiprop": "url|extmetadata", "iiurlwidth": width, "format": "json"}
+    data = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)))
+    pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
+    for page in pages:
+        info = (page.get("imageinfo") or [{}])[0]
+        lic = info.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "")
+        if lic in ("Public domain", "CC0") and (info.get("thumburl") or info.get("url")):
+            if title.startswith("search:"):
+                print("   найден", page["title"], "—", lic)
+            return info.get("thumburl") or info["url"]
+    raise RuntimeError("нет подходящего файла в общественном достоянии")
 
 
 def main():
