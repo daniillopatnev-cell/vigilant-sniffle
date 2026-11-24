@@ -248,7 +248,86 @@
   .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:calc(100% - 32px)}
   .toast.show{opacity:1;transform:translateX(-50%)}
   .banner{margin-top:16px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
-  @media(max-width:600px){.stat b{font-size:30px}.logo small{display:none}nav button{padding:7px 9px;font-size:13px}}
+  /* портреты */
+  .mtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end}
+  .portrait{display:flex;flex-direction:column;gap:6px;width:170px}
+  .portrait .frame{width:170px;height:214px;border-radius:50% / 46%;overflow:hidden;border:6px solid var(--card);box-shadow:0 0 0 1px var(--line),0 18px 36px -20px rgba(0,0,0,.55);background:var(--stripe-a)}
+  .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+  .portrait figcaption{font-size:11px;color:var(--muted);text-align:center;line-height:1.35}
+  .mono{display:grid;place-items:center;width:100%;height:100%;font-family:var(--serif);font-size:56px;font-weight:600;color:var(--muted)}
+  @media(max-width:640px){.mtop{grid-template-columns:minmax(0,1fr);gap:16px}.portrait{width:120px}.portrait .frame{width:120px;height:150px}}
+  .avatar{position:absolute;right:14px;bottom:-22px;width:48px;height:48px;border-radius:50%;overflow:hidden;border:3px solid var(--card);box-shadow:0 4px 12px -4px rgba(0,0,0,.4);background:var(--stripe-a);z-index:3}
+  .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+  .card .cvwrap{position:relative}
+  .ai .who{display:flex;align-items:center;gap:12px}
+  .ai .who .av{width:52px;height:52px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--ai-line)}
+  .ai .who .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+
+  /* галерея картин */
+  .gal{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .gal-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .gal-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .gal-nav{display:flex;gap:6px}
+  .gal-nav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px}
+  .gal-nav button:hover{border-color:var(--ink)}
+  .gal-track{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px;scrollbar-width:thin;overscroll-behavior-x:contain}
+  .slide{flex:0 0 min(520px,86%);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;margin:0}
+  .zoom{position:relative;height:340px;border-radius:14px;overflow:hidden;background:#221F1B;cursor:zoom-in;display:block;width:100%}
+  .zoom img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .25s ease;transform-origin:var(--zx,50%) var(--zy,50%)}
+  @media(hover:hover){.zoom:hover img{transform:scale(2.2)}}
+  .zoom .hint{position:absolute;right:10px;top:10px;background:var(--cap-bg);color:var(--ink);font-size:11px;padding:3px 9px;border-radius:999px;opacity:.9;pointer-events:none}
+  @media(hover:hover){.zoom:hover .hint{opacity:0}}
+  .slide figcaption{display:flex;flex-direction:column;gap:2px}
+  .slide .y{color:var(--accent);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+  .slide .t{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15}
+  .slide .pl{font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .slide .n{font-size:14px;color:var(--muted);max-width:56ch}
+  .thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px}
+  .thumbs button{flex:0 0 64px;height:52px;border-radius:8px;overflow:hidden;border:2px solid transparent;opacity:.6;transition:opacity .2s,border-color .2s}
+  .thumbs button[aria-current="true"],.thumbs button:hover{opacity:1;border-color:var(--accent)}
+  .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  .gal-note{font-size:12px;color:var(--muted)}
+  .gal-note a{color:inherit}
+
+  /* лайтбокс */
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(14,12,10,.94);color:#F3EEE4;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+    padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px))}
+  .lb[hidden]{display:none}
+  .lb-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#CFC6B5}
+  .lb-top button,.lb-arrow{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;color:#F3EEE4;font-size:20px;background:rgba(0,0,0,.25)}
+  .lb-top .tools{display:flex;gap:8px}
+  .lb-stage{position:relative;overflow:hidden;display:grid;place-items:center;touch-action:pan-y;cursor:zoom-in}
+  .lb-stage.zoomed{cursor:zoom-out;touch-action:none}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s ease;transform-origin:var(--zx,50%) var(--zy,50%);user-select:none;-webkit-user-drag:none}
+  .lb-stage.zoomed img{transform:scale(2.6)}
+  .lb-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+  .lb-arrow.prev{left:4px}.lb-arrow.next{right:4px}
+  .lb-cap{display:flex;flex-direction:column;gap:2px;padding-top:12px;max-width:760px;margin:0 auto;text-align:center}
+  .lb-cap .t{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.1}
+  .lb-cap .m{font-size:13px;color:#CFC6B5}
+  .lb-cap a{color:#CFC6B5}
+
+  /* подробная статья о направлении */
+  .dsec{display:flex;flex-direction:column;gap:10px}
+  .dsec p{font-size:14.5px;line-height:1.65}
+  .recog{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:r}
+  .recog li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:14px;align-items:start}
+  .recog li::before{counter-increment:r;content:counter(r);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:600}
+  .kworks{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .kworks li{font-family:var(--serif);font-size:18px;line-height:1.2;padding-left:14px;border-left:2px solid var(--line)}
+  .befaft{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .befaft div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;line-height:1.5;background:var(--paper)}
+  .befaft b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:4px}
+  .befaft .now{grid-column:1/-1;text-align:center;font-family:var(--serif);font-size:18px;border-style:dashed}
+  .dfact{background:var(--ai-bg);color:var(--ai-fg);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55}
+  .dfact b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ai-muted);font-weight:500;margin-bottom:4px}
+  .dimg{margin:0;border-radius:14px;overflow:hidden;background:#221F1B;position:relative}
+  .dimg img{width:100%;height:190px;object-fit:cover;display:block}
+  .dimg figcaption{position:absolute;left:10px;bottom:10px;background:var(--cap-bg);color:var(--ink);font-size:11px;padding:3px 9px;border-radius:999px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drawer{width:min(500px,100%)}
+  .drawer>*{flex-shrink:0}
+
+  @media(max-width:600px){.stat b{font-size:30px}.logo small{display:none}nav button{padding:7px 9px;font-size:13px}.zoom{height:260px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -295,6 +374,7 @@
   </form>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" hidden></div>
 
 <script>
 /* =====================================================================
@@ -627,6 +707,228 @@ for(const [k,v] of Object.entries(TERMS)){TERM_ALIAS[k]=k;for(const l of Object.
 const resolveTerm=(en,local)=>TERM_ALIAS[slug(en)]||TERM_ALIAS[slug(local)]||slug(en)||slug(local);
 const DEFAULT_PAL=["#3B3A36","#6F5B45","#E6DED0","#C8442B","#2A2622"];
 
+/* ---------- дополнительные подписи интерфейса ---------- */
+Object.assign(T.ru,{gallery:"Галерея картин",galCount:(a,b)=>`${a} из ${b}`,prev:"Предыдущая",next:"Следующая",zoomHint:"Наведи, чтобы приблизить",zoomTap:"Нажми, чтобы открыть",
+  open:"Открыть на весь экран",lbZoom:"Приблизить",lbClose:"Закрыть",source:"Источник",pd:"общественное достояние",
+  galNote:"Изображения — Wikimedia Commons, общественное достояние. Нажми на картину, чтобы открыть её на весь экран; стрелки ← → листают.",
+  kahloNote:"Картины Фриды Кало ещё защищены авторским правом, поэтому здесь только список работ без изображений.",
+  origin:"Как появилось",recognize:"Как узнать",keyWorks:"Ключевые работы",beforeAfter:"До и после",before:"До",after:"После",fact:"Интересно",portrait:"Портрет"});
+Object.assign(T.uk,{gallery:"Галерея картин",galCount:(a,b)=>`${a} з ${b}`,prev:"Попередня",next:"Наступна",zoomHint:"Наведи, щоб наблизити",zoomTap:"Натисни, щоб відкрити",
+  open:"Відкрити на весь екран",lbZoom:"Наблизити",lbClose:"Закрити",source:"Джерело",pd:"суспільне надбання",
+  galNote:"Зображення — Wikimedia Commons, суспільне надбання. Натисни на картину, щоб відкрити її на весь екран; стрілки ← → гортають.",
+  kahloNote:"Картини Фріди Кало ще захищені авторським правом, тому тут лише список робіт без зображень.",
+  origin:"Як з’явилося",recognize:"Як упізнати",keyWorks:"Ключові твори",beforeAfter:"До і після",before:"До",after:"Після",fact:"Цікаво",portrait:"Портрет"});
+Object.assign(T.en,{gallery:"Gallery",galCount:(a,b)=>`${a} of ${b}`,prev:"Previous",next:"Next",zoomHint:"Hover to zoom",zoomTap:"Tap to open",
+  open:"Open full screen",lbZoom:"Zoom",lbClose:"Close",source:"Source",pd:"public domain",
+  galNote:"Images from Wikimedia Commons, public domain. Click a painting to open it full screen; use ← → to browse.",
+  kahloNote:"Frida Kahlo’s paintings are still under copyright, so only the list of works is shown here, without images.",
+  origin:"How it began",recognize:"How to recognise it",keyWorks:"Key works",beforeAfter:"Before and after",before:"Before",after:"After",fact:"Did you know?",portrait:"Portrait"});
+
+/* ---------- портреты (Wikimedia Commons, общественное достояние) ---------- */
+const PORTRAITS={
+  monet:{src:"./img/people/monet.webp",cap:{ru:"Фото: Надар, 1899",uk:"Фото: Надар, 1899",en:"Photo: Nadar, 1899"}},
+  hokusai:{src:"./img/people/hokusai.webp",pos:"38% 6%",cap:{ru:"Автопортрет",uk:"Автопортрет",en:"Self-portrait"}},
+  vangogh:{src:"./img/people/vangogh.webp",cap:{ru:"Автопортрет, 1887",uk:"Автопортрет, 1887",en:"Self-portrait, 1887"}},
+  kahlo:{src:"./img/people/kahlo.webp",cap:{ru:"Фото: Гильермо Кало",uk:"Фото: Ґільєрмо Кало",en:"Photo: Guillermo Kahlo"}},
+  dostoevsky:{src:"./img/people/dostoevsky.webp",cap:{ru:"Портрет работы Василия Перова, 1872",uk:"Портрет роботи Василя Перова, 1872",en:"Portrait by Vasily Perov, 1872"}},
+  akhmatova:{src:"./img/people/akhmatova.webp",cap:{ru:"Фото, 1912",uk:"Фото, 1912",en:"Photo, 1912"}},
+  bach:{src:"./img/people/bach.webp",cap:{ru:"Портрет работы Элиаса Готлоба Хаусмана",uk:"Портрет роботи Еліаса Готлоба Гаусмана",en:"Portrait by Elias Gottlob Haussmann"}},
+  tchaikovsky:{src:"./img/people/tchaikovsky.webp",cap:{ru:"Фото: Эмиль Рейтлингер",uk:"Фото: Еміль Рейтлінґер",en:"Photo: Émile Reutlinger"}}
+};
+
+/* ---------- галереи картин (Wikimedia Commons, общественное достояние) ---------- */
+const G=(img,y,t,n,pl,src)=>({img:"./img/art/"+img+".webp",y,t,n,pl,src});
+const GALLERY={
+monet:[
+  G("monet-impression","1872",{ru:"Впечатление. Восходящее солнце",uk:"Враження. Схід сонця",en:"Impression, Sunrise"},
+    {ru:"Порт Гавра в утреннем тумане. Картина дала имя импрессионизму.",uk:"Порт Гавра в ранковому тумані. Картина дала назву імпресіонізму.",en:"The port of Le Havre in morning mist. The painting gave Impressionism its name."},
+    {ru:"Музей Мармоттан-Моне, Париж",uk:"Музей Мармоттан-Моне, Париж",en:"Musée Marmottan Monet, Paris"},"File:Monet - Impression, Sunrise.jpg"),
+  G("monet-parasol","1875",{ru:"Прогулка. Женщина с зонтиком",uk:"Прогулянка. Жінка з парасолькою",en:"Woman with a Parasol"},
+    {ru:"Камилла и сын Жан на ветреном холме. Написано быстро, как моментальный снимок.",uk:"Камілла і син Жан на вітряному пагорбі. Написано швидко, як миттєвий знімок.",en:"Camille and their son Jean on a windy hill, painted quickly like a snapshot."},
+    {ru:"Национальная галерея искусства, Вашингтон",uk:"Національна галерея мистецтва, Вашингтон",en:"National Gallery of Art, Washington"},"File:Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg"),
+  G("monet-saintlazare","1877",{ru:"Вокзал Сен-Лазар",uk:"Вокзал Сен-Лазар",en:"The Saint-Lazare Station"},
+    {ru:"Пар, стекло и железо: Моне написал целую серию о современном вокзале.",uk:"Пара, скло й залізо: Моне написав цілу серію про сучасний вокзал.",en:"Steam, glass and iron: Monet painted a whole series about the modern railway station."},
+    null,"File:Claude Monet - The Saint-Lazare Station - Google Art Project.jpg"),
+  G("monet-haystacks","1890–91",{ru:"Стога. Конец лета",uk:"Стоги. Кінець літа",en:"Wheatstacks (End of Summer)"},
+    {ru:"Одна из серии, где один и тот же мотив написан в разный час и сезон.",uk:"Одна з серії, де той самий мотив написано в різну годину й пору року.",en:"One of a series showing the same motif at different hours and seasons."},
+    {ru:"Художественный институт Чикаго",uk:"Художній інститут Чикаго",en:"Art Institute of Chicago"},"Wheatstacks (End of Summer)"),
+  G("monet-rouen","1894",{ru:"Руанский собор. Западный фасад, солнечный свет",uk:"Руанський собор. Західний фасад, сонячне світло",en:"Rouen Cathedral, West Façade, Sunlight"},
+    {ru:"Камень собора словно растворяется в свете. Моне написал больше 30 таких видов.",uk:"Камінь собору ніби розчиняється у світлі. Моне написав понад 30 таких видів.",en:"The stone seems to dissolve in light. Monet painted more than 30 such views."},
+    {ru:"Национальная галерея искусства, Вашингтон",uk:"Національна галерея мистецтва, Вашингтон",en:"National Gallery of Art, Washington"},"File:Claude Monet - Rouen Cathedral, West Façade, Sunlight - Google Art Project.jpg"),
+  G("monet-lilies","1896–1926",{ru:"Кувшинки",uk:"Латаття",en:"Water Lilies"},
+    {ru:"Пруд в Живерни без неба и берегов: только вода, отражения и цветы.",uk:"Ставок у Живерні без неба й берегів: лише вода, відображення і квіти.",en:"The pond at Giverny with no sky or banks: only water, reflections and flowers."},
+    null,"File:Claude Monet - Water Lilies - Google Art Project.jpg")],
+hokusai:[
+  G("hokusai-wave","ок. 1831",{ru:"Большая волна в Канагаве",uk:"Велика хвиля в Канаґаві",en:"The Great Wave off Kanagawa"},
+    {ru:"Волна нависает над лодками, а вдали — маленькая гора Фудзи.",uk:"Хвиля нависає над човнами, а вдалині — маленька гора Фудзі.",en:"The wave towers over the boats, with tiny Mount Fuji in the distance."},
+    {ru:"Серия «36 видов горы Фудзи»",uk:"Серія «36 видів гори Фудзі»",en:"Series: Thirty-six Views of Mount Fuji"},"File:Tsunami by hokusai 19th century.jpg"),
+  G("hokusai-redfuji","ок. 1831",{ru:"Красная Фудзи (Ясный день с южным ветром)",uk:"Червона Фудзі (Ясний день із південним вітром)",en:"Fine Wind, Clear Morning (Red Fuji)"},
+    {ru:"Гора на рассвете окрашена в красный — один из самых простых и сильных листов серии.",uk:"Гора на світанку забарвлена в червоне — один із найпростіших і найсильніших аркушів серії.",en:"The mountain glows red at dawn — one of the simplest and strongest prints of the series."},
+    {ru:"Серия «36 видов горы Фудзи»",uk:"Серія «36 видів гори Фудзі»",en:"Series: Thirty-six Views of Mount Fuji"},"File:Katsushika Hokusai - Fine Wind, Clear Morning (Gaifū kaisei) - Google Art Project.jpg"),
+  G("hokusai-ejiri","ок. 1832",{ru:"Эдзири в провинции Суруга",uk:"Еджірі в провінції Суруґа",en:"Ejiri in Suruga Province"},
+    {ru:"Порыв ветра срывает шляпы и бумаги — гравюра ловит одно мгновение.",uk:"Порив вітру зриває капелюхи й папери — гравюра ловить одну мить.",en:"A gust of wind snatches hats and papers — the print catches a single moment."},
+    {ru:"Серия «36 видов горы Фудзи»",uk:"Серія «36 видів гори Фудзі»",en:"Series: Thirty-six Views of Mount Fuji"},"Ejiri in Suruga Province"),
+  G("hokusai-kirifuri","ок. 1832",{ru:"Водопад Кирифури на горе Куроками",uk:"Водоспад Кірифурі на горі Курокамі",en:"Kirifuri Waterfall at Mount Kurokami"},
+    {ru:"Падающая вода похожа на корни дерева — так Хокусай видел природу как живое существо.",uk:"Вода, що падає, схожа на коріння дерева — так Хокусай бачив природу як живу істоту.",en:"The falling water looks like the roots of a tree — Hokusai saw nature as a living being."},
+    {ru:"Серия «Путешествие по водопадам разных провинций»",uk:"Серія «Подорож водоспадами різних провінцій»",en:"Series: A Tour of Waterfalls in the Provinces"},"File:Kirifuri Waterfall at Kurokami Mountain in Shimotsuke MET DP141256.jpg"),
+  G("hokusai-manga","1817",{ru:"Хокусай манга, том 6",uk:"Хокусай манґа, том 6",en:"Hokusai Manga, vol. 6"},
+    {ru:"Наброски людей в движении. Эти книги служили учебником рисования.",uk:"Замальовки людей у русі. Ці книжки слугували підручником малювання.",en:"Sketches of people in motion. These books served as a drawing manual."},
+    null,"File:Hokusai sketches - hokusai manga vol6.jpg")],
+vangogh:[
+  G("vangogh-potato","1885",{ru:"Едоки картофеля",uk:"Їдці картоплі",en:"The Potato Eaters"},
+    {ru:"Тёмная ранняя работа: Ван Гог хотел показать честный труд крестьян.",uk:"Темна рання робота: Ван Гог хотів показати чесну працю селян.",en:"A dark early work: Van Gogh wanted to show the honest labour of peasants."},
+    {ru:"Музей Ван Гога, Амстердам",uk:"Музей Ван Гога, Амстердам",en:"Van Gogh Museum, Amsterdam"},"File:Vincent van Gogh - The potato eaters - Google Art Project.jpg"),
+  G("vangogh-sunflowers","1888",{ru:"Подсолнухи",uk:"Соняшники",en:"Sunflowers"},
+    {ru:"Почти вся картина написана оттенками жёлтого — смелый опыт с цветом.",uk:"Майже всю картину написано відтінками жовтого — сміливий експеримент із кольором.",en:"Almost the whole picture is painted in shades of yellow — a bold experiment in colour."},
+    {ru:"Национальная галерея, Лондон",uk:"Національна галерея, Лондон",en:"National Gallery, London"},"File:Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg"),
+  G("vangogh-cafe","1888",{ru:"Ночная терраса кафе",uk:"Нічна тераса кав’ярні",en:"Café Terrace at Night"},
+    {ru:"Ночь без чёрной краски: синее небо, жёлтый свет фонаря и звёзды.",uk:"Ніч без чорної фарби: синє небо, жовте світло ліхтаря і зорі.",en:"A night without black paint: blue sky, yellow lamplight and stars."},
+    {ru:"Музей Крёллер-Мюллер, Оттерло",uk:"Музей Креллер-Мюллер, Оттерло",en:"Kröller-Müller Museum, Otterlo"},"File:Van Gogh - Terrasse des Cafés an der Place du Forum in Arles am Abend1.jpeg"),
+  G("vangogh-starry","1888",{ru:"Звёздная ночь над Роной",uk:"Зоряна ніч над Роною",en:"Starry Night Over the Rhône"},
+    {ru:"Огни Арля отражаются в реке. Ван Гог писал эту ночь прямо на набережной, при свете газовых фонарей.",uk:"Вогні Арля відбиваються в річці. Ван Гог писав цю ніч просто на набережній, при світлі газових ліхтарів.",en:"The lights of Arles reflected in the river. Van Gogh painted it on the embankment by gaslight."},
+    {ru:"Музей Орсе, Париж",uk:"Музей Орсе, Париж",en:"Musée d’Orsay, Paris"},""),
+  G("vangogh-bedroom","1888–89",{ru:"Спальня в Арле",uk:"Спальня в Арлі",en:"The Bedroom"},
+    {ru:"Его комната в «Жёлтом доме». Ван Гог написал три версии этой картины.",uk:"Його кімната в «Жовтому будинку». Ван Гог написав три версії цієї картини.",en:"His room in the Yellow House. Van Gogh painted three versions of it."},
+    null,"File:Vincent van Gogh - Van Gogh's Bedroom in Arles - Google Art Project.jpg"),
+  G("vangogh-crows","1890",{ru:"Пшеничное поле с воронами",uk:"Пшеничне поле з воронами",en:"Wheatfield with Crows"},
+    {ru:"Одна из последних работ: тревожное небо и дороги, уходящие в никуда.",uk:"Одна з останніх робіт: тривожне небо й дороги, що ведуть у нікуди.",en:"One of his last works: a restless sky and paths that lead nowhere."},
+    {ru:"Музей Ван Гога, Амстердам",uk:"Музей Ван Гога, Амстердам",en:"Van Gogh Museum, Amsterdam"},"File:Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg")]
+};
+const COMMONS="https://commons.wikimedia.org/wiki/";
+const CREDITS={"monet-impression": "Monet - Impression, Sunrise.jpg", "monet-parasol": "Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg", "monet-saintlazare": "Claude Monet - The Saint-Lazare Station - Google Art Project.jpg", "monet-haystacks": "Wheatstacks (End of Summer), 1890-91 (190 Kb); Oil on canvas, 60 x 100 cm (23 5-8 x 39 3-8 in), The Art Institute of Chicago.jpg", "monet-rouen": "Claude Monet - Rouen Cathedral, West Façade, Sunlight - Google Art Project.jpg", "monet-lilies": "Claude Monet - Water Lilies - Google Art Project.jpg", "monet-portrait": "Claude Monet 1899 Nadar crop.jpg", "hokusai-wave": "Tsunami by hokusai 19th century.jpg", "hokusai-redfuji": "Katsushika Hokusai - Fine Wind, Clear Morning (Gaifū kaisei) - Google Art Project.jpg", "hokusai-ejiri": "冨嶽三十六景 駿州江尻-Ejiri in Suruga Province (Sunshū Ejiri), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei) MET DP141030.jpg", "hokusai-kirifuri": "Kirifuri Waterfall at Kurokami Mountain in Shimotsuke MET DP141256.jpg", "hokusai-manga": "Hokusai sketches - hokusai manga vol6.jpg", "hokusai-portrait": "Hokusai portrait.png", "vangogh-potato": "Vincent van Gogh - The potato eaters - Google Art Project.jpg", "vangogh-sunflowers": "Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg", "vangogh-cafe": "Van Gogh - Terrasse des Cafés an der Place du Forum in Arles am Abend1.jpeg", "vangogh-bedroom": "Vincent van Gogh - Van Gogh's Bedroom in Arles - Google Art Project.jpg", "vangogh-starry": "Vincent van Gogh - Starry Night - Google Art Project.jpg", "vangogh-crows": "Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg", "vangogh-portrait": "Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg", "kahlo-portrait": "Frida Kahlo, by Guillermo Kahlo.jpg", "dostoevsky-portrait": "Vasily Perov - Портрет Ф.М.Достоевского - Google Art Project.jpg", "akhmatova-portrait": "Anna Akhmatova (1912).jpg", "bach-portrait": "Johann Sebastian Bach.jpg", "tchaikovsky-portrait": "Tchaikovsky by Reutlinger (cropped).jpg"};/*CREDITS*/
+
+/* ---------- расширенные статьи о направлениях ---------- */
+const TX={
+impressionism:{img:"./img/art/monet-impression.webp",
+  ru:{origin:"В 1874 году молодые художники, которых не пускал официальный Салон, устроили свою выставку в Париже. Критик Луи Леруа высмеял картину Моне «Впечатление. Восходящее солнце» и назвал всех «импрессионистами» — художники приняли это слово как своё. Тюбики с готовой краской позволили писать прямо на природе.",
+    recognize:["Мазки видны вблизи, но издалека складываются в цельную картину","Нет чёрных теней: тени синие, фиолетовые, зелёные","Сюжеты из обычной жизни: прогулки, кафе, сады, вокзалы","Края предметов мягкие, будто в дымке или на ярком солнце"],
+    works:["«Впечатление. Восходящее солнце» — Клод Моне, 1872","«Бал в Мулен де ла Галет» — Огюст Ренуар, 1876","«Голубые танцовщицы» — Эдгар Дега, ок. 1897"],
+    before:"Реализм и академическая живопись: тёмный тон, гладкая поверхность, работа в мастерской.",after:"Постимпрессионизм: Ван Гог, Сезанн и Гоген сохранили яркий цвет, но добавили форму и чувство.",
+    fact:"С 1874 по 1886 год импрессионисты провели восемь общих выставок."},
+  uk:{origin:"1874 року молоді художники, яких не пускав офіційний Салон, влаштували власну виставку в Парижі. Критик Луї Леруа висміяв картину Моне «Враження. Схід сонця» й назвав усіх «імпресіоністами» — художники прийняли це слово як своє. Тюбики з готовою фарбою дали змогу писати просто на природі.",
+    recognize:["Мазки помітні зблизька, але здалеку складаються в цілісну картину","Немає чорних тіней: тіні сині, фіолетові, зелені","Сюжети зі звичайного життя: прогулянки, кав’ярні, сади, вокзали","Краї предметів м’які, ніби в серпанку чи на яскравому сонці"],
+    works:["«Враження. Схід сонця» — Клод Моне, 1872","«Бал у Мулен де ла Ґалет» — Оґюст Ренуар, 1876","«Блакитні танцівниці» — Едґар Деґа, бл. 1897"],
+    before:"Реалізм і академічний живопис: темний тон, гладка поверхня, робота в майстерні.",after:"Постімпресіонізм: Ван Гог, Сезанн і Ґоґен зберегли яскравий колір, але додали форму й почуття.",
+    fact:"З 1874 по 1886 рік імпресіоністи провели вісім спільних виставок."},
+  en:{origin:"In 1874 young artists shut out of the official Salon held their own exhibition in Paris. The critic Louis Leroy mocked Monet’s Impression, Sunrise and called them all “Impressionists” — and the artists adopted the name. Paint in ready-made tubes made it possible to work outdoors.",
+    recognize:["Brushstrokes are visible up close but merge into a whole from a distance","No black shadows: shadows are blue, violet or green","Everyday subjects: walks, cafés, gardens, railway stations","Soft edges, as if seen through haze or bright sunlight"],
+    works:["Impression, Sunrise — Claude Monet, 1872","Bal du moulin de la Galette — Pierre-Auguste Renoir, 1876","Blue Dancers — Edgar Degas, c. 1897"],
+    before:"Realism and academic painting: dark tones, smooth surfaces, work in the studio.",after:"Post-Impressionism: Van Gogh, Cézanne and Gauguin kept the bright colour but added form and emotion.",
+    fact:"Between 1874 and 1886 the Impressionists held eight group exhibitions."}},
+ukiyoe:{img:"./img/art/hokusai-wave.webp",
+  ru:{origin:"Укиё-э расцвело в городе Эдо (сегодня Токио), где богатели купцы и ремесленники. Им было нужно доступное искусство — так появились гравюры, которые печатали сотнями. Над листом работали трое: художник рисовал, резчик вырезал доски, печатник переносил краску на бумагу.",
+    recognize:["Чёткая контурная линия и плоские пятна цвета без объёмных теней","Необычные ракурсы: крупный передний план, обрезанные края","Сюжеты: актёры кабуки, красавицы, пейзажи, виды Фудзи","Подпись художника и печати издателя прямо на изображении"],
+    works:["«Большая волна в Канагаве» — Кацусика Хокусай, ок. 1831","«Внезапный ливень над мостом Охаси в Атакэ» — Утагава Хиросигэ, 1857","«Три красавицы нашего времени» — Китагава Утамаро, ок. 1793"],
+    before:"Классическая японская живопись на свитках и ширмах — для храмов и знати.",after:"Японизм в Европе: гравюры вдохновили импрессионистов, Ван Гога и модерн.",
+    fact:"По известной истории, часть гравюр попала в Европу как обёрточная бумага для фарфора."},
+  uk:{origin:"Укійо-е розквітло в місті Едо (сьогодні Токіо), де багатіли купці й ремісники. Їм було потрібне доступне мистецтво — так з’явилися гравюри, які друкували сотнями. Над аркушем працювали троє: художник малював, різьбяр вирізав дошки, друкар переносив фарбу на папір.",
+    recognize:["Чітка контурна лінія і пласкі плями кольору без об’ємних тіней","Незвичні ракурси: великий передній план, обрізані краї","Сюжети: актори кабукі, красуні, пейзажі, види Фудзі","Підпис художника й печатки видавця просто на зображенні"],
+    works:["«Велика хвиля в Канаґаві» — Кацусіка Хокусай, бл. 1831","«Раптова злива над мостом Охасі в Атаке» — Утаґава Хіросіґе, 1857","«Три красуні нашого часу» — Кітаґава Утамаро, бл. 1793"],
+    before:"Класичний японський живопис на сувоях і ширмах — для храмів і знаті.",after:"Японізм у Європі: гравюри надихнули імпресіоністів, Ван Гога й модерн.",
+    fact:"За відомою історією, частина гравюр потрапила до Європи як пакувальний папір для порцеляни."},
+  en:{origin:"Ukiyo-e flourished in the city of Edo (today Tokyo), where merchants and craftsmen were growing rich. They wanted affordable art, so prints were made in hundreds. Three people worked on each sheet: the artist drew it, the carver cut the blocks and the printer transferred the ink to paper.",
+    recognize:["Crisp outlines and flat patches of colour without modelled shadows","Unusual viewpoints: a large foreground, cropped edges","Subjects: kabuki actors, beauties, landscapes, views of Fuji","The artist’s signature and publisher’s seals right on the image"],
+    works:["The Great Wave off Kanagawa — Katsushika Hokusai, c. 1831","Sudden Shower over Shin-Ōhashi Bridge and Atake — Utagawa Hiroshige, 1857","Three Beauties of the Present Day — Kitagawa Utamaro, c. 1793"],
+    before:"Classical Japanese painting on scrolls and screens, made for temples and the nobility.",after:"Japonisme in Europe: the prints inspired the Impressionists, Van Gogh and Art Nouveau.",
+    fact:"As a well-known story goes, some prints reached Europe as wrapping paper for porcelain."}},
+postimpressionism:{img:"./img/art/vangogh-starry.webp",
+  ru:{origin:"Термин придумал английский критик Роджер Фрай для выставки 1910 года в Лондоне. Так он объединил художников, которые в 1880-х ушли от импрессионизма каждый своим путём. Сами они группой себя не считали.",
+    recognize:["Цвет выбран ради чувства, а не ради правдоподобия","Густые ритмичные мазки (Ван Гог) или чёткие геометричные формы (Сезанн)","Тёмные контуры вокруг предметов (Гоген)","Точки чистого цвета, которые смешиваются в глазу (Сёра)"],
+    works:["«Звёздная ночь» — Винсент Ван Гог, 1889","«Гора Сент-Виктуар» — Поль Сезанн, 1880–1900-е","«Воскресный день на острове Гранд-Жатт» — Жорж Сёра, 1884–86"],
+    before:"Импрессионизм: свет, воздух и мгновенное впечатление.",after:"Экспрессионизм, фовизм и кубизм XX века выросли прямо из этих поисков.",
+    fact:"Сезанна называли «отцом всех нас» — эту фразу приписывают и Пикассо, и Матиссу."},
+  uk:{origin:"Термін вигадав англійський критик Роджер Фрай для виставки 1910 року в Лондоні. Так він об’єднав художників, які в 1880-х пішли від імпресіонізму кожен своїм шляхом. Самі вони групою себе не вважали.",
+    recognize:["Колір обрано заради почуття, а не правдоподібності","Густі ритмічні мазки (Ван Гог) або чіткі геометричні форми (Сезанн)","Темні контури довкола предметів (Ґоґен)","Крапки чистого кольору, що змішуються в оці (Сера)"],
+    works:["«Зоряна ніч» — Вінсент ван Гог, 1889","«Гора Сент-Віктуар» — Поль Сезанн, 1880–1900-ті","«Неділя на острові Ґранд-Жатт» — Жорж Сера, 1884–86"],
+    before:"Імпресіонізм: світло, повітря й миттєве враження.",after:"Експресіонізм, фовізм і кубізм XX століття виросли просто з цих пошуків.",
+    fact:"Сезанна називали «батьком усіх нас» — цю фразу приписують і Пікассо, і Матіссу."},
+  en:{origin:"The term was coined by the English critic Roger Fry for an exhibition in London in 1910. He used it to group artists who, in the 1880s, each moved beyond Impressionism in their own way. They never saw themselves as a group.",
+    recognize:["Colour chosen for feeling rather than realism","Thick, rhythmic strokes (Van Gogh) or clear geometric forms (Cézanne)","Dark outlines around objects (Gauguin)","Dots of pure colour that mix in the eye (Seurat)"],
+    works:["The Starry Night — Vincent van Gogh, 1889","Mont Sainte-Victoire — Paul Cézanne, 1880s–1900s","A Sunday Afternoon on the Island of La Grande Jatte — Georges Seurat, 1884–86"],
+    before:"Impressionism: light, air and the fleeting impression.",after:"Twentieth-century Expressionism, Fauvism and Cubism grew directly out of these experiments.",
+    fact:"Cézanne was called “the father of us all” — a phrase attributed to both Picasso and Matisse."}},
+magicrealism:{
+  ru:{origin:"Немецкий критик Франц Ро в 1925 году назвал так новую живопись, которая после экспрессионизма вернулась к ясным, точным формам, но сохранила ощущение тайны. Позже термин прочно связали с Латинской Америкой — с прозой Гарсиа Маркеса и художниками, соединявшими реальность и миф.",
+    recognize:["Всё нарисовано чётко и узнаваемо — и вдруг происходит чудо","Чудесное подаётся спокойно, как будто это норма","Символы из народной культуры, религии и личной истории","Яркий цвет и декоративные детали"],
+    works:["«Две Фриды» — Фрида Кало, 1939","«Сто лет одиночества» — Габриэль Гарсиа Маркес, 1967","«Дом духов» — Исабель Альенде, 1982"],
+    before:"Экспрессионизм с искажёнными формами и сюрреализм со снами и абсурдом.",after:"Магический реализм повлиял на современную литературу и кино по всему миру.",
+    fact:"Андре Бретон считал Кало сюрреалисткой, но она отвечала, что пишет не сны, а свою реальность."},
+  uk:{origin:"Німецький критик Франц Ро 1925 року так назвав новий живопис, що після експресіонізму повернувся до ясних, точних форм, але зберіг відчуття таємниці. Згодом термін міцно пов’язали з Латинською Америкою — з прозою Ґарсії Маркеса та художниками, які поєднували реальність і міф.",
+    recognize:["Усе намальовано чітко й упізнавано — і раптом стається диво","Дивовижне подано спокійно, ніби це норма","Символи з народної культури, релігії та особистої історії","Яскравий колір і декоративні деталі"],
+    works:["«Дві Фріди» — Фріда Кало, 1939","«Сто років самотності» — Ґабріель Ґарсія Маркес, 1967","«Дім духів» — Ісабель Альєнде, 1982"],
+    before:"Експресіонізм із викривленими формами та сюрреалізм зі снами й абсурдом.",after:"Магічний реалізм вплинув на сучасну літературу й кіно в усьому світі.",
+    fact:"Андре Бретон вважав Кало сюрреалісткою, але вона відповідала, що пише не сни, а свою реальність."},
+  en:{origin:"In 1925 the German critic Franz Roh used the term for new painting that, after Expressionism, returned to clear, precise forms while keeping a sense of mystery. Later it became closely linked with Latin America — with García Márquez’s fiction and with artists who blended reality and myth.",
+    recognize:["Everything is clear and recognisable — and then something miraculous happens","The marvellous is presented calmly, as if it were normal","Symbols from folk culture, religion and personal history","Bright colour and decorative detail"],
+    works:["The Two Fridas — Frida Kahlo, 1939","One Hundred Years of Solitude — Gabriel García Márquez, 1967","The House of the Spirits — Isabel Allende, 1982"],
+    before:"Expressionism with its distorted forms, and Surrealism with dreams and the absurd.",after:"Magic realism has influenced contemporary literature and film around the world.",
+    fact:"André Breton considered Kahlo a Surrealist, but she replied that she painted not dreams but her own reality."}},
+realism:{
+  ru:{origin:"Реализм сложился в середине XIX века, когда быстро росли города и обострялись социальные вопросы. Писатели захотели показывать не идеальных героев, а реальных людей — чиновников, студентов, крестьян. Во Франции его развивали Бальзак и Флобер, в России — Гоголь, Тургенев, Толстой и Достоевский.",
+    recognize:["Герой — обычный человек, а не рыцарь или гений","Подробные описания быта, денег, улиц и одежды","Поступки объясняются характером и обстоятельствами","Автор не судит прямо, а даёт читателю увидеть самому"],
+    works:["«Преступление и наказание» — Фёдор Достоевский, 1866","«Мадам Бовари» — Гюстав Флобер, 1857","«Анна Каренина» — Лев Толстой, 1877"],
+    before:"Романтизм: исключительные герои, страсти, экзотика и мечта.",after:"Модернизм XX века: поток сознания, эксперименты с формой и временем.",
+    fact:"Достоевский называл себя «реалистом в высшем смысле»: его интересовала глубина человеческой души."},
+  uk:{origin:"Реалізм склався в середині XIX століття, коли швидко росли міста й загострювалися соціальні питання. Письменники захотіли показувати не ідеальних героїв, а реальних людей — чиновників, студентів, селян. У Франції його розвивали Бальзак і Флобер, у Росії — Гоголь, Тургенєв, Толстой і Достоєвський, в Україні — Нечуй-Левицький, Панас Мирний і Франко.",
+    recognize:["Герой — звичайна людина, а не лицар чи геній","Детальні описи побуту, грошей, вулиць і одягу","Вчинки пояснюються характером і обставинами","Автор не судить прямо, а дає читачеві побачити самому"],
+    works:["«Злочин і кара» — Федір Достоєвський, 1866","«Пані Боварі» — Ґюстав Флобер, 1857","«Анна Кареніна» — Лев Толстой, 1877"],
+    before:"Романтизм: виняткові герої, пристрасті, екзотика й мрія.",after:"Модернізм XX століття: потік свідомості, експерименти з формою та часом.",
+    fact:"Достоєвський називав себе «реалістом у вищому сенсі»: його цікавила глибина людської душі."},
+  en:{origin:"Realism took shape in the mid-19th century, as cities grew fast and social questions became urgent. Writers wanted to show not ideal heroes but real people — clerks, students, peasants. In France it was developed by Balzac and Flaubert, in Russia by Gogol, Turgenev, Tolstoy and Dostoevsky.",
+    recognize:["The hero is an ordinary person, not a knight or a genius","Detailed descriptions of daily life, money, streets and clothes","Actions are explained by character and circumstances","The author doesn’t judge openly but lets the reader see for themselves"],
+    works:["Crime and Punishment — Fyodor Dostoevsky, 1866","Madame Bovary — Gustave Flaubert, 1857","Anna Karenina — Leo Tolstoy, 1877"],
+    before:"Romanticism: exceptional heroes, passion, the exotic and the dream.",after:"20th-century Modernism: stream of consciousness and experiments with form and time.",
+    fact:"Dostoevsky called himself “a realist in the higher sense”: what interested him was the depths of the human soul."}},
+acmeism:{
+  ru:{origin:"В 1911 году Николай Гумилёв и Сергей Городецкий создали «Цех поэтов», а в 1912-м объявили о новом течении. Название — от греческого «акме», высшая точка, расцвет. Акмеисты спорили с символистами: вместо намёков на иной мир — живой, видимый мир вокруг.",
+    recognize:["Конкретные вещи — перчатка, свеча, улица — вместо отвлечённых символов","Чувство передаётся через жест или деталь, а не прямым признанием","Ясный, сдержанный язык и точная рифма","Любовь к культуре прошлого: античности, архитектуре, истории"],
+    works:["«Песня последней встречи» — Анна Ахматова, 1911","«Камень» — Осип Мандельштам, 1913","«Жемчуга» — Николай Гумилёв, 1910"],
+    before:"Символизм: туманные образы, музыка стиха, намёки на иной мир.",after:"После революции течение распалось, но его ясность повлияла на всю поэзию XX века.",
+    fact:"Строки Ахматовой о перчатке с левой руки, надетой на правую, — классический пример того, как акмеисты передавали волнение одной деталью."},
+  uk:{origin:"1911 року Микола Гумільов і Сергій Городецький створили «Цех поетів», а 1912-го оголосили про нову течію. Назва — від грецького «акме», найвища точка, розквіт. Акмеїсти сперечалися із символістами: замість натяків на інший світ — живий, видимий світ довкола.",
+    recognize:["Конкретні речі — рукавичка, свічка, вулиця — замість абстрактних символів","Почуття передано через жест чи деталь, а не прямим зізнанням","Ясна, стримана мова й точна рима","Любов до культури минулого: античності, архітектури, історії"],
+    works:["«Пісня останньої зустрічі» — Анна Ахматова, 1911","«Камінь» — Осип Мандельштам, 1913","«Перли» — Микола Гумільов, 1910"],
+    before:"Символізм: туманні образи, музика вірша, натяки на інший світ.",after:"Після революції течія розпалася, але її ясність вплинула на всю поезію XX століття.",
+    fact:"Рядки Ахматової про рукавичку з лівої руки, надягнуту на праву, — класичний приклад того, як акмеїсти передавали хвилювання однією деталлю."},
+  en:{origin:"In 1911 Nikolay Gumilyov and Sergey Gorodetsky founded the Guild of Poets, and in 1912 they announced a new movement. The name comes from the Greek akme, the highest point or peak. The Acmeists argued with the Symbolists: instead of hints at another world, the living, visible world around us.",
+    recognize:["Concrete things — a glove, a candle, a street — instead of abstract symbols","Feeling conveyed through a gesture or detail rather than a direct confession","Clear, restrained language and precise rhyme","Love of past culture: antiquity, architecture, history"],
+    works:["Song of the Last Meeting — Anna Akhmatova, 1911","Stone — Osip Mandelstam, 1913","Pearls — Nikolay Gumilyov, 1910"],
+    before:"Symbolism: hazy images, the music of verse, hints at another world.",after:"After the revolution the movement broke up, but its clarity influenced all 20th-century poetry.",
+    fact:"Akhmatova’s lines about pulling the left-hand glove onto her right hand are a classic example of the Acmeists conveying emotion through a single detail."}},
+baroque:{
+  ru:{origin:"Барокко возникло около 1600 года в Италии. Слово, вероятно, происходит от португальского названия жемчужины неправильной формы — сначала так насмешливо называли «странное» искусство. В музыке тогда появились опера, сольный концерт и система тональностей, на которую мы опираемся до сих пор.",
+    recognize:["Несколько мелодий звучат одновременно и переплетаются","Постоянный «фундамент» из баса и клавесина или органа","Резкие смены громко–тихо, как эхо","Одно настроение держится на протяжении всей части"],
+    works:["«Бранденбургские концерты» — Иоганн Себастьян Бах, 1721","«Времена года» — Антонио Вивальди, 1725","«Мессия» — Георг Фридрих Гендель, 1742"],
+    before:"Ренессанс: спокойная, уравновешенная хоровая полифония.",after:"Классицизм: Гайдн, Моцарт, Бетховен — ясные мелодии и симфония.",
+    fact:"Конец эпохи барокко часто условно отсчитывают от 1750 года — года смерти Баха."},
+  uk:{origin:"Бароко виникло близько 1600 року в Італії. Слово, ймовірно, походить від португальської назви перлини неправильної форми — спершу так глузливо називали «дивне» мистецтво. У музиці тоді з’явилися опера, сольний концерт і система тональностей, на яку ми спираємося досі.",
+    recognize:["Кілька мелодій звучать одночасно й переплітаються","Постійний «фундамент» із басу та клавесина чи органа","Різкі зміни гучно–тихо, ніби луна","Один настрій тримається протягом усієї частини"],
+    works:["«Бранденбурзькі концерти» — Йоганн Себастьян Бах, 1721","«Пори року» — Антоніо Вівальді, 1725","«Месія» — Георг Фрідріх Гендель, 1742"],
+    before:"Ренесанс: спокійна, врівноважена хорова поліфонія.",after:"Класицизм: Гайдн, Моцарт, Бетховен — ясні мелодії та симфонія.",
+    fact:"Кінець доби бароко часто умовно відраховують від 1750 року — року смерті Баха."},
+  en:{origin:"The Baroque arose in Italy around 1600. The word probably comes from the Portuguese for an irregularly shaped pearl — at first a mocking name for “strange” art. In music this era saw the birth of opera, the solo concerto and the system of keys we still rely on today.",
+    recognize:["Several melodies sound at once and interweave","A constant foundation of bass and harpsichord or organ","Sudden shifts between loud and soft, like an echo","One mood is sustained through a whole movement"],
+    works:["Brandenburg Concertos — Johann Sebastian Bach, 1721","The Four Seasons — Antonio Vivaldi, 1725","Messiah — George Frideric Handel, 1742"],
+    before:"The Renaissance: calm, balanced choral polyphony.",after:"Classicism: Haydn, Mozart, Beethoven — clear melodies and the symphony.",
+    fact:"The end of the Baroque era is often dated, by convention, to 1750 — the year Bach died."}},
+romanticism:{
+  ru:{origin:"Романтизм зародился в конце XVIII века в Германии и Англии как ответ на холодный рационализм Просвещения. Главными стали чувства, природа, народные сказки и свобода личности. В музыке XIX века это время Шопена, Листа, Вагнера и Чайковского.",
+    recognize:["Мелодия «поёт» и сразу вызывает сильное чувство","Большой оркестр и яркие контрасты громкости и темпа","Музыка рассказывает историю: сказку, балладу, картину","Народные мотивы и национальный колорит"],
+    works:["«Лебединое озеро» — Пётр Чайковский, 1876","Ноктюрны — Фредерик Шопен, 1827–46","«Фантастическая симфония» — Гектор Берлиоз, 1830"],
+    before:"Классицизм: Моцарт и Гайдн — ясность, равновесие, строгие формы.",after:"Импрессионизм в музыке (Дебюсси) и модернизм XX века.",
+    fact:"Бетховена считают мостом между классицизмом и романтизмом: его поздние сочинения уже звучат по-романтически."},
+  uk:{origin:"Романтизм зародився наприкінці XVIII століття в Німеччині та Англії як відповідь на холодний раціоналізм Просвітництва. Головними стали почуття, природа, народні казки та свобода особистості. У музиці XIX століття це час Шопена, Ліста, Вагнера й Чайковського.",
+    recognize:["Мелодія «співає» і одразу викликає сильне почуття","Великий оркестр і яскраві контрасти гучності й темпу","Музика розповідає історію: казку, баладу, картину","Народні мотиви й національний колорит"],
+    works:["«Лебедине озеро» — Петро Чайковський, 1876","Ноктюрни — Фридерик Шопен, 1827–46","«Фантастична симфонія» — Гектор Берліоз, 1830"],
+    before:"Класицизм: Моцарт і Гайдн — ясність, рівновага, суворі форми.",after:"Імпресіонізм у музиці (Дебюссі) та модернізм XX століття.",
+    fact:"Бетховена вважають мостом між класицизмом і романтизмом: його пізні твори вже звучать по-романтичному."},
+  en:{origin:"Romanticism was born in the late 18th century in Germany and England as a response to the cool rationalism of the Enlightenment. Feelings, nature, folk tales and individual freedom came first. In 19th-century music it is the age of Chopin, Liszt, Wagner and Tchaikovsky.",
+    recognize:["The melody “sings” and stirs strong feeling at once","A large orchestra and bold contrasts of volume and tempo","Music tells a story: a fairy tale, a ballad, a picture","Folk tunes and national colour"],
+    works:["Swan Lake — Pyotr Tchaikovsky, 1876","Nocturnes — Frédéric Chopin, 1827–46","Symphonie fantastique — Hector Berlioz, 1830"],
+    before:"Classicism: Mozart and Haydn — clarity, balance, strict forms.",after:"Musical Impressionism (Debussy) and 20th-century Modernism.",
+    fact:"Beethoven is seen as the bridge between Classicism and Romanticism: his late works already sound Romantic."}}
+};
+
 /* =====================================================================
    СОСТОЯНИЕ И СОХРАНЕНИЕ
    ===================================================================== */
@@ -714,6 +1016,92 @@ function cover(p){
     <div class="book"><span class="ba">${who}</span><span class="bt">${esc(ct)}</span></div></div>`;
   return `<div class="cv cv-art"><img src="${c.img}" alt="${esc(ct)} — ${esc(i.name)}" loading="lazy"><span class="cv-cap">${esc(ct)}, ${esc(loc(c.y))}</span></div>`;
 }
+
+/* ---------- портреты ---------- */
+function avatar(id){const pt=PORTRAITS[id];return pt&&!MISSING.has(pt.src)?`<span class="avatar"><img src="${pt.src}" alt="" loading="lazy"${pt.pos?` style="object-position:${pt.pos}"`:""}></span>`:""}
+function initials(n){const w=String(n||"").trim().split(/\s+/);return ((w[0]?.[0]||"")+(w.length>1?w[w.length-1][0]:"")).toUpperCase()}
+function portraitFig(id,i){
+  const pt=PORTRAITS[id];
+  if(!pt||MISSING.has(pt.src)) return `<figure class="portrait"><div class="frame"><span class="mono">${esc(initials(i.name))}</span></div></figure>`;
+  const key=id+"-portrait", cr=CREDITS[key];
+  return `<figure class="portrait"><div class="frame"><img src="${pt.src}" alt="${esc(t("portrait"))}: ${esc(i.name)}"${pt.pos?` style="object-position:${pt.pos}"`:""}></div>
+    <figcaption>${esc(loc(pt.cap))}${cr?` · <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia</a>`:""}</figcaption></figure>`;
+}
+
+/* ---------- галерея ---------- */
+const canHover=matchMedia("(hover:hover)").matches;
+const imgKey=src=>src.split("/").pop().replace(".webp","");
+const MISSING=new Set();
+const galItems=id=>(GALLERY[id]||[]).filter(w=>!MISSING.has(w.img));
+let missTimer=null;
+document.addEventListener("error",e=>{
+  const im=e.target; if(im?.tagName!=="IMG") return;
+  const src=im.getAttribute("src"); if(!src||MISSING.has(src)) return;
+  MISSING.add(src);
+  if(im.closest(".avatar,.av")){im.parentElement.remove();return}
+  clearTimeout(missTimer); missTimer=setTimeout(()=>{render(true);if(LB)renderLB();if(termOpen)renderDrawer()},60);
+},true);
+function galleryHTML(id){
+  const g=galItems(id);
+  return `<div class="gal" data-gal="${id}">
+    <div class="gal-bar"><span class="gal-count" id="galCount">${t("galCount",1,g.length)}</span>
+      <div class="gal-nav"><button data-action="gal-prev" aria-label="${t("prev")}">‹</button><button data-action="gal-next" aria-label="${t("next")}">›</button></div></div>
+    <div class="gal-track" id="galTrack" tabindex="0" aria-label="${t("gallery")}">
+      ${g.map((w,k)=>`<figure class="slide" data-k="${k}">
+        <button class="zoom" data-action="lightbox" data-k="${k}" aria-label="${esc(t("open"))}: ${esc(loc(w.t))}"><img src="${w.img}" alt="${esc(loc(w.t))}" loading="lazy" draggable="false"><span class="hint">${t(canHover?"zoomHint":"zoomTap")}</span></button>
+        <figcaption><span class="y">${esc(loc(w.y))}</span><span class="t">${esc(loc(w.t))}</span>${w.pl?`<span class="pl">${esc(loc(w.pl))}</span>`:""}<span class="n">${esc(loc(w.n))}</span></figcaption></figure>`).join("")}
+    </div>
+    <div class="thumbs">${g.map((w,k)=>`<button data-action="gal-go" data-k="${k}" aria-current="${k===0}" aria-label="${esc(loc(w.t))}"><img src="${w.img}" alt="" loading="lazy"></button>`).join("")}</div>
+    <p class="gal-note">${t("galNote")}</p></div>`;
+}
+function galIndex(){const tr=document.getElementById("galTrack");if(!tr)return 0;const sl=tr.querySelector(".slide");if(!sl)return 0;return Math.round(tr.scrollLeft/(sl.offsetWidth+14))}
+function galGo(k){
+  const tr=document.getElementById("galTrack"); if(!tr) return;
+  const sl=tr.querySelectorAll(".slide"); k=Math.max(0,Math.min(sl.length-1,k));
+  tr.scrollTo({left:sl[k].offsetLeft,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function galSync(){
+  const tr=document.getElementById("galTrack"); if(!tr) return;
+  const n=tr.querySelectorAll(".slide").length, max=tr.scrollWidth-tr.clientWidth;
+  const k=tr.scrollLeft>=max-4?n-1:galIndex();
+  const c=document.getElementById("galCount"); if(c) c.textContent=t("galCount",k+1,n);
+  document.querySelectorAll(".thumbs button").forEach((b,j)=>b.setAttribute("aria-current",String(j===k)));
+}
+document.addEventListener("scroll",e=>{if(e.target?.id==="galTrack")galSync()},true);
+document.addEventListener("pointermove",e=>{
+  const z=e.target.closest?.(".zoom, .lb-stage.zoomed"); if(!z) return;
+  const r=z.getBoundingClientRect(), img=z.querySelector("img");
+  img.style.setProperty("--zx",((e.clientX-r.left)/r.width*100)+"%"); img.style.setProperty("--zy",((e.clientY-r.top)/r.height*100)+"%");
+});
+
+/* ---------- лайтбокс ---------- */
+let LB=null; // {id,k,zoom}
+function renderLB(){
+  const el=document.getElementById("lb");
+  if(!LB){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}
+  const g=galItems(LB.id), w=g[LB.k]; if(!w){LB=null;renderLB();return}
+  const cr=CREDITS[imgKey(w.img)];
+  el.hidden=false; document.body.style.overflow="hidden";
+  el.setAttribute("aria-label",loc(w.t));
+  el.innerHTML=`<div class="lb-top"><span>${LB.k+1} / ${g.length}</span>
+      <div class="tools"><button data-action="lb-zoom" aria-label="${t("lbZoom")}" aria-pressed="${LB.zoom}">${LB.zoom?"−":"+"}</button><button data-action="lb-close" aria-label="${t("lbClose")}">×</button></div></div>
+    <div class="lb-stage ${LB.zoom?"zoomed":""}" id="lbStage">
+      <button class="lb-arrow prev" data-action="lb-prev" aria-label="${t("prev")}">‹</button>
+      <img src="${w.img}" alt="${esc(loc(w.t))}" draggable="false" data-action="lb-zoom">
+      <button class="lb-arrow next" data-action="lb-next" aria-label="${t("next")}">›</button>
+    </div>
+    <div class="lb-cap"><span class="t">${esc(loc(w.t))}</span>
+      <span class="m">${esc(info({id:LB.id}).name)} · ${esc(loc(w.y))}${w.pl?" · "+esc(loc(w.pl)):""}</span>
+      <span class="m">${esc(loc(w.n))}</span>
+      ${cr?`<span class="m">${t("source")}: <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${t("pd")}</span>`:""}</div>`;
+}
+function lbOpen(id,k){LB={id,k:+k,zoom:false};renderLB();document.querySelector("#lb [data-action=lb-close]")?.focus()}
+function lbStep(d){if(!LB)return;const n=galItems(LB.id).length;LB.k=(LB.k+d+n)%n;LB.zoom=false;renderLB()}
+function lbClose(){const k=LB?.k;LB=null;renderLB();if(k!=null){galGo(k);document.querySelector(`.zoom[data-k="${k}"]`)?.focus({preventScroll:true})}}
+let swipeX=null;
+document.addEventListener("pointerdown",e=>{if(e.target.closest?.("#lbStage")&&!LB?.zoom)swipeX=e.clientX});
+document.addEventListener("pointerup",e=>{if(swipeX==null)return;const dx=e.clientX-swipeX;swipeX=null;if(Math.abs(dx)>60){lbStep(dx<0?1:-1);lbSwiped=true;setTimeout(()=>lbSwiped=false,50)}});
+let lbSwiped=false;
 
 /* ---------- подсказка из подборки ---------- */
 function suggestion(){
@@ -815,9 +1203,10 @@ async function buildTerm(key,label,disc){
   try{
     const r=await sample.json(`Объясни направление (течение, стиль) «${label}» в области: ${T.ru["disc_"+disc]||"искусство"}.
 Пиши ${LN[LANG]}, просто и точно, для того, кто только начинает изучать искусство. Только достоверные сведения.
-Верни ТОЛЬКО JSON: {"name":"название направления","period":"годы или век","def":"2–3 предложения: что это такое, где и когда возникло","traits":["3 главные черты"],"people":["3–4 главных представителя"]}`,{modelTier:"default"});
+Верни ТОЛЬКО JSON: {"name":"название направления","period":"годы или век","def":"2–3 предложения: что это такое","origin":"2–3 предложения: где, когда и почему возникло, откуда название","traits":["3 главные черты"],"recognize":["4 признака, по которым его можно узнать в произведении"],"works":["3 ключевые работы в формате «Название — Автор, год»"],"before":"одно предложение: что было до него","after":"одно предложение: что пришло после или на что повлияло","fact":"один интересный достоверный факт","people":["3–4 главных представителя"]}`,{modelTier:"default"});
     if(!r||!r.name||!r.def) throw {userMessage:t("tIncomplete")};
-    S.terms[key]={...(S.terms[key]||{}),[LANG]:{name:String(r.name),period:String(r.period||""),def:String(r.def),traits:(r.traits||[]).map(String).slice(0,5),people:(r.people||[]).map(String).slice(0,6)}};
+    const arr=(x,n)=>(Array.isArray(x)?x:[]).map(String).slice(0,n);
+    S.terms[key]={...(S.terms[key]||{}),[LANG]:{name:String(r.name),period:String(r.period||""),def:String(r.def),origin:String(r.origin||""),traits:arr(r.traits,5),recognize:arr(r.recognize,5),works:arr(r.works,4),before:String(r.before||""),after:String(r.after||""),fact:String(r.fact||""),people:arr(r.people,6)}};
     save();
   }catch(e){termErr[k]=aiErr(e)}
   finally{termBusy.delete(k);renderDrawer();render(true)}
@@ -872,7 +1261,7 @@ function aiCard(){
   if(s){const i=info({id:s.id});return `<div class="ai">
       <span class="tag"><span class="dot"></span>${t("aiSuggests")}</span>
       ${cover({id:s.id})}
-      <h3>${esc(i.name)}</h3>
+      <div class="who">${PORTRAITS[s.id]&&!MISSING.has(PORTRAITS[s.id].src)?`<span class="av"><img src="${PORTRAITS[s.id].src}" alt="${esc(i.name)}" loading="lazy"${PORTRAITS[s.id].pos?` style="object-position:${PORTRAITS[s.id].pos}"`:""}></span>`:""}<h3>${esc(i.name)}</h3></div>
       <p>${t("disc_"+i.disc)} · ${esc(i.country)} · ${esc(i.years)}</p>
       <p>${termButton(i)}</p>
       <p class="why">${esc(s.why)}</p>
@@ -927,7 +1316,7 @@ function homeView(){
         <button class="card add" data-action="open"><span class="plus" aria-hidden="true">+</span><strong>${t("newPage")}</strong><span>${t("newPageSub")}</span></button>
         ${list.map(p=>{const i=info(p),v=pct(p),busy=[...generating].some(k=>k.startsWith(p.id+":"));return `
         <div class="card" role="button" tabindex="0" data-action="openpage" data-id="${esc(p.id)}">
-          ${cover(p)}
+          <div class="cvwrap">${cover(p)}${avatar(p.id)}</div>
           <div class="body">
             <span class="disc">${t("disc_"+i.disc)}</span>
             <span class="name">${esc(i.name)}</span>
@@ -964,7 +1353,7 @@ function pageView(){
   const head=`<button class="back" data-action="nav" data-view="home">${t("back")}</button>
   <section class="mhead">
     <span class="eyebrow">${t("disc_"+i.disc)}${i.country?" · "+esc(i.country):""}${i.years?" · "+esc(i.years):""}</span>
-    <div><div class="name">${esc(i.name)}</div>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div>
+    <div class="mtop">${portraitFig(p.id,i)}<div><div class="name">${esc(i.name)}</div>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div></div>
     ${cover(p)}
     <div class="actions"><span class="progress-pill">${t("progress")}: <b style="color:var(--ink)">${v}%</b> · ${t("added")} ${fmt(p.addedAt)}</span>
       ${confirmRemove?`<span class="confirm">${t("removeAsk")} <button class="btn btn-ink" data-action="remove-yes">${t("removeYes")}</button><button class="btn btn-line" data-action="remove-no">${t("cancel")}</button></span>`
@@ -982,7 +1371,7 @@ function pageView(){
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",t("works_"+i.disc),"works",p,`<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}</div>`;
@@ -999,18 +1388,26 @@ function renderDrawer(){
   const d=document.getElementById("drawer"), scrim=document.getElementById("scrim");
   if(!termOpen){d.classList.remove("open");scrim.classList.remove("open");return}
   const {key,label,disc}=termOpen;
-  const builtin=TERMS[key]?.[LANG], gen=S.terms[key]?.[LANG], art=builtin||gen;
+  const builtin=TERMS[key]?{...TERMS[key][LANG],...(TX[key]?.[LANG]||{})}:null, gen=S.terms[key]?.[LANG], art=builtin||gen;
   const k=key+":"+LANG, busy=termBusy.has(k), err=termErr[k];
   const icon=ICONS[key]||ICONS[TERMS[key]?.disc||disc]||ICONS.art;
   const area=TERMS[key]?.disc||disc;
   const ownNames=new Map(Object.keys(M).map(id=>[M[id][LANG].name,id]));
   let body;
   if(art){
-    body=`<p class="def">${esc(art.def)}</p>
-      ${art.traits?.length?`<div><h4>${t("traits")}</h4><ul class="traits">${art.traits.map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ul></div>`:""}
-      ${art.people?.length?`<div><h4>${t("people")}</h4><div class="people">${art.people.map(n=>{const id=ownNames.get(n);
+    const img=TX[key]?.img&&!MISSING.has(TX[key].img)?TX[key].img:null, gi=img&&Object.values(GALLERY).flat().find(w=>w.img===img);
+    const list=(arr,cls)=>`<ul class="${cls}">${arr.map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ul>`;
+    body=`${img?`<figure class="dimg"><img src="${img}" alt="${esc(gi?loc(gi.t):"")}">${gi?`<figcaption>${esc(loc(gi.t))}, ${esc(loc(gi.y))}</figcaption>`:""}</figure>`:""}
+      <p class="def">${esc(art.def)}</p>
+      ${art.origin?`<div class="dsec"><h4>${t("origin")}</h4><p>${esc(art.origin)}</p></div>`:""}
+      ${art.traits?.length?`<div class="dsec"><h4>${t("traits")}</h4>${list(art.traits,"traits")}</div>`:""}
+      ${art.recognize?.length?`<div class="dsec"><h4>${t("recognize")}</h4>${list(art.recognize,"recog")}</div>`:""}
+      ${art.works?.length?`<div class="dsec"><h4>${t("keyWorks")}</h4><ul class="kworks">${art.works.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+      ${art.before||art.after?`<div class="dsec"><h4>${t("beforeAfter")}</h4><div class="befaft">${art.before?`<div><b>← ${t("before")}</b>${esc(art.before)}</div>`:""}${art.after?`<div><b>${t("after")} →</b>${esc(art.after)}</div>`:""}</div></div>`:""}
+      ${art.fact?`<div class="dfact"><b>${t("fact")}</b>${esc(art.fact)}</div>`:""}
+      ${art.people?.length?`<div class="dsec"><h4>${t("people")}</h4><div class="people">${art.people.map(n=>{const id=ownNames.get(n);
         return id?`<button class="chip" data-action="person" data-id="${id}">${esc(n)} →</button>`:`<span class="chip">${esc(n)}</span>`}).join("")}</div>
-        ${art.people.some(n=>ownNames.has(n))?`<p class="dnote" style="margin-top:8px">${t("inCollection")}</p>`:""}</div>`:""}
+        ${art.people.some(n=>ownNames.has(n))?`<p class="dnote">${t("inCollection")}</p>`:""}</div>`:""}
       ${!builtin?`<p class="dnote">${t("termByAI")}</p>`:""}`;
   }else if(busy){
     body=`<p class="dnote">${t("termLoading")}</p><div style="display:grid;gap:10px">${'<div class="skel light"></div>'.repeat(4)}</div>`;
@@ -1092,6 +1489,14 @@ document.getElementById("mform").addEventListener("submit",e=>{
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
+  if(a==="lightbox"){lbOpen(b.closest("[data-gal]").dataset.gal,b.dataset.k);return}
+  if(a==="lb-close"){lbClose();return}
+  if(a==="lb-prev"){lbStep(-1);return}
+  if(a==="lb-next"){lbStep(1);return}
+  if(a==="lb-zoom"){if(lbSwiped)return;LB.zoom=!LB.zoom;renderLB();return}
+  if(a==="gal-prev"){galGo(galIndex()-1);return}
+  if(a==="gal-next"){galGo(galIndex()+1);return}
+  if(a==="gal-go"){galGo(+b.dataset.k);return}
   if(a==="term"){e.preventDefault();openTerm(b.dataset.term,b.dataset.label,b.dataset.disc);return}
   if(a==="term-close"){closeTerm();return}
   if(a==="term-retry"){const k=termOpen.key+":"+LANG;delete termErr[k];renderDrawer();return}
@@ -1125,6 +1530,14 @@ document.addEventListener("click",async e=>{
   else if(a==="remove-yes"){const p=S.pages.find(x=>x.id===current);const n=p?info(p).name:"";S.pages=S.pages.filter(x=>x.id!==current);if(p)log("removed",{name:n});confirmRemove=false;save();view="home";render();toast(t("tRemoved"))}
 });
 document.addEventListener("keydown",e=>{
+  if(LB){
+    if(e.key==="Escape"){lbClose();e.preventDefault()}
+    else if(e.key==="ArrowRight"){lbStep(1);e.preventDefault()}
+    else if(e.key==="ArrowLeft"){lbStep(-1);e.preventDefault()}
+    else if(e.key==="+"||e.key==="="||e.key==="z"){LB.zoom=!LB.zoom;renderLB()}
+    return;
+  }
+  if(e.target?.id==="galTrack"&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();galGo(galIndex()+(e.key==="ArrowRight"?1:-1));return}
   if(e.key==="Escape"&&termOpen){closeTerm();return}
   if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[role="button"][data-action]')){e.preventDefault();e.target.click()}
 });
