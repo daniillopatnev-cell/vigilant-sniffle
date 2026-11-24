@@ -341,6 +341,24 @@
   .drawer{width:min(500px,100%)}
   .drawer>*{flex-shrink:0}
 
+  /* музыка */
+  .listen{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+  .listen h4{margin-bottom:2px}
+  .track{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,background .2s}
+  .track.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+  .play{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:14px;letter-spacing:-2px}
+  .track.on .play{background:var(--accent);color:#fff}
+  .tinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tinfo b{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.15}
+  .tinfo span{font-size:12px;color:var(--muted)}
+  .tbar{height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+  .tbar i{display:block;height:100%;width:0;background:var(--accent)}
+  .ttime{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .yt{font-size:12px;color:var(--accent);white-space:nowrap;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+  .yt:hover{border-bottom-color:var(--accent)}
+  .yt.inline{display:inline-block;margin-top:4px}
+  @media(max-width:600px){.track{grid-template-columns:44px minmax(0,1fr) auto}.track .yt{grid-column:2/-1;justify-self:start}}
+
   /* чат с ИИ */
   .chat{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px}
   .chat-intro{font-size:14px;color:var(--muted);max-width:62ch}
@@ -797,7 +815,49 @@ const CATALOG=[
   C("music","romanticism","Рихард Вагнер","Ріхард Ваґнер","Richard Wagner"),C("music","romanticism","Джузеппе Верди","Джузеппе Верді","Giuseppe Verdi"),C("music","romanticism","Николай Лысенко","Микола Лисенко","Mykola Lysenko"),
   C("music","romanticism","Сергей Рахманинов","Сергій Рахманінов","Sergei Rachmaninoff"),C("music","impressionism","Клод Дебюсси","Клод Дебюссі","Claude Debussy"),
   C("music","modernism","Игорь Стравинский","Ігор Стравінський","Igor Stravinsky"),C("music","modernism","Сергей Прокофьев","Сергій Прокоф’єв","Sergei Prokofiev"),
-  C("music","contemporary","Мирослав Скорик","Мирослав Скорик","Myroslav Skoryk"),C("music","contemporary","Валентин Сильвестров","Валентин Сильвестров","Valentin Silvestrov")
+  C("music","contemporary","Мирослав Скорик","Мирослав Скорик","Myroslav Skoryk"),C("music","contemporary","Валентин Сильвестров","Валентин Сильвестров","Valentin Silvestrov"),
+  /* живопись — расширение */
+  C("art","renaissance","Ян ван Эйк","Ян ван Ейк","Jan van Eyck"),C("art","renaissance","Сандро Боттичелли","Сандро Боттічеллі","Sandro Botticelli"),C("art","renaissance","Альбрехт Дюрер","Альбрехт Дюрер","Albrecht Dürer"),
+  C("art","renaissance","Тициан","Тіціан","Titian"),C("art","renaissance","Иероним Босх","Ієронім Босх","Hieronymus Bosch"),C("art","renaissance","Питер Брейгель Старший","Пітер Брейгель Старший","Pieter Bruegel the Elder"),
+  C("art","baroque","Питер Пауль Рубенс","Пітер Пауль Рубенс","Peter Paul Rubens"),C("art","baroque","Диего Веласкес","Дієго Веласкес","Diego Velázquez"),
+  C("art","classicism","Жак-Луи Давид","Жак-Луї Давид","Jacques-Louis David"),
+  C("art","romanticism","Каспар Давид Фридрих","Каспар Давид Фрідріх","Caspar David Friedrich"),C("art","romanticism","Эжен Делакруа","Ежен Делакруа","Eugène Delacroix"),
+  C("art","realism","Гюстав Курбе","Ґюстав Курбе","Gustave Courbet"),C("art","realism","Иван Шишкин","Іван Шишкін","Ivan Shishkin"),C("art","realism","Исаак Левитан","Ісаак Левітан","Isaac Levitan"),
+  C("art","impressionism","Камиль Писсарро","Каміль Піссарро","Camille Pissarro"),C("art","impressionism","Берта Моризо","Берта Морізо","Berthe Morisot"),
+  C("art","postimpressionism","Жорж Сёра","Жорж Сера","Georges Seurat"),C("art","postimpressionism","Анри де Тулуз-Лотрек","Анрі де Тулуз-Лотрек","Henri de Toulouse-Lautrec"),
+  C("art","ukiyoe","Китагава Утамаро","Кітаґава Утамаро","Kitagawa Utamaro"),
+  C("art","artnouveau","Альфонс Муха","Альфонс Муха","Alphonse Mucha"),C("art","artnouveau","Георгий Нарбут","Георгій Нарбут","Heorhiy Narbut"),
+  C("art","expressionism","Эгон Шиле","Еґон Шіле","Egon Schiele"),C("art","expressionism","Джексон Поллок","Джексон Поллок","Jackson Pollock"),C("art","expressionism","Марк Ротко","Марк Ротко","Mark Rothko"),
+  C("art","avantgarde","Александра Экстер","Олександра Екстер","Aleksandra Ekster"),C("art","avantgarde","Александр Архипенко","Олександр Архипенко","Alexander Archipenko"),C("art","avantgarde","Давид Бурлюк","Давид Бурлюк","David Burliuk"),
+  C("art","avantgarde","Амедео Модильяни","Амедео Модільяні","Amedeo Modigliani"),C("art","surrealism","Жоан Миро","Жоан Міро","Joan Miró"),
+  C("art","naive","Екатерина Билокур","Катерина Білокур","Kateryna Bilokur"),C("art","naive","Нико Пиросмани","Ніко Піросмані","Niko Pirosmani"),C("art","naive","Анри Руссо","Анрі Руссо","Henri Rousseau"),
+  C("art","popart","Рой Лихтенштейн","Рой Ліхтенштейн","Roy Lichtenstein"),C("art","contemporary","Иван Марчук","Іван Марчук","Ivan Marchuk"),
+  /* литература — расширение */
+  C("lit","antiquity","Гомер","Гомер","Homer"),C("lit","antiquity","Софокл","Софокл","Sophocles"),C("lit","antiquity","Овидий","Овідій","Ovid"),
+  C("lit","classicism","Мольер","Мольєр","Molière"),C("lit","classicism","Вольтер","Вольтер","Voltaire"),C("lit","classicism","Иван Котляревский","Іван Котляревський","Ivan Kotliarevsky"),
+  C("lit","romanticism","Михаил Лермонтов","Михайло Лермонтов","Mikhail Lermontov"),C("lit","romanticism","Эдгар По","Едгар По","Edgar Allan Poe"),C("lit","romanticism","Мэри Шелли","Мері Шеллі","Mary Shelley"),
+  C("lit","romanticism","Генрих Гейне","Генріх Гейне","Heinrich Heine"),C("lit","romanticism","Адам Мицкевич","Адам Міцкевич","Adam Mickiewicz"),
+  C("lit","realism","Оноре де Бальзак","Оноре де Бальзак","Honoré de Balzac"),C("lit","realism","Гюстав Флобер","Ґюстав Флобер","Gustave Flaubert"),C("lit","realism","Иван Тургенев","Іван Тургенєв","Ivan Turgenev"),
+  C("lit","realism","Марко Вовчок","Марко Вовчок","Marko Vovchok"),C("lit","realism","Панас Мирный","Панас Мирний","Panas Myrnyi"),C("lit","realism","Иван Нечуй-Левицкий","Іван Нечуй-Левицький","Ivan Nechui-Levytskyi"),
+  C("lit","realism","Марк Твен","Марк Твен","Mark Twain"),
+  C("lit","modernism","Ольга Кобылянская","Ольга Кобилянська","Olha Kobylianska"),C("lit","modernism","Василий Стефаник","Василь Стефаник","Vasyl Stefanyk"),C("lit","modernism","Павло Тычина","Павло Тичина","Pavlo Tychyna"),
+  C("lit","modernism","Николай Хвылевой","Микола Хвильовий","Mykola Khvylovy"),C("lit","modernism","Валерьян Пидмогильный","Валер’ян Підмогильний","Valerian Pidmohylny"),C("lit","modernism","Марсель Пруст","Марсель Пруст","Marcel Proust"),
+  C("lit","modernism","Джеймс Джойс","Джеймс Джойс","James Joyce"),C("lit","modernism","Марина Цветаева","Марина Цвєтаєва","Marina Tsvetaeva"),C("lit","modernism","Джордж Оруэлл","Джордж Орвелл","George Orwell"),
+  C("lit","acmeism","Осип Мандельштам","Осип Мандельштам","Osip Mandelstam"),C("lit","acmeism","Николай Гумилёв","Микола Гумільов","Nikolay Gumilyov"),
+  C("lit","avantgarde","Михайль Семенко","Михайль Семенко","Mykhail Semenko"),C("lit","magicrealism","Хорхе Луис Борхес","Хорхе Луїс Борхес","Jorge Luis Borges"),
+  C("lit","contemporary","Василь Стус","Василь Стус","Vasyl Stus"),C("lit","contemporary","Оксана Забужко","Оксана Забужко","Oksana Zabuzhko"),C("lit","contemporary","Сергей Жадан","Сергій Жадан","Serhiy Zhadan"),
+  C("lit","contemporary","Харуки Мураками","Харукі Муракамі","Haruki Murakami"),
+  /* музыка — расширение */
+  C("music","baroque","Клаудио Монтеверди","Клаудіо Монтеверді","Claudio Monteverdi"),C("music","baroque","Генри Пёрселл","Генрі Перселл","Henry Purcell"),C("music","baroque","Жан-Филипп Рамо","Жан-Філіп Рамо","Jean-Philippe Rameau"),
+  C("music","classicism","Максим Березовский","Максим Березовський","Maksym Berezovsky"),C("music","classicism","Дмитрий Бортнянский","Дмитро Бортнянський","Dmytro Bortniansky"),C("music","classicism","Артемий Ведель","Артемій Ведель","Artemy Vedel"),
+  C("music","romanticism","Роберт Шуман","Роберт Шуман","Robert Schumann"),C("music","romanticism","Феликс Мендельсон","Фелікс Мендельсон","Felix Mendelssohn"),C("music","romanticism","Иоганнес Брамс","Йоганнес Брамс","Johannes Brahms"),
+  C("music","romanticism","Эдвард Григ","Едвард Гріг","Edvard Grieg"),C("music","romanticism","Антонин Дворжак","Антонін Дворжак","Antonín Dvořák"),C("music","romanticism","Михаил Глинка","Михайло Глінка","Mikhail Glinka"),
+  C("music","romanticism","Модест Мусоргский","Модест Мусоргський","Modest Mussorgsky"),C("music","romanticism","Николай Римский-Корсаков","Микола Римський-Корсаков","Nikolai Rimsky-Korsakov"),
+  C("music","romanticism","Джакомо Пуччини","Джакомо Пуччіні","Giacomo Puccini"),C("music","romanticism","Густав Малер","Густав Малер","Gustav Mahler"),
+  C("music","impressionism","Морис Равель","Моріс Равель","Maurice Ravel"),C("music","impressionism","Эрик Сати","Ерік Саті","Erik Satie"),
+  C("music","modernism","Николай Леонтович","Микола Леонтович","Mykola Leontovych"),C("music","modernism","Борис Лятошинский","Борис Лятошинський","Borys Lyatoshynsky"),
+  C("music","modernism","Дмитрий Шостакович","Дмитро Шостакович","Dmitri Shostakovich"),C("music","modernism","Джордж Гершвин","Джордж Ґершвін","George Gershwin"),C("music","modernism","Арнольд Шёнберг","Арнольд Шенберг","Arnold Schoenberg"),
+  C("music","contemporary","Евгений Станкович","Євген Станкович","Yevhen Stankovych"),C("music","contemporary","Арво Пярт","Арво Пярт","Arvo Pärt"),C("music","contemporary","Филип Гласс","Філіп Ґласс","Philip Glass")
 ];
 /* направления (жанры) для фильтров; у восьми есть готовые статьи в TERMS */
 const GENRES={
@@ -805,9 +865,9 @@ const GENRES={
   artnouveau:{ru:"Модерн",uk:"Модерн",en:"Art Nouveau"},expressionism:{ru:"Экспрессионизм",uk:"Експресіонізм",en:"Expressionism"},
   avantgarde:{ru:"Авангард",uk:"Авангард",en:"Avant-garde"},surrealism:{ru:"Сюрреализм",uk:"Сюрреалізм",en:"Surrealism"},
   popart:{ru:"Поп-арт",uk:"Поп-арт",en:"Pop art"},naive:{ru:"Наивное искусство",uk:"Наївне мистецтво",en:"Naïve art"},
-  modernism:{ru:"Модернизм",uk:"Модернізм",en:"Modernism"},contemporary:{ru:"Современность",uk:"Сучасність",en:"Contemporary"}
+  modernism:{ru:"Модернизм",uk:"Модернізм",en:"Modernism"},antiquity:{ru:"Античность",uk:"Античність",en:"Antiquity"},contemporary:{ru:"Современность",uk:"Сучасність",en:"Contemporary"}
 };
-const GENRE_ORDER=["renaissance","baroque","ukiyoe","classicism","romanticism","realism","impressionism","postimpressionism","artnouveau","acmeism","expressionism","avantgarde","modernism","surrealism","magicrealism","naive","popart","contemporary"];
+const GENRE_ORDER=["antiquity","renaissance","baroque","ukiyoe","classicism","romanticism","realism","impressionism","postimpressionism","artnouveau","acmeism","expressionism","avantgarde","modernism","surrealism","magicrealism","naive","popart","contemporary"];
 const genreName=k=>TERMS[k]?.[LANG]?.name||GENRES[k]?.[LANG]||S.terms?.[k]?.[LANG]?.name||"";
 const sortGenres=keys=>[...new Set(keys)].filter(Boolean).sort((a,b)=>{const x=GENRE_ORDER.indexOf(a),y=GENRE_ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
 const norm=x=>slug(x).replace(/ё/g,"е");
@@ -815,7 +875,7 @@ function findCatalog(q){q=norm(q);if(!q)return null;return CATALOG.find(c=>[c.ru
 
 
 /* ---------- дополнительные подписи интерфейса ---------- */
-Object.assign(T.ru,{mArea:"Область",mNoMore:"Все мастера этого направления уже в коллекции. Впиши любое имя или нажми «Пусть выберет ИИ».",notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
+Object.assign(T.ru,{listen:"Послушать фрагменты",play:"Слушать",pause:"Остановить",full:"Полностью ↗",listenFull:"▶ Найти запись",noAudio:"Этот браузер не умеет проигрывать звук.",listenNote:"Фрагменты сыграны прямо в браузере по нотам: это синтезатор, а не запись оркестра. Настоящую запись откроет ссылка «Полностью».",inst_piano:"фортепиано",inst_organ:"орган",inst_oboe:"гобой и струнные",inst_strings:"струнные",inst_violin:"скрипка и струнные",inst_choir:"хор",mArea:"Область",mNoMore:"Все мастера этого направления уже в коллекции. Впиши любое имя или нажми «Пусть выберет ИИ».",notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
   chatPh:"Твой вопрос…",send:"Спросить",chatThinking:"ИИ отвечает…",toNotes:"В заметки",addedNotes:"Добавлено в заметки",inNotes:"В заметках ✓",
   clearChat:"Очистить разговор",clearAsk:"Удалить весь разговор?",yes:"Да, удалить",you:"Ты",chatNoAI:"Чат с ИИ работает в версии сайта на claude.ai. Здесь ИИ-ассистент недоступен.",
   chatQs:["С чего начать знакомство с этим мастером?","Почему этот мастер важен сегодня?","Расскажи подробнее о самой известной работе","Кто повлиял на этого мастера и на кого повлиял он?"],
@@ -824,7 +884,7 @@ Object.assign(T.ru,{mArea:"Область",mNoMore:"Все мастера это
   galNote:"Изображения — Wikimedia Commons, общественное достояние. Нажми на картину, чтобы открыть её на весь экран; стрелки ← → листают.",
   kahloNote:"Картины Фриды Кало ещё защищены авторским правом, поэтому здесь только список работ без изображений.",
   origin:"Как появилось",recognize:"Как узнать",keyWorks:"Ключевые работы",beforeAfter:"До и после",before:"До",after:"После",fact:"Интересно",portrait:"Портрет"});
-Object.assign(T.uk,{mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
+Object.assign(T.uk,{listen:"Послухати фрагменти",play:"Слухати",pause:"Зупинити",full:"Повністю ↗",listenFull:"▶ Знайти запис",noAudio:"Цей браузер не вміє відтворювати звук.",listenNote:"Фрагменти зіграно просто в браузері за нотами: це синтезатор, а не запис оркестру. Справжній запис відкриє посилання «Повністю».",inst_piano:"фортепіано",inst_organ:"орган",inst_oboe:"гобой і струнні",inst_strings:"струнні",inst_violin:"скрипка і струнні",inst_choir:"хор",mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
   chatPh:"Твоє запитання…",send:"Запитати",chatThinking:"ШІ відповідає…",toNotes:"У нотатки",addedNotes:"Додано в нотатки",inNotes:"У нотатках ✓",
   clearChat:"Очистити розмову",clearAsk:"Видалити всю розмову?",yes:"Так, видалити",you:"Ти",chatNoAI:"Чат із ШІ працює у версії сайту на claude.ai. Тут ШІ-асистент недоступний.",
   chatQs:["З чого почати знайомство з цим майстром?","Чому цей майстер важливий сьогодні?","Розкажи докладніше про найвідоміший твір","Хто вплинув на цього майстра і на кого вплинув він?"],
@@ -833,7 +893,7 @@ Object.assign(T.uk,{mArea:"Галузь",mNoMore:"Усі майстри цьог
   galNote:"Зображення — Wikimedia Commons, суспільне надбання. Натисни на картину, щоб відкрити її на весь екран; стрілки ← → гортають.",
   kahloNote:"Картини Фріди Кало ще захищені авторським правом, тому тут лише список робіт без зображень.",
   origin:"Як з’явилося",recognize:"Як упізнати",keyWorks:"Ключові твори",beforeAfter:"До і після",before:"До",after:"Після",fact:"Цікаво",portrait:"Портрет"});
-Object.assign(T.en,{mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
+Object.assign(T.en,{listen:"Listen to excerpts",play:"Play",pause:"Stop",full:"Full piece ↗",listenFull:"▶ Find a recording",noAudio:"This browser can’t play sound.",listenNote:"These excerpts are played right in your browser from the notes: it’s a synthesiser, not an orchestra recording. “Full piece” opens a real recording.",inst_piano:"piano",inst_organ:"organ",inst_oboe:"oboe and strings",inst_strings:"strings",inst_violin:"violin and strings",inst_choir:"choir",mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
   chatPh:"Your question…",send:"Ask",chatThinking:"The AI is answering…",toNotes:"Add to notes",addedNotes:"Added to notes",inNotes:"In notes ✓",
   clearChat:"Clear conversation",clearAsk:"Delete the whole conversation?",yes:"Yes, delete",you:"You",chatNoAI:"The AI chat works in the claude.ai version of the site. The AI assistant isn’t available here.",
   chatQs:["Where should I start with this master?","Why does this master still matter today?","Tell me more about the most famous work","Who influenced this master, and whom did they influence?"],
@@ -1369,7 +1429,10 @@ function renderChrome(){
   renderModalFilters();
 }
 
+let lastPage=null;
 function render(keepScroll){
+  if(PLAY&&(view!=="page"||current!==lastPage)) stopTrack();
+  lastPage=view==="page"?current:null;
   renderChrome();
   const app=document.getElementById("app"), y=scrollY;
   const ta=document.activeElement?.dataset?.action==="notes"?document.activeElement:null;
@@ -1515,12 +1578,13 @@ function pageView(){
     const body=busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}
         ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
-    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}</div></section>${notes}</div>`;
+    const tk=i.disc==="music"&&trackKey(p);
+    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${tk?`<div style="margin-top:22px">${tracksHTML(tk,i.name)}</div>`:""}</div></section>${notes}</div>`;
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"&&trackKey(p)?tracksHTML(trackKey(p),i.name):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink((M[p.id]?.en?.name||i.name)+" "+tt)}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}
@@ -1582,6 +1646,181 @@ function openTerm(key,label,disc){
 }
 function closeTerm(){termOpen=null;renderDrawer()}
 
+
+
+/* =====================================================================
+   МУЗЫКА: фрагменты известных произведений, сыгранные в браузере по нотам
+   Запись нот: "Нота:длительность" (в долях), "_" — пауза, "C4+E4" — аккорд, "|" — тактовая черта (для чтения).
+   ===================================================================== */
+function preludeC(){ // Бах, Прелюдия до мажор BWV 846, такты 1–19
+  const bars=[["C4","E4","G4","C5","E5"],["C4","D4","A4","D5","F5"],["B3","D4","G4","D5","F5"],["C4","E4","G4","C5","E5"],["C4","E4","A4","E5","A5"],
+    ["C4","D4","F#4","A4","D5"],["B3","D4","G4","D5","G5"],["B3","C4","E4","G4","C5"],["A3","C4","E4","G4","C5"],["D3","A3","D4","F#4","C5"],
+    ["G3","B3","D4","G4","B4"],["G3","Bb3","E4","G4","C#5"],["F3","A3","D4","A4","D5"],["F3","Ab3","D4","F4","B4"],["E3","G3","C4","G4","C5"],
+    ["E3","F3","A3","C4","F4"],["D3","F3","A3","C4","F4"],["G2","D3","G3","B3","F4"],["C3","E3","G3","C4","E4"]];
+  let lo="",mid="",hi="";
+  for(const [a,b,c,d,e] of bars) for(let h=0;h<2;h++){lo+=` ${a}:2`;mid+=` _:.25 ${b}:1.75`;hi+=` _:.5 ${c}:.25 ${d}:.25 ${e}:.25 ${c}:.25 ${d}:.25 ${e}:.25`}
+  lo+=" C3+C2:4"; mid+=" G3+C4:4"; hi+=" E4+C5:4";
+  return [{i:"piano",g:.5,s:lo},{i:"piano",g:.42,s:mid},{i:"piano",g:.38,s:hi}];
+}
+const TRACKS={
+  bach:[
+    {t:{ru:"Прелюдия до мажор, BWV 846",uk:"Прелюдія до мажор, BWV 846",en:"Prelude in C major, BWV 846"},y:"1722",inst:"piano",bpm:72,
+     q:"Bach Prelude in C major BWV 846",v:preludeC()},
+    {t:{ru:"Токката и фуга ре минор, BWV 565 — начало",uk:"Токата і фуга ре мінор, BWV 565 — початок",en:"Toccata and Fugue in D minor, BWV 565 — opening"},y:{ru:"ок. 1704",uk:"бл. 1704",en:"c. 1704"},inst:"organ",bpm:60,
+     q:"Bach Toccata and Fugue in D minor BWV 565",v:[
+      {i:"organ",g:.45,s:"A5:.125 G5:.125 A5:1.5 _:.5 G5:.125 F5:.125 E5:.125 D5:.125 C#5:.75 D5:2.5 _:1 | A4:.125 G4:.125 A4:1.5 _:.5 E4:.25 F4:.25 C#4:.75 D4:2.5 _:1 | A3:.125 G3:.125 A3:1.5 _:.5 G3:.125 F3:.125 E3:.125 D3:.125 C#3:.75 D3:3 _:.5 | C#4+E4+G4+Bb4:3 D3+A3+D4:4"},
+      {i:"organ",g:.4,s:"_:21 D2:7"}]}],
+  tchaikovsky:[
+    {t:{ru:"«Лебединое озеро» — тема лебедей",uk:"«Лебедине озеро» — тема лебедів",en:"Swan Lake — the swan theme"},y:"1876",inst:"oboe",bpm:66,
+     q:"Tchaikovsky Swan Lake scene theme",v:[
+      {i:"oboe",g:.5,s:"F#5:4 | B4:1 C#5:1 D5:1 E5:1 | F#5:3 D5:1 | F#5:3 D5:1 | F#5:3 B4:1 | D5:1 B4:1 G4:1 D5:1 | B4:4"},
+      {i:"strings",g:.22,s:"B3+D4+F#4:4 | B3+D4+F#4:4 | B3+D4+F#4:4 | B3+D4+F#4:4 | B3+D4+F#4:4 | G3+B3+D4:4 | B3+D4+F#4:4"},
+      {i:"strings",g:.25,s:"B2:20 G2:4 B2:4"}]}],
+  beethoven:[
+    {t:{ru:"«К Элизе»",uk:"«До Елізи»",en:"Für Elise"},y:"1810",inst:"piano",bpm:66,q:"Beethoven Für Elise",v:[
+      {i:"piano",g:.5,s:"E5:.25 D#5:.25 | E5:.25 D#5:.25 E5:.25 B4:.25 D5:.25 C5:.25 | A4:.5 _:.25 C4:.25 E4:.25 A4:.25 | B4:.5 _:.25 E4:.25 G#4:.25 B4:.25 | C5:.5 _:.25 E4:.25 E5:.25 D#5:.25 | E5:.25 D#5:.25 E5:.25 B4:.25 D5:.25 C5:.25 | A4:.5 _:.25 C4:.25 E4:.25 A4:.25 | B4:.5 _:.25 E4:.25 C5:.25 B4:.25 | A4:2"},
+      {i:"piano",g:.4,s:"_:2 | A2:.25 E3:.25 A3:.25 _:.75 | E2:.25 E3:.25 G#3:.25 _:.75 | A2:.25 E3:.25 A3:.25 _:.75 | _:1.5 | A2:.25 E3:.25 A3:.25 _:.75 | E2:.25 E3:.25 G#3:.25 _:.75 | A2:.25 E3:.25 A3:1.75"}]},
+    {t:{ru:"Симфония № 5 — главный мотив",uk:"Симфонія № 5 — головний мотив",en:"Symphony No. 5 — the opening motif"},y:"1808",inst:"strings",bpm:200,q:"Beethoven Symphony No. 5 first movement",v:[
+      {i:"violin",g:.45,s:"_:.5 G4+G5:.5 G4+G5:.5 G4+G5:.5 | Eb4+Eb5:6 | _:.5 F4+F5:.5 F4+F5:.5 F4+F5:.5 | D4+D5:8"},
+      {i:"strings",g:.4,s:"_:.5 G3:.5 G3:.5 G3:.5 | Eb3:6 | _:.5 F3:.5 F3:.5 F3:.5 | D3:8"}]},
+    {t:{ru:"Симфония № 9 — «Ода к радости»",uk:"Симфонія № 9 — «Ода до радості»",en:"Symphony No. 9 — “Ode to Joy”"},y:"1824",inst:"strings",bpm:112,q:"Beethoven Symphony No. 9 Ode to Joy",v:[
+      {i:"violin",g:.45,s:"F#5:1 F#5:1 G5:1 A5:1 | A5:1 G5:1 F#5:1 E5:1 | D5:1 D5:1 E5:1 F#5:1 | F#5:1.5 E5:.5 E5:2 | F#5:1 F#5:1 G5:1 A5:1 | A5:1 G5:1 F#5:1 E5:1 | D5:1 D5:1 E5:1 F#5:1 | E5:1.5 D5:.5 D5:2"},
+      {i:"strings",g:.3,s:"D3+A3:4 | A2+E3:4 | D3+A3:4 | A2+E3:4 | D3+A3:4 | A2+E3:4 | D3+A3:4 | A2+E3:2 D3+A3:2"}]}],
+  mozart:[
+    {t:{ru:"«Маленькая ночная серенада»",uk:"«Маленька нічна серенада»",en:"Eine kleine Nachtmusik"},y:"1787",inst:"strings",bpm:132,q:"Mozart Eine kleine Nachtmusik",v:[
+      {i:"violin",g:.45,s:"G4:1 _:.5 D4:.5 G4:1 _:.5 D4:.5 | G4:.5 D4:.5 G4:.5 B4:.5 D5:2 | C5:1 _:.5 A4:.5 C5:1 _:.5 A4:.5 | C5:.5 A4:.5 F#4:.5 A4:.5 D4:2"},
+      {i:"strings",g:.3,s:"G3:1 _:.5 D3:.5 G3:1 _:.5 D3:.5 | G3:2 G3:2 | D3:1 _:1 D3:1 _:1 | D3:2 D3:2"}]},
+    {t:{ru:"Турецкий марш (Рондо alla turca)",uk:"Турецький марш (Рондо alla turca)",en:"Rondo alla Turca"},y:{ru:"ок. 1783",uk:"бл. 1783",en:"c. 1783"},inst:"piano",bpm:116,q:"Mozart Rondo alla Turca",v:[
+      {i:"piano",g:.45,s:"B4:.25 A4:.25 G#4:.25 A4:.25 C5:1 | D5:.25 C5:.25 B4:.25 C5:.25 E5:1 | F5:.25 E5:.25 D#5:.25 E5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 | B5:.25 A5:.25 G#5:.25 A5:.25 C6:1 | A5:.5 C6:.5 | B5:.5 A5:.5 G5:.5 A5:.5 | B5:.5 A5:.5 G5:.5 A5:.5 | B5:.5 A5:.5 G5:.5 F#5:.5 | E5:2"},
+      {i:"piano",g:.32,s:"_:1 A3+C4+E4:.5 A3+C4+E4:.5 | _:1 A3+C4+E4:.5 A3+C4+E4:.5 | _:2 | _:1 A3+C4+E4:.5 A3+C4+E4:.5 | _:1 | C4+E4:.5 _:.5 C4+E4:.5 _:.5 | G3+B3:.5 _:.5 G3+B3:.5 _:.5 | B3+D#4:.5 _:.5 B3+D#4:.5 _:.5 | E3+B3+E4:2"}]}],
+  vivaldi:[
+    {t:{ru:"«Времена года»: «Весна» — начало",uk:"«Пори року»: «Весна» — початок",en:"The Four Seasons: “Spring” — opening"},y:"1725",inst:"violin",bpm:100,q:"Vivaldi Four Seasons Spring Allegro",v:[
+      {i:"violin",g:.45,s:"E5:.5 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:2 | E5+G#5+B5:2"},
+      {i:"strings",g:.25,s:"_:.5 | E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 | E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 | E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 | E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 E3:.5 | E2+E3:2"}],
+     dyn:[[0,1],[8.5,.45],[16.5,1]]}],
+  grieg:[
+    {t:{ru:"«В пещере горного короля» («Пер Гюнт»)",uk:"«У печері гірського короля» («Пер Ґюнт»)",en:"In the Hall of the Mountain King (Peer Gynt)"},y:"1875",inst:"strings",bpm:120,q:"Grieg In the Hall of the Mountain King",v:[
+      {i:"strings",g:.68,st:.55,s:"B2:0.5 C#3:0.5 D3:0.5 E3:0.5 F#3:0.5 D3:0.5 F#3:1.0 F3:0.5 C#3:0.5 F3:1.0 E3:0.5 C3:0.5 E3:1.0 B2:0.5 C#3:0.5 D3:0.5 E3:0.5 F#3:0.5 D3:0.5 F#3:0.5 B3:0.5 A3:0.5 F#3:0.5 D3:0.5 F#3:0.5 A3:2.0 B3:0.375 C#4:0.375 D4:0.375 E4:0.375 F#4:0.375 D4:0.375 F#4:0.75 F4:0.375 C#4:0.375 F4:0.75 E4:0.375 C4:0.375 E4:0.75 B3:0.375 C#4:0.375 D4:0.375 E4:0.375 F#4:0.375 D4:0.375 F#4:0.375 B4:0.375 A4:0.375 F#4:0.375 D4:0.375 F#4:0.375 A4:1.5 B4:0.25 C#5:0.25 D5:0.25 E5:0.25 F#5:0.25 D5:0.25 F#5:0.5 F5:0.25 C#5:0.25 F5:0.5 E5:0.25 C5:0.25 E5:0.5 B4:0.25 C#5:0.25 D5:0.25 E5:0.25 F#5:0.25 D5:0.25 F#5:0.25 B5:0.25 A5:0.25 F#5:0.25 D5:0.25 F#5:0.25 A5:1.0"},
+      {i:"piano",g:.35,st:.5,s:"_:28 B3:0.25 C#4:0.25 D4:0.25 E4:0.25 F#4:0.25 D4:0.25 F#4:0.5 F4:0.25 C#4:0.25 F4:0.5 E4:0.25 C4:0.25 E4:0.5 B3:0.25 C#4:0.25 D4:0.25 E4:0.25 F#4:0.25 D4:0.25 F#4:0.25 B4:0.25 A4:0.25 F#4:0.25 D4:0.25 F#4:0.25 A4:1.0"}]}],
+  rimsky:[
+    {t:{ru:"«Полёт шмеля» («Сказка о царе Салтане»)",uk:"«Політ джмеля» («Казка про царя Салтана»)",en:"Flight of the Bumblebee (The Tale of Tsar Saltan)"},y:"1900",inst:"violin",bpm:150,q:"Rimsky-Korsakov Flight of the Bumblebee",v:[
+      {i:"violin",g:.42,s:"E6:.25 D#6:.25 D6:.25 C#6:.25 D6:.25 C#6:.25 C6:.25 B5:.25 C6:.25 B5:.25 Bb5:.25 A5:.25 G#5:.25 G5:.25 F#5:.25 F5:.25 E5:.25 D#5:.25 D5:.25 C#5:.25 D5:.25 C#5:.25 C5:.25 B4:.25 C5:.25 B4:.25 Bb4:.25 A4:.25 G#4:.25 G4:.25 F#4:.25 F4:.25 E4:.25 F4:.25 E4:.25 D#4:.25 E4:.25 F4:.25 E4:.25 D#4:.25 E4:.25 F4:.25 E4:.25 D#4:.25 E4:.25 F4:.25 E4:.25 D#4:.25 E4+E5:1"},
+      {i:"strings",g:.2,s:"A2+E3:8 E2+B2:4 A2+E3:1"}]}],
+  satie:[
+    {t:{ru:"«Гимнопедия № 1»",uk:"«Гімнопедія № 1»",en:"Gymnopédie No. 1"},y:"1888",inst:"piano",bpm:72,q:"Satie Gymnopedie No 1",v:[
+      {i:"piano",g:.42,s:"G2:1 B3+D4+F#4:2 | D2:1 A3+C#4+F#4:2 | G2:1 B3+D4+F#4:2 | D2:1 A3+C#4+F#4:2 | G2:1 B3+D4+F#4:2 | D2:1 A3+C#4+F#4:2 | G2:1 B3+D4+F#4:2 | D2:1 A3+C#4+F#4:2 | G2:1 B3+D4+F#4:2 | D2:1 A3+C#4+F#4:2 | G2:1 B3+D4+F#4:2 | D2:1 A3+C#4+F#4:2"},
+      {i:"piano",g:.5,s:"_:12 | _:1 F#5:1 A5:1 | G5:1 F#5:1 C#5:1 | B4:1 C#5:1 D5:1 | A4:3 | F#4:3 | F#4:3 | F#4:3 | F#4:3"}]}],
+  leontovych:[
+    {t:{ru:"«Щедрик»",uk:"«Щедрик»",en:"Shchedryk (Carol of the Bells)"},y:"1916",inst:"choir",bpm:150,q:"Leontovych Shchedryk",v:[
+      {i:"choir",g:.42,s:Array(16).fill("Bb4:1 A4:.5 Bb4:.5 G4:1").join(" | ")},
+      {i:"choir",g:.3,s:"_:12 "+Array(3).fill("G3:3 F3:3 Eb3:3 D3:3").join(" ")},
+      {i:"choir",g:.22,s:"_:24 "+Array(8).fill("Bb5:1 A5:.5 Bb5:.5 G5:1").join(" ")}]}]
+};
+// мастера из каталога, для которых есть фрагменты
+const TRACK_BY_EN={"Ludwig van Beethoven":"beethoven","Wolfgang Amadeus Mozart":"mozart","Antonio Vivaldi":"vivaldi","Mykola Leontovych":"leontovych","Edvard Grieg":"grieg","Nikolai Rimsky-Korsakov":"rimsky","Erik Satie":"satie"};
+function trackKey(p){
+  if(TRACKS[p.id]) return p.id;
+  if(!p.custom) return null;
+  const names=[p.custom.seedName,...Object.values(p.custom.i18n||{}).map(x=>x?.name)].filter(Boolean).map(norm);
+  const c=CATALOG.find(c=>TRACK_BY_EN[c.en]&&[c.ru,c.uk,c.en].some(n=>names.includes(norm(n))));
+  return c?TRACK_BY_EN[c.en]:null;
+}
+
+/* ---------- синтезатор ---------- */
+let AC=null, MASTER=null, REVERB=null;
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function hz(n){const m=/^([A-G])([#b]?)(\d)$/.exec(n);if(!m)return 0;const midi=(+m[3]+1)*12+SEMI[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0);return 440*Math.pow(2,(midi-69)/12)}
+function parseSeq(str){
+  const notes=[]; let at=0;
+  for(const tok of str.trim().split(/\s+/)){
+    if(tok==="|"||!tok) continue;
+    const [n,d]=tok.split(":"); const dur=parseFloat(d)||1;
+    if(n!=="_") for(const p of n.split("+")){const f=hz(p);if(f)notes.push({f,at,dur})}
+    at+=dur;
+  }
+  return {notes,len:at};
+}
+function audio(){
+  if(AC) return AC;
+  const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx) return null;
+  AC=new Ctx();
+  const comp=AC.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(AC.destination);
+  MASTER=AC.createGain(); MASTER.gain.value=.8; MASTER.connect(comp);
+  // небольшой зал: импульс из затухающего шума
+  const len=AC.sampleRate*2.2, ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  REVERB=AC.createConvolver(); REVERB.buffer=ir;
+  const wet=AC.createGain(); wet.gain.value=.22; REVERB.connect(wet); wet.connect(comp);
+  return AC;
+}
+const INSTR={
+  piano:{osc:[["triangle",1,1],["sine",2,.25],["sine",3,.06]],a:.004,decay:1.6,sus:0,rel:.25,lp:3800},
+  organ:{osc:[["sine",1,1],["sine",2,.6],["sine",3,.3],["sine",4,.25],["sine",.5,.35]],a:.04,sus:.9,rel:.18,lp:4200},
+  oboe:{osc:[["sawtooth",1,.6],["square",1,.25]],a:.07,sus:.85,rel:.2,lp:2200,vib:[5.2,.006]},
+  violin:{osc:[["sawtooth",1,.7],["sawtooth",1.003,.4]],a:.05,sus:.85,rel:.15,lp:3200,vib:[5.6,.007]},
+  strings:{osc:[["sawtooth",1,.5],["sawtooth",.997,.5],["sawtooth",1.004,.3]],a:.22,sus:.8,rel:.4,lp:1400},
+  choir:{osc:[["sine",1,1],["triangle",2,.18],["sine",3,.1]],a:.12,sus:.85,rel:.35,lp:2600,vib:[4.8,.004]}
+};
+function noteOn(dest,ins,f,t0,dur,gain){
+  const I=INSTR[ins]||INSTR.piano, env=AC.createGain(), lp=AC.createBiquadFilter();
+  lp.type="lowpass"; lp.frequency.value=Math.min(I.lp,f*8+800); lp.connect(env); env.connect(dest);
+  const peak=gain*(f<200?1.1:f>1200?.7:1), end=t0+dur;
+  env.gain.setValueAtTime(0,t0); env.gain.linearRampToValueAtTime(peak,t0+I.a);
+  if(I.decay){const tail=Math.max(.4,I.decay*(f<300?1.5:1)); env.gain.setTargetAtTime(0.0001,t0+I.a,tail/4); env.gain.setTargetAtTime(0,end,I.rel/3)}
+  else{env.gain.setTargetAtTime(peak*I.sus,t0+I.a,.08); env.gain.setValueAtTime(peak*I.sus,Math.max(t0+I.a+.01,end)); env.gain.linearRampToValueAtTime(0,end+I.rel)}
+  let lfo=null;
+  if(I.vib){lfo=AC.createOscillator(); lfo.frequency.value=I.vib[0]; const lg=AC.createGain(); lg.gain.value=f*I.vib[1]; lfo.connect(lg); lfo._g=lg; lfo.start(t0+.15); lfo.stop(end+I.rel+.1)}
+  for(const [type,mul,g] of I.osc){
+    const o=AC.createOscillator(), og=AC.createGain(); o.type=type; o.frequency.value=f*mul; og.gain.value=g/I.osc.length*1.6;
+    if(lfo) lfo._g.connect(o.frequency);
+    o.connect(og); og.connect(lp); o.start(t0); o.stop(end+I.rel+(I.decay?1.5:.2));
+  }
+}
+let PLAY=null; // {key,k,t0,len,bus,raf}
+function trackDur(tr){return Math.max(...tr.v.map(v=>parseSeq(v.s).len))*60/tr.bpm}
+const fmtSec=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
+function stopTrack(){
+  if(!PLAY) return;
+  const {bus}=PLAY; cancelAnimationFrame(PLAY.raf);
+  try{bus.gain.cancelScheduledValues(AC.currentTime);bus.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>bus.disconnect(),400)}catch{}
+  const id=PLAY.key+":"+PLAY.k; PLAY=null; paintTrack(id,0,false);
+}
+function playTrack(key,k){
+  const was=PLAY&&PLAY.key===key&&PLAY.k===k; stopTrack(); if(was) return;
+  if(!audio()){toast(t("noAudio"));return}
+  if(AC.state==="suspended") AC.resume();
+  const tr=TRACKS[key][k], spb=60/tr.bpm, t0=AC.currentTime+.08;
+  const bus=AC.createGain(); bus.gain.value=1; bus.connect(MASTER); bus.connect(REVERB);
+  for(const [beat,g] of tr.dyn||[]) bus.gain.setValueAtTime(g,t0+beat*spb);
+  let len=0;
+  for(const v of tr.v){const {notes,len:l}=parseSeq(v.s);len=Math.max(len,l);for(const n of notes)noteOn(bus,v.i,n.f,t0+n.at*spb,n.dur*spb*(v.st||.98),v.g)}
+  PLAY={key,k,t0,len:len*spb,bus};
+  const tick=()=>{if(!PLAY)return;const el=AC.currentTime-PLAY.t0;
+    if(el>=PLAY.len+.6){const id=key+":"+k;PLAY=null;paintTrack(id,0,false);return}
+    paintTrack(key+":"+k,Math.min(1,el/PLAY.len),true,el);PLAY.raf=requestAnimationFrame(tick)};
+  tick();
+}
+function paintTrack(id,frac,on,el){
+  document.querySelectorAll(`.track[data-tk="${id}"]`).forEach(row=>{
+    row.classList.toggle("on",on);
+    const b=row.querySelector(".play"); if(b){b.innerHTML=on?"❚❚":"▶";b.setAttribute("aria-label",on?t("pause"):t("play"))}
+    const f=row.querySelector(".tbar i"); if(f) f.style.width=(frac*100)+"%";
+    const tm=row.querySelector(".ttime"); if(tm&&on) tm.textContent=fmtSec(el)+" / "+tm.dataset.total;
+    else if(tm) tm.textContent=tm.dataset.total;
+  });
+}
+const ytLink=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+function tracksHTML(key,composer){
+  const list=TRACKS[key]; if(!list) return "";
+  return `<div class="listen"><h4 class="flabel">${t("listen")}</h4>
+    ${list.map((tr,k)=>{const id=key+":"+k, on=PLAY&&PLAY.key===key&&PLAY.k===k, tot=fmtSec(trackDur(tr));
+      return `<div class="track ${on?"on":""}" data-tk="${id}">
+        <button class="play" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${on?t("pause"):t("play")}">${on?"❚❚":"▶"}</button>
+        <div class="tinfo"><b>${esc(loc(tr.t))}</b><span>${esc(loc(tr.y))} · ${t("inst_"+tr.inst)}</span><div class="tbar"><i></i></div></div>
+        <span class="ttime" data-total="${tot}">${tot}</span>
+        <a class="yt" href="${ytLink(tr.q)}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}
+    <p class="gal-note">${t("listenNote")}</p></div>`;
+}
 
 /* =====================================================================
    ЧАТ С ИИ НА СТРАНИЦЕ МАСТЕРА (разговор хранится в p.chat)
@@ -1780,6 +2019,7 @@ document.getElementById("mform").addEventListener("submit",e=>{
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
+  if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
   if(a==="notes-size"){stepNoteH(+b.dataset.d);return}
   if(a==="chat-q"){chatAsk(current,b.textContent);return}
   if(a==="chat-note"){chatToNotes(+b.dataset.k);return}
