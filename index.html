@@ -238,14 +238,22 @@
   .dnote{font-size:12px;color:var(--muted)}
 
   /* modal */
-  dialog{border:0;border-radius:20px;padding:0;margin:auto;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
+  dialog{max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:20px;padding:0;margin:auto;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
   dialog::backdrop{background:var(--scrim);backdrop-filter:blur(2px)}
   .mbody{padding:24px;display:flex;flex-direction:column;gap:16px}
   .mbody h3{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1}
   .f{display:flex;flex-direction:column;gap:6px}
   .f label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   .input{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;font-size:16px;color:var(--ink)}
-  .sugg{display:flex;flex-direction:column;gap:2px;max-height:200px;overflow:auto}
+  .sugg{display:flex;flex-direction:column;gap:2px;max-height:252px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+  .sugg:empty{display:none}
+  .sugg .nm{color:var(--ink);font-size:15px}
+  @media(max-width:600px){.sugg button{flex-direction:column;gap:2px}}
+  .sugg .tag{font-size:11px;color:var(--accent);margin-left:6px;white-space:nowrap}
+  .flabel{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .chip.sm{padding:4px 10px;font-size:12px}
+  .subfilter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 16px}
+  .subfilter .flabel{margin-right:4px}
   .sugg button{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;text-align:left}
   .sugg button:hover,.sugg button:focus-visible{background:var(--paper)}
   .sugg span{color:var(--muted);font-size:13px}
@@ -393,12 +401,13 @@
     <div class="mbody">
       <span class="eyebrow" id="m-eyebrow"></span>
       <h3 id="mtitle"></h3>
+      <div class="f"><span class="flabel" id="m-area"></span><div class="chips" id="mdisc" role="group"></div></div>
+      <div class="f"><span class="flabel" id="m-genre"></span><div class="chips mgenre" id="mgenre" role="group"></div></div>
       <div class="f">
         <label for="mname" id="m-label"></label>
         <input class="input" id="mname" autocomplete="off">
       </div>
       <div class="sugg" id="msugg" role="listbox"></div>
-      <div class="chips" id="mdisc" role="group"></div>
       <p class="mhint" id="mhint"></p>
     </div>
     <div class="mfoot">
@@ -759,39 +768,54 @@ for(const [k,v] of Object.entries(TERMS)){TERM_ALIAS[k]=k;for(const l of Object.
 const resolveTerm=(en,local)=>TERM_ALIAS[slug(en)]||TERM_ALIAS[slug(local)]||slug(en)||slug(local);
 const DEFAULT_PAL=["#3B3A36","#6F5B45","#E6DED0","#C8442B","#2A2622"];
 /* ---------- каталог известных имён для поиска (страницу собирает ИИ) ---------- */
-const C=(d,ru,uk,en)=>({d,ru,uk,en});
+const C=(d,g,ru,uk,en)=>({d,g,ru,uk,en});
 const CATALOG=[
-  C("art","Иван Айвазовский","Іван Айвазовський","Ivan Aivazovsky"),C("art","Мария Приймаченко","Марія Приймаченко","Maria Prymachenko"),
-  C("art","Казимир Малевич","Казимир Малевич","Kazimir Malevich"),C("art","Архип Куинджи","Архип Куїнджі","Arkhip Kuindzhi"),
-  C("art","Илья Репин","Ілля Рєпін","Ilya Repin"),C("art","Марк Шагал","Марк Шагал","Marc Chagall"),C("art","Василий Кандинский","Василь Кандинський","Wassily Kandinsky"),
-  C("art","Леонардо да Винчи","Леонардо да Вінчі","Leonardo da Vinci"),C("art","Микеланджело","Мікеланджело","Michelangelo"),C("art","Рафаэль","Рафаель","Raphael"),
-  C("art","Рембрандт","Рембрандт","Rembrandt"),C("art","Ян Вермеер","Ян Вермеєр","Johannes Vermeer"),C("art","Караваджо","Караваджо","Caravaggio"),
-  C("art","Франсиско Гойя","Франсіско Гойя","Francisco Goya"),C("art","Уильям Тёрнер","Вільям Тернер","J. M. W. Turner"),C("art","Огюст Ренуар","Оґюст Ренуар","Pierre-Auguste Renoir"),
-  C("art","Эдгар Дега","Едґар Деґа","Edgar Degas"),C("art","Поль Сезанн","Поль Сезанн","Paul Cézanne"),C("art","Поль Гоген","Поль Ґоґен","Paul Gauguin"),
-  C("art","Густав Климт","Густав Клімт","Gustav Klimt"),C("art","Эдвард Мунк","Едвард Мунк","Edvard Munch"),C("art","Пабло Пикассо","Пабло Пікассо","Pablo Picasso"),
-  C("art","Анри Матисс","Анрі Матісс","Henri Matisse"),C("art","Сальвадор Дали","Сальвадор Далі","Salvador Dalí"),C("art","Рене Магритт","Рене Магрітт","René Magritte"),
-  C("art","Утагава Хиросигэ","Утаґава Хіросіґе","Utagawa Hiroshige"),C("art","Энди Уорхол","Енді Ворхол","Andy Warhol"),
-  C("lit","Леся Украинка","Леся Українка","Lesya Ukrainka"),C("lit","Иван Франко","Іван Франко","Ivan Franko"),C("lit","Михаил Коцюбинский","Михайло Коцюбинський","Mykhailo Kotsiubynsky"),
-  C("lit","Григорий Сковорода","Григорій Сковорода","Hryhorii Skovoroda"),C("lit","Лина Костенко","Ліна Костенко","Lina Kostenko"),C("lit","Николай Гоголь","Микола Гоголь","Nikolai Gogol"),
-  C("lit","Михаил Булгаков","Михайло Булгаков","Mikhail Bulgakov"),C("lit","Александр Пушкин","Олександр Пушкін","Alexander Pushkin"),C("lit","Лев Толстой","Лев Толстой","Leo Tolstoy"),
-  C("lit","Антон Чехов","Антон Чехов","Anton Chekhov"),C("lit","Уильям Шекспир","Вільям Шекспір","William Shakespeare"),C("lit","Данте Алигьери","Данте Аліґ’єрі","Dante Alighieri"),
-  C("lit","Мигель де Сервантес","Мігель де Сервантес","Miguel de Cervantes"),C("lit","Иоганн Вольфганг Гёте","Йоганн Вольфганг Ґете","Johann Wolfgang von Goethe"),
-  C("lit","Виктор Гюго","Віктор Гюго","Victor Hugo"),C("lit","Чарльз Диккенс","Чарльз Дікенс","Charles Dickens"),C("lit","Джейн Остин","Джейн Остін","Jane Austen"),
-  C("lit","Вирджиния Вулф","Вірджинія Вулф","Virginia Woolf"),C("lit","Франц Кафка","Франц Кафка","Franz Kafka"),C("lit","Эрнест Хемингуэй","Ернест Гемінґвей","Ernest Hemingway"),
-  C("lit","Габриэль Гарсиа Маркес","Ґабріель Ґарсія Маркес","Gabriel García Márquez"),C("lit","Джордж Байрон","Джордж Байрон","George Byron"),
-  C("music","Вольфганг Амадей Моцарт","Вольфганг Амадей Моцарт","Wolfgang Amadeus Mozart"),C("music","Людвиг ван Бетховен","Людвіг ван Бетховен","Ludwig van Beethoven"),
-  C("music","Антонио Вивальди","Антоніо Вівальді","Antonio Vivaldi"),C("music","Фредерик Шопен","Фридерик Шопен","Frédéric Chopin"),C("music","Франц Шуберт","Франц Шуберт","Franz Schubert"),
-  C("music","Ференц Лист","Ференц Ліст","Franz Liszt"),C("music","Рихард Вагнер","Ріхард Ваґнер","Richard Wagner"),C("music","Джузеппе Верди","Джузеппе Верді","Giuseppe Verdi"),
-  C("music","Клод Дебюсси","Клод Дебюссі","Claude Debussy"),C("music","Игорь Стравинский","Ігор Стравінський","Igor Stravinsky"),C("music","Сергей Рахманинов","Сергій Рахманінов","Sergei Rachmaninoff"),
-  C("music","Сергей Прокофьев","Сергій Прокоф’єв","Sergei Prokofiev"),C("music","Николай Лысенко","Микола Лисенко","Mykola Lysenko"),C("music","Мирослав Скорик","Мирослав Скорик","Myroslav Skoryk"),
-  C("music","Валентин Сильвестров","Валентин Сильвестров","Valentin Silvestrov"),C("music","Георг Фридрих Гендель","Георг Фрідріх Гендель","George Frideric Handel"),C("music","Йозеф Гайдн","Йозеф Гайдн","Joseph Haydn")
+  C("art","renaissance","Леонардо да Винчи","Леонардо да Вінчі","Leonardo da Vinci"),C("art","renaissance","Микеланджело","Мікеланджело","Michelangelo"),C("art","renaissance","Рафаэль","Рафаель","Raphael"),
+  C("art","baroque","Караваджо","Караваджо","Caravaggio"),C("art","baroque","Рембрандт","Рембрандт","Rembrandt"),C("art","baroque","Ян Вермеер","Ян Вермеєр","Johannes Vermeer"),
+  C("art","romanticism","Франсиско Гойя","Франсіско Гойя","Francisco Goya"),C("art","romanticism","Уильям Тёрнер","Вільям Тернер","J. M. W. Turner"),C("art","romanticism","Иван Айвазовский","Іван Айвазовський","Ivan Aivazovsky"),
+  C("art","realism","Илья Репин","Ілля Рєпін","Ilya Repin"),C("art","realism","Архип Куинджи","Архип Куїнджі","Arkhip Kuindzhi"),
+  C("art","impressionism","Огюст Ренуар","Оґюст Ренуар","Pierre-Auguste Renoir"),C("art","impressionism","Эдгар Дега","Едґар Деґа","Edgar Degas"),
+  C("art","postimpressionism","Поль Сезанн","Поль Сезанн","Paul Cézanne"),C("art","postimpressionism","Поль Гоген","Поль Ґоґен","Paul Gauguin"),
+  C("art","ukiyoe","Утагава Хиросигэ","Утаґава Хіросіґе","Utagawa Hiroshige"),
+  C("art","artnouveau","Густав Климт","Густав Клімт","Gustav Klimt"),C("art","expressionism","Эдвард Мунк","Едвард Мунк","Edvard Munch"),
+  C("art","avantgarde","Казимир Малевич","Казимир Малевич","Kazimir Malevich"),C("art","avantgarde","Василий Кандинский","Василь Кандинський","Wassily Kandinsky"),
+  C("art","avantgarde","Марк Шагал","Марк Шагал","Marc Chagall"),C("art","avantgarde","Пабло Пикассо","Пабло Пікассо","Pablo Picasso"),C("art","avantgarde","Анри Матисс","Анрі Матісс","Henri Matisse"),
+  C("art","surrealism","Сальвадор Дали","Сальвадор Далі","Salvador Dalí"),C("art","surrealism","Рене Магритт","Рене Магрітт","René Magritte"),
+  C("art","naive","Мария Приймаченко","Марія Приймаченко","Maria Prymachenko"),C("art","popart","Энди Уорхол","Енді Ворхол","Andy Warhol"),
+  C("lit","renaissance","Данте Алигьери","Данте Аліґ’єрі","Dante Alighieri"),C("lit","renaissance","Уильям Шекспир","Вільям Шекспір","William Shakespeare"),C("lit","renaissance","Мигель де Сервантес","Мігель де Сервантес","Miguel de Cervantes"),
+  C("lit","baroque","Григорий Сковорода","Григорій Сковорода","Hryhorii Skovoroda"),C("lit","classicism","Иоганн Вольфганг Гёте","Йоганн Вольфганг Ґете","Johann Wolfgang von Goethe"),
+  C("lit","romanticism","Джордж Байрон","Джордж Байрон","George Byron"),C("lit","romanticism","Александр Пушкин","Олександр Пушкін","Alexander Pushkin"),C("lit","romanticism","Виктор Гюго","Віктор Гюго","Victor Hugo"),
+  C("lit","realism","Джейн Остин","Джейн Остін","Jane Austen"),C("lit","realism","Николай Гоголь","Микола Гоголь","Nikolai Gogol"),C("lit","realism","Чарльз Диккенс","Чарльз Дікенс","Charles Dickens"),
+  C("lit","realism","Лев Толстой","Лев Толстой","Leo Tolstoy"),C("lit","realism","Иван Франко","Іван Франко","Ivan Franko"),C("lit","realism","Антон Чехов","Антон Чехов","Anton Chekhov"),
+  C("lit","impressionism","Михаил Коцюбинский","Михайло Коцюбинський","Mykhailo Kotsiubynsky"),
+  C("lit","modernism","Леся Украинка","Леся Українка","Lesya Ukrainka"),C("lit","modernism","Франц Кафка","Франц Кафка","Franz Kafka"),C("lit","modernism","Вирджиния Вулф","Вірджинія Вулф","Virginia Woolf"),
+  C("lit","modernism","Михаил Булгаков","Михайло Булгаков","Mikhail Bulgakov"),C("lit","modernism","Эрнест Хемингуэй","Ернест Гемінґвей","Ernest Hemingway"),
+  C("lit","magicrealism","Габриэль Гарсиа Маркес","Ґабріель Ґарсія Маркес","Gabriel García Márquez"),C("lit","contemporary","Лина Костенко","Ліна Костенко","Lina Kostenko"),
+  C("music","baroque","Антонио Вивальди","Антоніо Вівальді","Antonio Vivaldi"),C("music","baroque","Георг Фридрих Гендель","Георг Фрідріх Гендель","George Frideric Handel"),
+  C("music","classicism","Йозеф Гайдн","Йозеф Гайдн","Joseph Haydn"),C("music","classicism","Вольфганг Амадей Моцарт","Вольфганг Амадей Моцарт","Wolfgang Amadeus Mozart"),C("music","classicism","Людвиг ван Бетховен","Людвіг ван Бетховен","Ludwig van Beethoven"),
+  C("music","romanticism","Франц Шуберт","Франц Шуберт","Franz Schubert"),C("music","romanticism","Фредерик Шопен","Фридерик Шопен","Frédéric Chopin"),C("music","romanticism","Ференц Лист","Ференц Ліст","Franz Liszt"),
+  C("music","romanticism","Рихард Вагнер","Ріхард Ваґнер","Richard Wagner"),C("music","romanticism","Джузеппе Верди","Джузеппе Верді","Giuseppe Verdi"),C("music","romanticism","Николай Лысенко","Микола Лисенко","Mykola Lysenko"),
+  C("music","romanticism","Сергей Рахманинов","Сергій Рахманінов","Sergei Rachmaninoff"),C("music","impressionism","Клод Дебюсси","Клод Дебюссі","Claude Debussy"),
+  C("music","modernism","Игорь Стравинский","Ігор Стравінський","Igor Stravinsky"),C("music","modernism","Сергей Прокофьев","Сергій Прокоф’єв","Sergei Prokofiev"),
+  C("music","contemporary","Мирослав Скорик","Мирослав Скорик","Myroslav Skoryk"),C("music","contemporary","Валентин Сильвестров","Валентин Сильвестров","Valentin Silvestrov")
 ];
+/* направления (жанры) для фильтров; у восьми есть готовые статьи в TERMS */
+const GENRES={
+  renaissance:{ru:"Возрождение",uk:"Відродження",en:"Renaissance"},classicism:{ru:"Классицизм",uk:"Класицизм",en:"Classicism"},
+  artnouveau:{ru:"Модерн",uk:"Модерн",en:"Art Nouveau"},expressionism:{ru:"Экспрессионизм",uk:"Експресіонізм",en:"Expressionism"},
+  avantgarde:{ru:"Авангард",uk:"Авангард",en:"Avant-garde"},surrealism:{ru:"Сюрреализм",uk:"Сюрреалізм",en:"Surrealism"},
+  popart:{ru:"Поп-арт",uk:"Поп-арт",en:"Pop art"},naive:{ru:"Наивное искусство",uk:"Наївне мистецтво",en:"Naïve art"},
+  modernism:{ru:"Модернизм",uk:"Модернізм",en:"Modernism"},contemporary:{ru:"Современность",uk:"Сучасність",en:"Contemporary"}
+};
+const GENRE_ORDER=["renaissance","baroque","ukiyoe","classicism","romanticism","realism","impressionism","postimpressionism","artnouveau","acmeism","expressionism","avantgarde","modernism","surrealism","magicrealism","naive","popart","contemporary"];
+const genreName=k=>TERMS[k]?.[LANG]?.name||GENRES[k]?.[LANG]||S.terms?.[k]?.[LANG]?.name||"";
+const sortGenres=keys=>[...new Set(keys)].filter(Boolean).sort((a,b)=>{const x=GENRE_ORDER.indexOf(a),y=GENRE_ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
 const norm=x=>slug(x).replace(/ё/g,"е");
 function findCatalog(q){q=norm(q);if(!q)return null;return CATALOG.find(c=>[c.ru,c.uk,c.en].some(n=>norm(n)===q||n.toLowerCase().split(/\s+/).some(w=>norm(w)===q)))||null}
 
 
 /* ---------- дополнительные подписи интерфейса ---------- */
-Object.assign(T.ru,{notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
+Object.assign(T.ru,{mArea:"Область",mNoMore:"Все мастера этого направления уже в коллекции. Впиши любое имя или нажми «Пусть выберет ИИ».",notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
   chatPh:"Твой вопрос…",send:"Спросить",chatThinking:"ИИ отвечает…",toNotes:"В заметки",addedNotes:"Добавлено в заметки",inNotes:"В заметках ✓",
   clearChat:"Очистить разговор",clearAsk:"Удалить весь разговор?",yes:"Да, удалить",you:"Ты",chatNoAI:"Чат с ИИ работает в версии сайта на claude.ai. Здесь ИИ-ассистент недоступен.",
   chatQs:["С чего начать знакомство с этим мастером?","Почему этот мастер важен сегодня?","Расскажи подробнее о самой известной работе","Кто повлиял на этого мастера и на кого повлиял он?"],
@@ -800,7 +824,7 @@ Object.assign(T.ru,{notesSmaller:"Меньше",notesBigger:"Больше",chatT
   galNote:"Изображения — Wikimedia Commons, общественное достояние. Нажми на картину, чтобы открыть её на весь экран; стрелки ← → листают.",
   kahloNote:"Картины Фриды Кало ещё защищены авторским правом, поэтому здесь только список работ без изображений.",
   origin:"Как появилось",recognize:"Как узнать",keyWorks:"Ключевые работы",beforeAfter:"До и после",before:"До",after:"После",fact:"Интересно",portrait:"Портрет"});
-Object.assign(T.uk,{notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
+Object.assign(T.uk,{mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
   chatPh:"Твоє запитання…",send:"Запитати",chatThinking:"ШІ відповідає…",toNotes:"У нотатки",addedNotes:"Додано в нотатки",inNotes:"У нотатках ✓",
   clearChat:"Очистити розмову",clearAsk:"Видалити всю розмову?",yes:"Так, видалити",you:"Ти",chatNoAI:"Чат із ШІ працює у версії сайту на claude.ai. Тут ШІ-асистент недоступний.",
   chatQs:["З чого почати знайомство з цим майстром?","Чому цей майстер важливий сьогодні?","Розкажи докладніше про найвідоміший твір","Хто вплинув на цього майстра і на кого вплинув він?"],
@@ -809,7 +833,7 @@ Object.assign(T.uk,{notesSmaller:"Менше",notesBigger:"Більше",chatTit
   galNote:"Зображення — Wikimedia Commons, суспільне надбання. Натисни на картину, щоб відкрити її на весь екран; стрілки ← → гортають.",
   kahloNote:"Картини Фріди Кало ще захищені авторським правом, тому тут лише список робіт без зображень.",
   origin:"Як з’явилося",recognize:"Як упізнати",keyWorks:"Ключові твори",beforeAfter:"До і після",before:"До",after:"Після",fact:"Цікаво",portrait:"Портрет"});
-Object.assign(T.en,{notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
+Object.assign(T.en,{mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
   chatPh:"Your question…",send:"Ask",chatThinking:"The AI is answering…",toNotes:"Add to notes",addedNotes:"Added to notes",inNotes:"In notes ✓",
   clearChat:"Clear conversation",clearAsk:"Delete the whole conversation?",yes:"Yes, delete",you:"You",chatNoAI:"The AI chat works in the claude.ai version of the site. The AI assistant isn’t available here.",
   chatQs:["Where should I start with this master?","Why does this master still matter today?","Tell me more about the most famous work","Who influenced this master, and whom did they influence?"],
@@ -1050,7 +1074,7 @@ function migrate(s){
 let S={pages:[],history:[]};
 try{S=JSON.parse(localStorage.getItem(KEY))||S}catch{}
 S=migrate(S);
-let view="home", current=null, filter="all", aiQueue=0, modalDisc="art", confirmRemove=false;
+let view="home", current=null, filter="all", gfilter=null, aiQueue=0, modalDisc="art", confirmRemove=false;
 let sample=null, dbDoc=null, dbTimer=null, bannerKey="", isClaude=!!window.claude?.use;
 let aiSug=null;               // {name,disc,why,lang} | "loading" | null
 let termOpen=null;            // {key,label,disc}
@@ -1081,7 +1105,7 @@ function info(p){
 }
 const hasContent=p=>!!M[p.id]||Object.values(p.custom?.i18n||{}).some(x=>x?.bio);
 const pct=p=>hasContent(p)?Math.round(Object.values(p.read).filter(Boolean).length/3*100):0;
-function termName(key,fallback){return TERMS[key]?.[LANG]?.name||S.terms?.[key]?.[LANG]?.name||fallback||""}
+function termName(key,fallback){return TERMS[key]?.[LANG]?.name||S.terms?.[key]?.[LANG]?.name||GENRES[key]?.[LANG]||fallback||""}
 function nameOf(id,fallback){const p=S.pages.find(x=>x.id===id);if(p)return info(p).name;if(M[id])return M[id][LANG].name;return fallback||""}
 function termButton(i,tag="button"){
   if(!i.term||!i.movement) return "";
@@ -1237,9 +1261,9 @@ function aiErr(e){
   if(e?.code==="rate_limited") return t("tBusy");
   return e?.userMessage||t("tFail");
 }
-async function aiSuggest(disc){
+async function aiSuggest(disc,genre){
   const owned=S.pages.map(p=>info(p).name);
-  const scope=disc?`Область: ${T.ru["disc_"+disc]}.`:"Область любая: живопись, литература или музыка — выбери ту, что разнообразит коллекцию.";
+  const scope=(disc?`Область: ${T.ru["disc_"+disc]}.`:"Область любая: живопись, литература или музыка — выбери ту, что разнообразит коллекцию.")+(genre?` Направление: ${TERMS[genre]?.ru?.name||GENRES[genre]?.ru||genre}.`:"");
   const r=await sample.json(`Ты ИИ-ассистент учебного сайта, где человек по одному изучает великих мастеров.
 ${scope}
 Уже в коллекции: ${owned.length?owned.join(", "):"пока никого"}.
@@ -1342,7 +1366,7 @@ function renderChrome(){
   set("m-eyebrow","mEyebrow");set("mtitle","mTitle");set("m-label","mLabel");set("m-cancel","cancel");set("m-create","mCreate");set("m-ai","mAI");
   document.getElementById("mname").placeholder=t("mPh");
   document.getElementById("mhint").textContent=t(isClaude?"mHint":"mHintNoAI");
-  document.getElementById("mdisc").innerHTML=["art","lit","music"].map(d=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${d===modalDisc}">${t("disc_"+d)}</button>`).join("");
+  renderModalFilters();
 }
 
 function render(keepScroll){
@@ -1404,7 +1428,11 @@ function evText(h){
 function homeView(){
   const studied=S.pages.filter(p=>pct(p)===100).length;
   const days=new Set(S.history.map(h=>new Date(h.t).toDateString())).size;
-  const list=S.pages.filter(p=>filter==="all"||info(p).disc===filter);
+  const inDisc=S.pages.filter(p=>filter==="all"||info(p).disc===filter);
+  const gmap=new Map(); inDisc.forEach(p=>{const i=info(p);if(i.term&&!gmap.has(i.term))gmap.set(i.term,i.movement||genreName(i.term))});
+  if(gfilter&&!gmap.has(gfilter)) gfilter=null;
+  const glist=sortGenres([...gmap.keys()]);
+  const list=inDisc.filter(p=>!gfilter||info(p).term===gfilter);
   const recent=[...S.history].reverse().slice(0,5);
   return `
   ${bannerKey?`<p class="banner">${esc(t(bannerKey))}</p>`:""}
@@ -1427,6 +1455,9 @@ function homeView(){
           ${[["all","all"],["art","disc_art"],["lit","disc_lit"],["music","disc_music"]].map(([k,l])=>`<button class="chip" data-action="filter" data-f="${k}" aria-pressed="${filter===k}">${t(l)}</button>`).join("")}
         </div>
       </div>
+      ${glist.length>1?`<div class="subfilter" role="group" aria-label="${t("movement")}"><span class="flabel">${t("movement")}</span>
+        <button class="chip sm" data-action="gfilter" data-g="" aria-pressed="${!gfilter}">${t("all")}</button>
+        ${glist.map(g=>`<button class="chip sm" data-action="gfilter" data-g="${esc(g)}" aria-pressed="${g===gfilter}">${esc(gmap.get(g))}</button>`).join("")}</div>`:""}
       <div class="cards">
         <button class="card add" data-action="open"><span class="plus" aria-hidden="true">+</span><strong>${t("newPage")}</strong><span>${t("newPageSub")}</span></button>
         ${list.map(p=>{const i=info(p),v=pct(p),busy=[...generating].some(k=>k.startsWith(p.id+":"));return `
@@ -1678,13 +1709,13 @@ function findLocal(name){
   for(const [id,m] of Object.entries(M)) for(const l of Object.keys(LANGS)){const n=m[l].name;if(norm(n)===q||n.toLowerCase().split(/\s+/).some(w=>norm(w)===q))return id}
   return null;
 }
-function addCustom(name,disc,viaAI){
+function addCustom(name,disc,viaAI,genre){
   name=name.trim();
   const local=findLocal(name); if(local){addPage(local,viaAI);return}
   const dup=S.pages.find(p=>p.custom&&Object.values(p.custom.i18n||{}).concat([{name:p.custom.seedName}]).some(x=>x?.name?.toLowerCase()===name.toLowerCase()));
   if(dup){current=dup.id;view="page";render();return}
   const id="custom-"+Date.now();
-  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:"",i18n:{}}});
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{}}});
   log(viaAI?"aiSuggest":"add",{id,name}); save();
   current=id; view="page"; confirmRemove=false; render();
 }
@@ -1705,28 +1736,45 @@ function toggleTheme(){
 }
 
 const modal=document.getElementById("modal"), mname=document.getElementById("mname"), msugg=document.getElementById("msugg");
-function fillSugg(){
+let modalGenre=null;
+/* направления, которые есть у мастеров выбранной области */
+const modalGenres=d=>sortGenres([...Object.values(M).filter(m=>m.disc===d).map(m=>m.term),...CATALOG.filter(c=>c.d===d).map(c=>c.g)]);
+function renderModalFilters(){
+  document.getElementById("m-area").textContent=t("mArea");
+  document.getElementById("m-genre").textContent=t("movement");
+  document.getElementById("mdisc").innerHTML=["art","lit","music"].map(d=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${d===modalDisc}">${t("disc_"+d)}</button>`).join("");
+  document.getElementById("mgenre").innerHTML=[`<button type="button" class="chip sm" data-g="" aria-pressed="${!modalGenre}">${t("all")}</button>`,
+    ...modalGenres(modalDisc).map(g=>`<button type="button" class="chip sm" data-g="${g}" aria-pressed="${g===modalGenre}">${esc(genreName(g))}</button>`)].join("");
+}
+function fillSugg(auto){
   const raw=mname.value.trim(), q=norm(raw);
+  // если имя узнано — сразу выбрать его область
+  if(auto&&q){
+    const known=findLocal(raw), c=known?null:findCatalog(raw), d=known?M[known].disc:c?.d;
+    if(d&&d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}
+  }
   const owned=new Set(S.pages.map(p=>p.id));
   const ownedNames=new Set(S.pages.map(p=>norm(info(p).name)));
   const hit=n=>!q||norm(n).includes(q);
-  const built=Object.keys(M).filter(k=>!owned.has(k)&&Object.keys(LANGS).some(l=>hit(M[k][l].name)));
-  const cat=q?CATALOG.map((c,i)=>({c,i})).filter(({c})=>[c.ru,c.uk,c.en].some(hit)&&!ownedNames.has(norm(c[LANG]))):[];
-  const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}">${esc(M[k][LANG].name)}<span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
-    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}">${esc(c[LANG])}<span>${t("disc_"+c.d)} · ${t("catAI")}</span></button>`)].slice(0,8);
-  msugg.innerHTML=rows.join("");
-  // если имя узнано — сразу выбрать правильную область
-  const known=findLocal(raw), c=known?null:findCatalog(raw), d=known?M[known].disc:c?.d;
-  if(d&&d!==modalDisc){modalDisc=d;document.querySelectorAll("#mdisc .chip").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.d===d)))}
+  // без запроса — мастера выбранной области и направления; с запросом — поиск по всем
+  const fits=(d,g)=>q?true:(d===modalDisc&&(!modalGenre||g===modalGenre));
+  const built=Object.keys(M).filter(k=>!owned.has(k)&&fits(M[k].disc,M[k].term)&&Object.keys(LANGS).some(l=>hit(M[k][l].name)));
+  const cat=CATALOG.map((c,i)=>({c,i})).filter(({c})=>fits(c.d,c.g)&&!ownedNames.has(norm(c[LANG]))&&[c.ru,c.uk,c.en].some(hit));
+  if(auto&&q){const ds=new Set([...built.map(k=>M[k].disc),...cat.map(({c})=>c.d)]);
+    if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
+  const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}"><span class="nm">${esc(M[k][LANG].name)}<span class="tag">${esc(genreName(M[k].term))}</span></span><span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
+    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catAI")}</span></button>`)].slice(0,q?10:40);
+  msugg.innerHTML=rows.length?rows.join(""):(q?"":`<p class="mhint" style="padding:8px 12px">${t("mNoMore")}</p>`);
 }
-mname.addEventListener("input",fillSugg);
-document.getElementById("mdisc").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;modalDisc=b.dataset.d;document.querySelectorAll("#mdisc .chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)))});
+mname.addEventListener("input",()=>fillSugg(true));
+document.getElementById("mdisc").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;modalDisc=b.dataset.d;modalGenre=null;renderModalFilters();fillSugg(false)});
+document.getElementById("mgenre").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;modalGenre=b.dataset.g||null;renderModalFilters();fillSugg(false)});
 document.getElementById("mform").addEventListener("submit",e=>{
   e.preventDefault();
   const name=mname.value.trim(); if(!name){mname.focus();return}
   modal.close();
   const c=findLocal(name)?null:findCatalog(name);
-  addCustom(c?c[LANG]:name,c?c.d:modalDisc);
+  addCustom(c?c[LANG]:name,c?c.d:modalDisc,false,c?.g);
 });
 
 document.addEventListener("click",async e=>{
@@ -1753,16 +1801,17 @@ document.addEventListener("click",async e=>{
   if(a==="theme"){toggleTheme()}
   else if(a==="lang"){setLang(b.dataset.lang)}
   else if(a==="nav"){view=b.dataset.view;confirmRemove=false;render()}
-  else if(a==="filter"){filter=b.dataset.f;render(true)}
+  else if(a==="filter"){filter=b.dataset.f;gfilter=null;render(true)}
+  else if(a==="gfilter"){gfilter=b.dataset.g||null;render(true)}
   else if(a==="openpage"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render()}
-  else if(a==="open"){mname.value="";fillSugg();modal.showModal();mname.focus()}
+  else if(a==="open"){mname.value="";modalGenre=null;renderModalFilters();fillSugg(false);modal.showModal();mname.focus()}
   else if(a==="close"){modal.close()}
   else if(a==="pick"){modal.close();addPage(b.dataset.id)}
-  else if(a==="pick-cat"){const c=CATALOG[+b.dataset.i];modal.close();addCustom(c[LANG],c.d)}
+  else if(a==="pick-cat"){const c=CATALOG[+b.dataset.i];modal.close();addCustom(c[LANG],c.d,false,c.g)}
   else if(a==="ai-pick"){
     if(!sample){const s=suggestion();modal.close();if(s)addPage(s.id,true);else toast(t("tAllOwned"));return}
     b.disabled=true;b.textContent=t("mAIbusy");
-    try{const s=await aiSuggest(modalDisc);modal.close();addCustom(s.name,s.disc,true);if(s.why)toast(s.why)}
+    try{const s=await aiSuggest(modalDisc,modalGenre);modal.close();addCustom(s.name,s.disc,true,modalGenre&&s.disc===modalDisc?modalGenre:undefined);if(s.why)toast(s.why)}
     catch(err){toast(aiErr(err))}
     finally{b.disabled=false;b.textContent=t("mAI")}
   }
