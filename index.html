@@ -4,47 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Folio</title>
-<meta name="description" content="Folio — личный атлас мастеров: художники, писатели и композиторы, по одному за раз.">
+<meta name="description" content="Folio — личный атлас мастеров: художники, писатели и композиторы, по одному за раз. Русский, українська, English.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Layout: фолиант — бумажная коллекция карточек, справа ИИ-ассистент; страница мастера как глава книги */
+  /* Layout: фолиант — бумажная коллекция карточек, справа ИИ-ассистент; страница мастера как глава книги; справа выезжает словарная статья о направлении */
   :root{
     --paper:#F3EEE4; --card:#FBF8F2; --ink:#1B1A17; --muted:#6E675C; --line:#DCD4C4; --accent:#C8442B;
     --ai-bg:#1B1A17; --ai-fg:#F3EEE4; --ai-muted:#D9D1C2; --ai-line:#4A4740;
-    --cap-bg:rgba(251,248,242,.92); --stripe-a:#E6DED0; --stripe-b:#DCD4C4;
+    --cap-bg:rgba(251,248,242,.92); --stripe-a:#E6DED0; --stripe-b:#DCD4C4; --scrim:rgba(27,26,23,.42);
     --serif:"Cormorant Garamond", Georgia, serif; --sans:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --paper:#16140F; --card:#1F1C17; --ink:#EEE7D9; --muted:#A79E8E; --line:#37322A; --accent:#E2694E;
       --ai-bg:#2A251E; --ai-fg:#F3EEE4; --ai-muted:#CFC6B5; --ai-line:#4F483D;
-      --cap-bg:rgba(22,20,15,.85); --stripe-a:#24201A; --stripe-b:#2B2720; color-scheme:dark;
+      --cap-bg:rgba(22,20,15,.85); --stripe-a:#24201A; --stripe-b:#2B2720; --scrim:rgba(0,0,0,.55); color-scheme:dark;
     }
   }
   :root[data-theme="dark"]{
     --paper:#16140F; --card:#1F1C17; --ink:#EEE7D9; --muted:#A79E8E; --line:#37322A; --accent:#E2694E;
     --ai-bg:#2A251E; --ai-fg:#F3EEE4; --ai-muted:#CFC6B5; --ai-line:#4F483D;
-    --cap-bg:rgba(22,20,15,.85); --stripe-a:#24201A; --stripe-b:#2B2720; color-scheme:dark;
+    --cap-bg:rgba(22,20,15,.85); --stripe-a:#24201A; --stripe-b:#2B2720; --scrim:rgba(0,0,0,.55); color-scheme:dark;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  input,textarea{font:inherit;color:inherit}
+  input,textarea,select{font:inherit;color:inherit}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
   /* header */
   header{border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5}
-  .bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .bar{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:8px 12px;flex-wrap:wrap;padding-block:10px}
   .logo{font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
   .logo i{color:var(--accent);font-style:italic}
   .logo small{font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+  .right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   nav{display:flex;gap:4px}
   nav button{padding:7px 12px;border-radius:999px;font-size:14px;color:var(--muted)}
   nav button[aria-current="true"]{background:var(--ink);color:var(--paper)}
+  .langs{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+  .langs button{padding:5px 9px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+  .langs button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+  .theme:hover{color:var(--ink);border-color:var(--ink)}
+  .theme svg{width:17px;height:17px}
+  .theme .sun{display:none}
+  :root[data-theme="dark"] .theme .sun{display:block}
+  :root[data-theme="dark"] .theme .moon{display:none}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .theme .sun{display:block}:root:not([data-theme="light"]) .theme .moon{display:none}}
 
   /* hero */
   .hero{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:44px 0 32px;border-bottom:1px solid var(--line)}
@@ -53,7 +64,7 @@
   h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,7vw,76px);line-height:.95;letter-spacing:-.02em;margin-top:12px;text-wrap:balance}
   h1 em{color:var(--accent)}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;background:var(--card)}
-  .stat{padding:16px}
+  .stat{padding:16px;min-width:0}
   .stat+.stat{border-left:1px solid var(--line)}
   .stat b{display:block;font-family:var(--serif);font-size:38px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
   .stat span{font-size:12px;color:var(--muted)}
@@ -68,7 +79,7 @@
   .chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--ink)}
 
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;cursor:pointer}
   .card:hover{transform:translateY(-2px);box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
   /* covers: painting / book / vinyl */
   .cv{--s:112px;position:relative;height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -80,7 +91,6 @@
   .cv-empty .frame{width:calc(var(--s)*1.3);height:calc(var(--s)*.85);border:6px solid var(--card);box-shadow:0 0 0 1px var(--line),0 8px 20px -10px rgba(0,0,0,.4);display:grid;place-items:center;font-family:var(--serif);font-style:italic;color:var(--muted);font-size:15px;background:var(--paper);text-align:center;padding:4px}
   .cv-empty.busy .frame{animation:breathe 1.6s ease-in-out infinite}
   @keyframes breathe{50%{opacity:.55}}
-  /* абстрактная «картина» в палитре мастера — для страниц, собранных ИИ */
   .cv-paint{background:var(--p4)}
   .cv-paint::before{content:"";position:absolute;inset:0;transition:transform .5s;
     background:
@@ -119,8 +129,14 @@
   .add span{font-size:12px;color:var(--muted)}
   .empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
 
+  /* кликабельное направление */
+  .term{display:inline-flex;align-items:center;gap:.3em;color:inherit;border-bottom:1px dashed currentColor;line-height:1.2;cursor:pointer;text-align:left}
+  .term svg{width:1em;height:1em;flex-shrink:0}
+  .term:hover{color:var(--accent)}
+  .ai .term:hover{color:var(--ai-fg)}
+
   /* AI aside */
-  aside{display:flex;flex-direction:column;gap:14px;min-width:0}
+  aside.side{display:flex;flex-direction:column;gap:14px;min-width:0}
   .ai{background:var(--ai-bg);color:var(--ai-fg);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
   .ai .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ai-muted)}
   .ai .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
@@ -130,6 +146,7 @@
   .ai p{font-size:14px;color:var(--ai-muted)}
   .ai .why{border-left:2px solid var(--accent);padding-left:10px;font-style:italic;font-family:var(--serif);font-size:18px;color:var(--ai-fg);line-height:1.3}
   .skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ai-line),color-mix(in srgb,var(--ai-line) 40%,transparent),var(--ai-line));background-size:200% 100%;animation:sh 1.4s linear infinite}
+  .skel.light{background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,transparent),var(--line));background-size:200% 100%}
   @keyframes sh{to{background-position:-200% 0}}
   .btns{display:flex;gap:8px;flex-wrap:wrap}
   .btn{padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500}
@@ -148,7 +165,7 @@
   .back{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:14px;margin:24px 0 8px}
   .mhead{display:grid;gap:20px;padding:16px 0 28px;border-bottom:1px solid var(--ink)}
   .mhead .name{font-family:var(--serif);font-size:clamp(44px,9vw,104px);font-weight:500;line-height:.9;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance}
-  .mhead .movement{font-family:var(--serif);font-style:italic;font-size:24px;color:var(--accent)}
+  .mhead .movement{font-family:var(--serif);font-style:italic;font-size:24px;color:var(--accent);margin-top:8px}
   .mhead .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .progress-pill{font-size:13px;color:var(--muted);margin-right:auto}
   .confirm{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
@@ -187,36 +204,51 @@
   .timeline time{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
   .timeline p{font-family:var(--serif);font-size:22px;line-height:1.2;margin-top:2px}
 
+  /* словарная статья о направлении */
+  .scrim{position:fixed;inset:0;background:var(--scrim);z-index:29;opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);border-left:1px solid var(--line);z-index:30;overflow:auto;
+    padding:calc(env(safe-area-inset-top,0px) + 22px) max(24px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) 24px;
+    display:flex;flex-direction:column;gap:20px;box-shadow:-30px 0 80px -40px rgba(0,0,0,.5);
+    transform:translateX(100%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s}
+  .drawer.open{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+  .dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .ticon{width:76px;height:76px;border-radius:22px;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 14px 30px -14px var(--accent)}
+  .ticon svg{width:40px;height:40px}
+  .drawer.open .ticon{animation:iconIn .55s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes iconIn{from{transform:scale(.6) rotate(-12deg);opacity:0}}
+  .dclose{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:20px;line-height:1;color:var(--muted)}
+  .dclose:hover{color:var(--ink);border-color:var(--ink)}
+  .drawer h2{font-family:var(--serif);font-size:44px;font-weight:600;line-height:.95;overflow-wrap:anywhere}
+  .drawer .period{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--accent);margin-top:6px}
+  .drawer .def{font-size:16px;line-height:1.65}
+  .drawer h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:10px}
+  .traits{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .traits li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;font-size:14px}
+  .traits li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:7px}
+  .people{display:flex;flex-wrap:wrap;gap:6px}
+  .people .chip{color:var(--ink)}
+  .people button.chip{border-color:var(--accent);color:var(--accent)}
+  .dnote{font-size:12px;color:var(--muted)}
+
   /* modal */
   dialog{border:0;border-radius:20px;padding:0;margin:auto;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
-  dialog::backdrop{background:rgba(27,26,23,.45);backdrop-filter:blur(2px)}
+  dialog::backdrop{background:var(--scrim);backdrop-filter:blur(2px)}
   .mbody{padding:24px;display:flex;flex-direction:column;gap:16px}
   .mbody h3{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1}
-  label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .input{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--ink)}
+  .f{display:flex;flex-direction:column;gap:6px}
+  .f label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .input{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;font-size:16px;color:var(--ink)}
   .sugg{display:flex;flex-direction:column;gap:2px;max-height:200px;overflow:auto}
   .sugg button{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;text-align:left}
   .sugg button:hover,.sugg button:focus-visible{background:var(--paper)}
   .sugg span{color:var(--muted);font-size:13px}
   .mhint{font-size:13px;color:var(--muted)}
   .mfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:16px 24px;border-top:1px solid var(--line)}
-  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:calc(100% - 32px)}
   .toast.show{opacity:1;transform:translateX(-50%)}
   .banner{margin-top:16px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
-  /* палитра мастера полосами — обложка карточки */
-  .pal{display:flex;height:80px;flex-shrink:0}
-  .pal i{flex:1}
-  .pal.busy{background:repeating-linear-gradient(45deg,var(--stripe-a) 0 10px,var(--stripe-b) 10px 20px);animation:breathe 1.6s ease-in-out infinite}
-  .ai .pal{height:12px;border-radius:999px;overflow:hidden}
-  .right{display:flex;align-items:center;gap:6px}
-  .theme{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
-  .theme:hover{color:var(--ink);border-color:var(--ink)}
-  .theme svg{width:17px;height:17px}
-  .theme .sun{display:none}
-  :root[data-theme="dark"] .theme .sun{display:block}
-  :root[data-theme="dark"] .theme .moon{display:none}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .theme .sun{display:block}:root:not([data-theme="light"]) .theme .moon{display:none}}
-  @media(max-width:560px){.stat b{font-size:30px}.logo small{display:none}nav button{padding:7px 9px}}
+  @media(max-width:600px){.stat b{font-size:30px}.logo small{display:none}nav button{padding:7px 9px;font-size:13px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -224,13 +256,11 @@
 
 <header>
   <div class="wrap bar">
-    <div class="logo">Folio<i>.</i><small>атлас мастеров</small></div>
+    <div class="logo">Folio<i>.</i><small id="tagline"></small></div>
     <div class="right">
-      <nav aria-label="Разделы">
-        <button data-action="nav" data-view="home">Коллекция</button>
-        <button data-action="nav" data-view="history">Моя история</button>
-      </nav>
-      <button class="theme" data-action="theme" aria-label="Сменить тему" title="Сменить тему">
+      <nav id="nav"></nav>
+      <div class="langs" id="langs" role="group"></div>
+      <button class="theme" data-action="theme" id="themeBtn">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
       </button>
@@ -239,27 +269,27 @@
 </header>
 <main id="app" class="wrap"></main>
 
+<div class="scrim" id="scrim" data-action="term-close"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle"></aside>
+
 <dialog id="modal" aria-labelledby="mtitle">
   <form id="mform">
     <div class="mbody">
-      <span class="eyebrow">Новая страница</span>
-      <h3 id="mtitle">Кого изучаем?</h3>
-      <label class="f">Имя мастера
-        <input class="input" id="mname" autocomplete="off" placeholder="Например, Айвазовский или Булгаков">
-      </label>
-      <div class="sugg" id="msugg" role="listbox" aria-label="Подсказки"></div>
-      <div class="chips" id="mdisc" role="group" aria-label="Направление">
-        <button type="button" class="chip" data-d="art" aria-pressed="true">Живопись</button>
-        <button type="button" class="chip" data-d="lit" aria-pressed="false">Литература</button>
-        <button type="button" class="chip" data-d="music" aria-pressed="false">Музыка</button>
+      <span class="eyebrow" id="m-eyebrow"></span>
+      <h3 id="mtitle"></h3>
+      <div class="f">
+        <label for="mname" id="m-label"></label>
+        <input class="input" id="mname" autocomplete="off">
       </div>
-      <p class="mhint" id="mhint">Можно вписать любое имя: ИИ-ассистент сам соберёт биографию, работы и факты.</p>
+      <div class="sugg" id="msugg" role="listbox"></div>
+      <div class="chips" id="mdisc" role="group"></div>
+      <p class="mhint" id="mhint"></p>
     </div>
     <div class="mfoot">
-      <button type="button" class="btn btn-line" data-action="ai-pick">Пусть выберет ИИ</button>
+      <button type="button" class="btn btn-line" data-action="ai-pick" id="m-ai"></button>
       <div class="btns">
-        <button type="button" class="btn btn-line" data-action="close">Отмена</button>
-        <button type="submit" class="btn btn-ink">Создать страницу</button>
+        <button type="button" class="btn btn-line" data-action="close" id="m-cancel"></button>
+        <button type="submit" class="btn btn-ink" id="m-create"></button>
       </div>
     </div>
   </form>
@@ -267,135 +297,422 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const DISC = {art:"Живопись", lit:"Литература", music:"Музыка"};
-const WHO = {art:"художник", lit:"писатель или поэт", music:"композитор"};
+/* =====================================================================
+   ЯЗЫКИ ИНТЕРФЕЙСА
+   ===================================================================== */
+const LANGS={ru:"RU",uk:"UA",en:"EN"};
+const LOCALE={ru:"ru-RU",uk:"uk-UA",en:"en-GB"};
+const LN={ru:"на русском языке",uk:"українською мовою",en:"in English"};
+const T={
+ru:{
+  tagline:"атлас мастеров", navHome:"Коллекция", navHistory:"Моя история", theme:"Сменить тему", langLabel:"Язык",
+  eyebrow:"Личный атлас · художники, писатели, композиторы", h1a:"Изучай мастеров", h1b:"по одному.",
+  statPages:"страниц", statDone:"изучено", statDays:"дней с атласом",
+  collection:"Моя коллекция", all:"Все", disc_art:"Живопись", disc_lit:"Литература", disc_music:"Музыка",
+  works_art:"Главные работы", works_lit:"Произведения", works_music:"Сочинения",
+  newPage:"Новая страница", newPageSub:"Впиши любое имя или доверься ИИ",
+  aiSuggests:"ИИ-ассистент предлагает", aiThinking:"ИИ-ассистент думает", aiName:"ИИ-ассистент",
+  createPage:"Создать страницу", another:"Другой вариант", someoneNew:"Кого-то нового",
+  doneTitle:"Подборка пройдена", doneAI:"Все мастера из стартовой подборки уже в коллекции. Попроси ИИ найти кого-то нового.",
+  doneNoAI:"Все мастера из стартовой подборки уже в коллекции. Добавь своё имя через «Новая страница».", suggestMaster:"Предложи мастера",
+  recent:"Недавно", allHistory:"Вся история", recentEmpty:"Здесь появятся твои шаги: новые страницы и изученные разделы.",
+  emptyCollection:"Коллекция пока пустая. Начни с мастера, которого советует ИИ-ассистент, или впиши своё имя через «Новая страница».",
+  emptyFilter:"В этом разделе пока пусто.", aiBuilding:"ИИ собирает материалы…", aiBuildingShort:"ИИ собирает…", draft:"черновик", draftCover:"Черновик",
+  back:"← Коллекция", progress:"Прогресс изучения", added:"добавлено",
+  remove:"Убрать из коллекции", removeAsk:"Убрать страницу вместе с заметками?", removeYes:"Убрать", cancel:"Отмена",
+  bio:"Биография", facts:"Интересные факты", markRead:"Отметить изученным", studied:"Изучено",
+  moreFacts:"+ Ещё факты от ИИ", moreBusy:"ИИ ищет новые факты…",
+  notes:"Мои заметки", notesPh:"Что запомнилось? Что посмотреть или прочитать дальше?", autosave:"Сохраняется автоматически",
+  materials:"Материалы", buildBusy:n=>`ИИ-ассистент собирает для «${n}» биографию, главные работы и интересные факты. Обычно это занимает 15–30 секунд.`,
+  notBuilt:n=>`Материалы для «${n}» на этом языке ещё не собраны.`, buildBtn:"Собрать материалы с ИИ", noAIhere:"ИИ-ассистент недоступен в этом просмотре. Пока можно вести свои заметки.",
+  histEyebrow:"Всё, что ты изучил", histA:"Моя", histB:"история", histEmpty:"История пока пуста. Создай первую страницу, и шаги появятся здесь.",
+  mEyebrow:"Новая страница", mTitle:"Кого изучаем?", mLabel:"Имя мастера", mPh:"Например, Айвазовский или Булгаков",
+  mHint:"Можно вписать любое имя: ИИ-ассистент сам соберёт биографию, работы и факты.", mHintNoAI:"Без ИИ новое имя сохранится черновиком: можно будет вести заметки.",
+  mAI:"Пусть выберет ИИ", mAIbusy:"ИИ выбирает…", mCreate:"Создать страницу",
+  tCreated:"Страница создана", tRemoved:"Страница убрана", tFull:"Мастер изучен полностью", tReady:n=>`Страница «${n}» готова`,
+  tAIoff:"ИИ-ассистент недоступен в этом просмотре", tNotGranted:"ИИ-ассистент выключен. Его можно разрешить в меню разрешений страницы.",
+  tBusy:"ИИ сейчас перегружен. Попробуй через минуту.", tFail:"ИИ не смог ответить. Попробуй ещё раз.", tAllOwned:"Все мастера из подборки уже в коллекции",
+  tNotFound:e=>`ИИ не нашёл такого мастера: ${e}`, tIncomplete:"ИИ вернул неполный ответ. Попробуй ещё раз.", tNoPick:"ИИ не смог подобрать мастера. Попробуй ещё раз.",
+  bNoLogin:"Ты не вошёл в аккаунт, поэтому коллекция хранится только в этом браузере.",
+  bOffline:"Это версия без ИИ: коллекция хранится в этом браузере, новые имена сохраняются как черновики.",
+  bSlow:"Облачная копия пока не отвечает. Показываю то, что сохранено в этом браузере.",
+  bCloudOff:"Облачное сохранение недоступно. Коллекция хранится только в этом браузере.",
+  bSaveFail:"Не удалось сохранить изменения в облаке. Они остались в этом браузере.",
+  movement:"Направление", period:"Период", traits:"Главные черты", people:"Представители", close:"Закрыть",
+  termHint:"Нажми, чтобы узнать, что это за направление", termLoading:"ИИ готовит статью о направлении…",
+  termNoAI:"Для этого направления ещё нет статьи, а ИИ-ассистент недоступен в этом просмотре.", termRetry:"Попробовать ещё раз",
+  inCollection:"Мастера из стартовой подборки можно открыть одним нажатием.", termByAI:"Статью подготовил ИИ-ассистент.",
+  palette:"Палитра мастера",
+  part_bio:"биография", part_works:"работы", part_facts:"факты",
+  evAdd:n=>`Создана страница «${n}»`, evAiSuggest:n=>`ИИ предложил: ${n}`, evAiBuilt:n=>`ИИ собрал материалы: ${n}`,
+  evStudy:(n,p)=>`${n}: изучено — ${p}`, evFull:n=>`Страница «${n}» изучена полностью`, evRemoved:n=>`Страница «${n}» убрана`,
+  evMore:(n,k)=>`${n}: ещё ${k} факта от ИИ`, evStarter:(a,b)=>`Стартовые страницы: ${a} и ${b}`, evTerm:n=>`Открыто направление «${n}»`,
+  defaultWhy:"Новое имя для твоей коллекции — расширим кругозор."
+},
+uk:{
+  tagline:"атлас майстрів", navHome:"Колекція", navHistory:"Моя історія", theme:"Змінити тему", langLabel:"Мова",
+  eyebrow:"Особистий атлас · художники, письменники, композитори", h1a:"Вивчай майстрів", h1b:"по одному.",
+  statPages:"сторінок", statDone:"вивчено", statDays:"днів з атласом",
+  collection:"Моя колекція", all:"Усі", disc_art:"Живопис", disc_lit:"Література", disc_music:"Музика",
+  works_art:"Головні роботи", works_lit:"Твори", works_music:"Композиції",
+  newPage:"Нова сторінка", newPageSub:"Впиши будь-яке ім’я або довірся ШІ",
+  aiSuggests:"ШІ-асистент пропонує", aiThinking:"ШІ-асистент думає", aiName:"ШІ-асистент",
+  createPage:"Створити сторінку", another:"Інший варіант", someoneNew:"Когось нового",
+  doneTitle:"Добірку пройдено", doneAI:"Усі майстри зі стартової добірки вже в колекції. Попроси ШІ знайти когось нового.",
+  doneNoAI:"Усі майстри зі стартової добірки вже в колекції. Додай своє ім’я через «Нова сторінка».", suggestMaster:"Запропонуй майстра",
+  recent:"Нещодавно", allHistory:"Уся історія", recentEmpty:"Тут з’являться твої кроки: нові сторінки й вивчені розділи.",
+  emptyCollection:"Колекція поки порожня. Почни з майстра, якого радить ШІ-асистент, або впиши своє ім’я через «Нова сторінка».",
+  emptyFilter:"У цьому розділі поки порожньо.", aiBuilding:"ШІ збирає матеріали…", aiBuildingShort:"ШІ збирає…", draft:"чернетка", draftCover:"Чернетка",
+  back:"← Колекція", progress:"Прогрес вивчення", added:"додано",
+  remove:"Прибрати з колекції", removeAsk:"Прибрати сторінку разом із нотатками?", removeYes:"Прибрати", cancel:"Скасувати",
+  bio:"Біографія", facts:"Цікаві факти", markRead:"Позначити вивченим", studied:"Вивчено",
+  moreFacts:"+ Ще факти від ШІ", moreBusy:"ШІ шукає нові факти…",
+  notes:"Мої нотатки", notesPh:"Що запам’яталося? Що подивитися чи прочитати далі?", autosave:"Зберігається автоматично",
+  materials:"Матеріали", buildBusy:n=>`ШІ-асистент збирає для «${n}» біографію, головні роботи та цікаві факти. Зазвичай це триває 15–30 секунд.`,
+  notBuilt:n=>`Матеріали для «${n}» цією мовою ще не зібрано.`, buildBtn:"Зібрати матеріали з ШІ", noAIhere:"ШІ-асистент недоступний у цьому перегляді. Поки можна вести свої нотатки.",
+  histEyebrow:"Усе, що ти вивчив", histA:"Моя", histB:"історія", histEmpty:"Історія поки порожня. Створи першу сторінку, і кроки з’являться тут.",
+  mEyebrow:"Нова сторінка", mTitle:"Кого вивчаємо?", mLabel:"Ім’я майстра", mPh:"Наприклад, Шевченко або Приймаченко",
+  mHint:"Можна вписати будь-яке ім’я: ШІ-асистент сам збере біографію, роботи й факти.", mHintNoAI:"Без ШІ нове ім’я збережеться чернеткою: можна буде вести нотатки.",
+  mAI:"Нехай обере ШІ", mAIbusy:"ШІ обирає…", mCreate:"Створити сторінку",
+  tCreated:"Сторінку створено", tRemoved:"Сторінку прибрано", tFull:"Майстра вивчено повністю", tReady:n=>`Сторінка «${n}» готова`,
+  tAIoff:"ШІ-асистент недоступний у цьому перегляді", tNotGranted:"ШІ-асистента вимкнено. Його можна дозволити в меню дозволів сторінки.",
+  tBusy:"ШІ зараз перевантажений. Спробуй за хвилину.", tFail:"ШІ не зміг відповісти. Спробуй ще раз.", tAllOwned:"Усі майстри з добірки вже в колекції",
+  tNotFound:e=>`ШІ не знайшов такого майстра: ${e}`, tIncomplete:"ШІ повернув неповну відповідь. Спробуй ще раз.", tNoPick:"ШІ не зміг підібрати майстра. Спробуй ще раз.",
+  bNoLogin:"Ти не ввійшов в акаунт, тому колекція зберігається лише в цьому браузері.",
+  bOffline:"Це версія без ШІ: колекція зберігається в цьому браузері, нові імена зберігаються як чернетки.",
+  bSlow:"Хмарна копія поки не відповідає. Показую те, що збережено в цьому браузері.",
+  bCloudOff:"Хмарне збереження недоступне. Колекція зберігається лише в цьому браузері.",
+  bSaveFail:"Не вдалося зберегти зміни в хмарі. Вони залишилися в цьому браузері.",
+  movement:"Напрям", period:"Період", traits:"Головні риси", people:"Представники", close:"Закрити",
+  termHint:"Натисни, щоб дізнатися, що це за напрям", termLoading:"ШІ готує статтю про напрям…",
+  termNoAI:"Для цього напряму ще немає статті, а ШІ-асистент недоступний у цьому перегляді.", termRetry:"Спробувати ще раз",
+  inCollection:"Майстрів зі стартової добірки можна відкрити одним натисканням.", termByAI:"Статтю підготував ШІ-асистент.",
+  palette:"Палітра майстра",
+  part_bio:"біографія", part_works:"роботи", part_facts:"факти",
+  evAdd:n=>`Створено сторінку «${n}»`, evAiSuggest:n=>`ШІ запропонував: ${n}`, evAiBuilt:n=>`ШІ зібрав матеріали: ${n}`,
+  evStudy:(n,p)=>`${n}: вивчено — ${p}`, evFull:n=>`Сторінку «${n}» вивчено повністю`, evRemoved:n=>`Сторінку «${n}» прибрано`,
+  evMore:(n,k)=>`${n}: ще ${k} факти від ШІ`, evStarter:(a,b)=>`Стартові сторінки: ${a} і ${b}`, evTerm:n=>`Відкрито напрям «${n}»`,
+  defaultWhy:"Нове ім’я для твоєї колекції — розширимо кругозір."
+},
+en:{
+  tagline:"atlas of masters", navHome:"Collection", navHistory:"My history", theme:"Switch theme", langLabel:"Language",
+  eyebrow:"Personal atlas · painters, writers, composers", h1a:"Study the masters", h1b:"one at a time.",
+  statPages:"pages", statDone:"studied", statDays:"days with Folio",
+  collection:"My collection", all:"All", disc_art:"Painting", disc_lit:"Literature", disc_music:"Music",
+  works_art:"Key works", works_lit:"Works", works_music:"Compositions",
+  newPage:"New page", newPageSub:"Type any name or let the AI choose",
+  aiSuggests:"AI assistant suggests", aiThinking:"AI assistant is thinking", aiName:"AI assistant",
+  createPage:"Create page", another:"Another option", someoneNew:"Someone new",
+  doneTitle:"Collection complete", doneAI:"Every master from the starter collection is already yours. Ask the AI to find someone new.",
+  doneNoAI:"Every master from the starter collection is already yours. Add your own name with “New page”.", suggestMaster:"Suggest a master",
+  recent:"Recent", allHistory:"Full history", recentEmpty:"Your steps will appear here: new pages and studied sections.",
+  emptyCollection:"Your collection is empty. Start with the master the AI assistant suggests, or add any name with “New page”.",
+  emptyFilter:"Nothing in this section yet.", aiBuilding:"The AI is compiling materials…", aiBuildingShort:"AI is compiling…", draft:"draft", draftCover:"Draft",
+  back:"← Collection", progress:"Progress", added:"added",
+  remove:"Remove from collection", removeAsk:"Remove the page and its notes?", removeYes:"Remove", cancel:"Cancel",
+  bio:"Biography", facts:"Interesting facts", markRead:"Mark as studied", studied:"Studied",
+  moreFacts:"+ More facts from the AI", moreBusy:"The AI is looking for new facts…",
+  notes:"My notes", notesPh:"What stood out? What should you see or read next?", autosave:"Saved automatically",
+  materials:"Materials", buildBusy:n=>`The AI assistant is compiling a biography, key works and interesting facts about ${n}. This usually takes 15–30 seconds.`,
+  notBuilt:n=>`Materials about ${n} haven’t been compiled in this language yet.`, buildBtn:"Compile materials with AI", noAIhere:"The AI assistant isn’t available in this view. You can still keep notes.",
+  histEyebrow:"Everything you’ve studied", histA:"My", histB:"history", histEmpty:"Your history is empty. Create your first page and your steps will show up here.",
+  mEyebrow:"New page", mTitle:"Who are we studying?", mLabel:"Master’s name", mPh:"For example, Turner or Virginia Woolf",
+  mHint:"Type any name: the AI assistant will compile the biography, works and facts.", mHintNoAI:"Without AI a new name is saved as a draft where you can keep notes.",
+  mAI:"Let the AI choose", mAIbusy:"The AI is choosing…", mCreate:"Create page",
+  tCreated:"Page created", tRemoved:"Page removed", tFull:"Master fully studied", tReady:n=>`The page on ${n} is ready`,
+  tAIoff:"The AI assistant isn’t available in this view", tNotGranted:"The AI assistant is turned off. You can allow it in the page’s permissions menu.",
+  tBusy:"The AI is busy right now. Try again in a minute.", tFail:"The AI couldn’t answer. Try again.", tAllOwned:"Every master from the collection is already yours",
+  tNotFound:e=>`The AI couldn’t find that master: ${e}`, tIncomplete:"The AI returned an incomplete answer. Try again.", tNoPick:"The AI couldn’t pick a master. Try again.",
+  bNoLogin:"You’re not signed in, so your collection is stored only in this browser.",
+  bOffline:"This is the version without AI: your collection is stored in this browser and new names are saved as drafts.",
+  bSlow:"The cloud copy isn’t responding yet. Showing what’s saved in this browser.",
+  bCloudOff:"Cloud saving isn’t available. Your collection is stored only in this browser.",
+  bSaveFail:"Couldn’t save changes to the cloud. They are kept in this browser.",
+  movement:"Movement", period:"Period", traits:"Key features", people:"Key figures", close:"Close",
+  termHint:"Click to learn what this movement is", termLoading:"The AI is writing an article about this movement…",
+  termNoAI:"There’s no article for this movement yet, and the AI assistant isn’t available in this view.", termRetry:"Try again",
+  inCollection:"Masters from the starter collection open with one click.", termByAI:"Article written by the AI assistant.",
+  palette:"Master’s palette",
+  part_bio:"biography", part_works:"works", part_facts:"facts",
+  evAdd:n=>`Page created: ${n}`, evAiSuggest:n=>`AI suggested: ${n}`, evAiBuilt:n=>`AI compiled materials: ${n}`,
+  evStudy:(n,p)=>`${n}: studied — ${p}`, evFull:n=>`${n} fully studied`, evRemoved:n=>`Page removed: ${n}`,
+  evMore:(n,k)=>`${n}: ${k} more facts from the AI`, evStarter:(a,b)=>`Starter pages: ${a} and ${b}`, evTerm:n=>`Opened the movement: ${n}`,
+  defaultWhy:"A new name for your collection — let’s broaden your horizons."
+}};
+
+/* =====================================================================
+   МАСТЕРА СТАРТОВОЙ ПОДБОРКИ (три языка)
+   ===================================================================== */
 const M = {
-  monet:{name:"Клод Моне",disc:"art",country:"Франция",years:"1840–1926",movement:"Импрессионизм",
-    palette:["#9FB8C9","#C7D3B0","#E8C9A0","#D98E73","#6E87A8"],
+monet:{disc:"art",years:"1840–1926",term:"impressionism",palette:["#9FB8C9","#C7D3B0","#E8C9A0","#D98E73","#6E87A8"],
+  ru:{name:"Клод Моне",country:"Франция",
     bio:["Моне вырос в Гавре, на побережье Нормандии. Художник Эжен Буден уговорил юношу писать не в мастерской, а на открытом воздухе — эта привычка стала основой всей его живописи.","В Париже он сблизился с Ренуаром, Сислеем и Базилем. Официальный Салон отвергал их работы, и в 1874 году друзья устроили собственную выставку.","С 1883 года Моне жил в Живерни, где сам разбил сад с прудом и японским мостиком. Последние тридцать лет он писал почти исключительно этот сад и кувшинки."],
     works:[["1872","Впечатление. Восходящее солнце","Картина, давшая имя целому направлению."],["1875","Прогулка. Женщина с зонтиком","Камилла и сын Жан на ветреном холме."],["1892–94","Руанский собор","Более 30 видов одного фасада в разном свете."],["1896–1926","Кувшинки","Около 250 полотен о пруде в Живерни."]],
     facts:["Слово «импрессионизм» придумал критик Луи Леруа — в насмешку.","Из-за катаракты в старости Моне видел мир в жёлто-красных тонах, и это видно по поздним работам.","Панно «Кувшинки» в музее Оранжери он подарил Франции в честь окончания Первой мировой."]},
-  hokusai:{name:"Кацусика Хокусай",disc:"art",country:"Япония",years:"1760–1849",movement:"Укиё-э",
-    palette:["#1F3A5F","#4F7CA8","#E9E2CF","#B9A27A","#2B2B2B"],
+  uk:{name:"Клод Моне",country:"Франція",
+    bio:["Моне виріс у Гаврі, на узбережжі Нормандії. Художник Ежен Буден переконав юнака писати не в майстерні, а просто неба — ця звичка стала основою всього його живопису.","У Парижі він зблизився з Ренуаром, Сіслеєм і Базилем. Офіційний Салон відхиляв їхні роботи, і 1874 року друзі влаштували власну виставку.","З 1883 року Моне жив у Живерні, де сам заклав сад зі ставком і японським місточком. Останні тридцять років він писав майже виключно цей сад і латаття."],
+    works:[["1872","Враження. Схід сонця","Картина, що дала назву цілому напряму."],["1875","Прогулянка. Жінка з парасолькою","Камілла і син Жан на вітряному пагорбі."],["1892–94","Руанський собор","Понад 30 видів одного фасаду в різному світлі."],["1896–1926","Латаття","Близько 250 полотен про ставок у Живерні."]],
+    facts:["Слово «імпресіонізм» вигадав критик Луї Леруа — на глум.","Через катаракту в старості Моне бачив світ у жовто-червоних тонах, і це помітно в пізніх роботах.","Панно «Латаття» в музеї Оранжері він подарував Франції на честь закінчення Першої світової."]},
+  en:{name:"Claude Monet",country:"France",
+    bio:["Monet grew up in Le Havre on the Normandy coast. The painter Eugène Boudin persuaded the young man to paint outdoors rather than in the studio — a habit that became the foundation of all his work.","In Paris he befriended Renoir, Sisley and Bazille. The official Salon kept rejecting their work, so in 1874 the friends organised an exhibition of their own.","From 1883 Monet lived in Giverny, where he laid out a garden with a pond and a Japanese bridge. For his last thirty years he painted almost nothing but that garden and its water lilies."],
+    works:[["1872","Impression, Sunrise","The painting that gave a whole movement its name."],["1875","Woman with a Parasol","Camille and their son Jean on a windy hill."],["1892–94","Rouen Cathedral","More than 30 views of one façade in changing light."],["1896–1926","Water Lilies","Around 250 canvases of the pond at Giverny."]],
+    facts:["The word “Impressionism” was coined by the critic Louis Leroy — as a mockery.","Cataracts in old age made Monet see the world in yellow and red tones, and it shows in his late work.","He gave the Water Lilies panels in the Musée de l’Orangerie to France to mark the end of the First World War."]}},
+hokusai:{disc:"art",years:"1760–1849",term:"ukiyoe",palette:["#1F3A5F","#4F7CA8","#E9E2CF","#B9A27A","#2B2B2B"],
+  ru:{name:"Кацусика Хокусай",country:"Япония",
     bio:["Хокусай начинал как ученик резчика гравюр и всю жизнь искал новые формы: книжные иллюстрации, суримоно, огромные росписи на публике.","Свои самые знаменитые серии он создал уже после семидесяти лет — и говорил, что только тогда начал понимать природу."],
     works:[["ок. 1831","Большая волна в Канагаве","Самая узнаваемая японская гравюра в мире."],["1830–32","36 видов горы Фудзи","Серия, где Фудзи присутствует в каждом кадре."],["с 1814","Хокусай манга","Тома набросков людей, животных и предметов."]],
     facts:["Сменил около 30 творческих псевдонимов.","По легенде, переезжал больше 90 раз.","Его гравюры вдохновляли Моне, Ван Гога и Дега."]},
-  vangogh:{name:"Винсент Ван Гог",disc:"art",country:"Нидерланды",years:"1853–1890",movement:"Постимпрессионизм",
-    palette:["#1D3C78","#F2C53D","#E58E2E","#5E8C4A","#2A2E45"],
+  uk:{name:"Кацусіка Хокусай",country:"Японія",
+    bio:["Хокусай починав як учень різьбяра гравюр і все життя шукав нові форми: книжкові ілюстрації, сурімоно, величезні розписи на публіці.","Свої найвідоміші серії він створив уже після сімдесяти — і казав, що лише тоді почав розуміти природу."],
+    works:[["бл. 1831","Велика хвиля в Канаґаві","Найвідоміша японська гравюра у світі."],["1830–32","36 видів гори Фудзі","Серія, де Фудзі присутня в кожному кадрі."],["з 1814","Хокусай манґа","Томи замальовок людей, тварин і предметів."]],
+    facts:["Змінив близько 30 творчих псевдонімів.","За легендою, переїжджав понад 90 разів.","Його гравюри надихали Моне, Ван Гога і Деґа."]},
+  en:{name:"Katsushika Hokusai",country:"Japan",
+    bio:["Hokusai began as an apprentice woodblock carver and spent his whole life searching for new forms: book illustrations, surimono prints, huge paintings made in front of crowds.","He created his most famous series after the age of seventy — and said that only then had he begun to understand nature."],
+    works:[["c. 1831","The Great Wave off Kanagawa","The most recognisable Japanese print in the world."],["1830–32","Thirty-six Views of Mount Fuji","A series in which Fuji appears in every image."],["from 1814","Hokusai Manga","Volumes of sketches of people, animals and objects."]],
+    facts:["He used around 30 different artistic names.","Legend has it he moved house more than 90 times.","His prints inspired Monet, Van Gogh and Degas."]}},
+vangogh:{disc:"art",years:"1853–1890",term:"postimpressionism",palette:["#1D3C78","#F2C53D","#E58E2E","#5E8C4A","#2A2E45"],
+  ru:{name:"Винсент Ван Гог",country:"Нидерланды",
     bio:["Ван Гог был продавцом картин, учителем и проповедником, прежде чем в 27 лет решил стать художником.","Переезд на юг Франции, в Арль, взорвал его палитру: тёмные тона ранних работ сменились чистым жёлтым и синим."],
     works:[["1885","Едоки картофеля","Ранняя тёмная работа о жизни крестьян."],["1888","Подсолнухи","Серия натюрмортов для комнаты Гогена."],["1889","Звёздная ночь","Вид из окна лечебницы в Сен-Реми."],["1890","Пшеничное поле с воронами","Одна из последних работ."]],
     facts:["Написал около 900 картин примерно за десять лет.","Сохранилось более 800 его писем, большинство — брату Тео.","При жизни продал, по известным данным, лишь одну картину."]},
-  kahlo:{name:"Фрида Кало",disc:"art",country:"Мексика",years:"1907–1954",movement:"Магический реализм",
-    palette:["#1E7F6E","#E0533A","#F4C542","#7A2E5A","#2F2A26"],
+  uk:{name:"Вінсент ван Гог",country:"Нідерланди",
+    bio:["Ван Гог був продавцем картин, учителем і проповідником, перш ніж у 27 років вирішив стати художником.","Переїзд на південь Франції, до Арля, докорінно змінив його палітру: темні тони ранніх робіт поступилися чистому жовтому й синьому."],
+    works:[["1885","Їдці картоплі","Рання темна робота про життя селян."],["1888","Соняшники","Серія натюрмортів для кімнати Ґоґена."],["1889","Зоряна ніч","Вид із вікна лікарні в Сен-Ремі."],["1890","Пшеничне поле з воронами","Одна з останніх робіт."]],
+    facts:["Написав близько 900 картин приблизно за десять років.","Збереглося понад 800 його листів, більшість — братові Тео.","За життя продав, за відомими даними, лише одну картину."]},
+  en:{name:"Vincent van Gogh",country:"Netherlands",
+    bio:["Van Gogh worked as an art dealer, a teacher and a preacher before deciding, at 27, to become an artist.","Moving to Arles in the south of France transformed his palette: the dark tones of his early work gave way to pure yellow and blue."],
+    works:[["1885","The Potato Eaters","An early, dark painting of peasant life."],["1888","Sunflowers","A series of still lifes for Gauguin’s room."],["1889","The Starry Night","The view from his window at the asylum in Saint-Rémy."],["1890","Wheatfield with Crows","One of his last works."]],
+    facts:["He painted around 900 pictures in roughly ten years.","More than 800 of his letters survive, most of them to his brother Theo.","As far as is known, he sold only one painting in his lifetime."]}},
+kahlo:{disc:"art",years:"1907–1954",term:"magicrealism",palette:["#1E7F6E","#E0533A","#F4C542","#7A2E5A","#2F2A26"],
+  ru:{name:"Фрида Кало",country:"Мексика",
     bio:["В 18 лет Фрида попала в тяжёлую аварию и долгие месяцы провела в постели. Мать повесила над кроватью зеркало — так начались автопортреты.","Её живопись соединяет мексиканскую народную традицию, личную боль и политические взгляды."],
     works:[["1932","Больница Генри Форда","Одна из самых личных и болезненных работ."],["1939","Две Фриды","Двойной автопортрет после развода с Риверой."],["1944","Сломанная колонна","Тело, скреплённое металлическим корсетом."]],
     facts:["Около трети её работ — автопортреты.","На первую персональную выставку в Мексике в 1953 году её принесли на кровати.","Сюрреалисткой себя не считала: «Я пишу свою реальность»."]},
-  dostoevsky:{name:"Фёдор Достоевский",disc:"lit",country:"Россия",years:"1821–1881",movement:"Реализм",
-    palette:["#3B3A36","#6F5B45","#A88F6A","#D8CBB0","#7A2A22"],
+  uk:{name:"Фріда Кало",country:"Мексика",
+    bio:["У 18 років Фріда потрапила в тяжку аварію і довгі місяці провела в ліжку. Мати повісила над ним дзеркало — так почалися автопортрети.","Її живопис поєднує мексиканську народну традицію, особистий біль і політичні погляди."],
+    works:[["1932","Лікарня Генрі Форда","Одна з найособистіших і найболючіших робіт."],["1939","Дві Фріди","Подвійний автопортрет після розлучення з Ріверою."],["1944","Зламана колона","Тіло, скріплене металевим корсетом."]],
+    facts:["Близько третини її робіт — автопортрети.","На першу персональну виставку в Мексиці 1953 року її принесли на ліжку.","Сюрреалісткою себе не вважала: «Я пишу свою реальність»."]},
+  en:{name:"Frida Kahlo",country:"Mexico",
+    bio:["At 18 Frida was badly injured in a bus accident and spent long months in bed. Her mother hung a mirror above it — and so the self-portraits began.","Her painting combines Mexican folk tradition, personal pain and political conviction."],
+    works:[["1932","Henry Ford Hospital","One of her most personal and painful works."],["1939","The Two Fridas","A double self-portrait painted after her divorce from Rivera."],["1944","The Broken Column","A body held together by a metal corset."]],
+    facts:["About a third of her works are self-portraits.","At her first solo exhibition in Mexico, in 1953, she was carried in on her bed.","She did not consider herself a Surrealist: “I paint my own reality.”"]}},
+dostoevsky:{disc:"lit",years:"1821–1881",term:"realism",palette:["#3B3A36","#6F5B45","#A88F6A","#D8CBB0","#7A2A22"],
+  ru:{name:"Фёдор Достоевский",country:"Россия",
     bio:["Первый роман «Бедные люди» сделал Достоевского знаменитым в 24 года. Через три года его арестовали по делу петрашевцев.","После каторги и ссылки он написал главные романы, где спорят вера и сомнение, преступление и совесть."],
     works:[["1846","Бедные люди","Роман в письмах, принёсший славу."],["1866","Преступление и наказание","История Раскольникова."],["1869","Идиот","Попытка изобразить «положительно прекрасного человека»."],["1880","Братья Карамазовы","Последний и самый масштабный роман."]],
     facts:["В 1849 году пережил инсценировку казни на Семёновском плацу.","Роман «Игрок» продиктовал стенографистке Анне Сниткиной за 26 дней — позже она стала его женой.","Долго боролся с пристрастием к рулетке."]},
-  akhmatova:{name:"Анна Ахматова",disc:"lit",country:"Россия",years:"1889–1966",movement:"Акмеизм",
-    palette:["#2E3440","#5B6C8F","#C9C3B6","#8C3B3B","#E7E1D4"],
+  uk:{name:"Федір Достоєвський",country:"Росія",
+    bio:["Перший роман «Бідні люди» зробив Достоєвського знаменитим у 24 роки. Через три роки його заарештували у справі петрашевців.","Після каторги й заслання він написав головні романи, де сперечаються віра й сумнів, злочин і совість."],
+    works:[["1846","Бідні люди","Роман у листах, що приніс славу."],["1866","Злочин і кара","Історія Раскольникова."],["1869","Ідіот","Спроба зобразити «позитивно прекрасну людину»."],["1880","Брати Карамазови","Останній і наймасштабніший роман."]],
+    facts:["1849 року пережив інсценування страти на Семенівському плацу.","Роман «Гравець» продиктував стенографістці Анні Сніткіній за 26 днів — згодом вона стала його дружиною.","Довго боровся з пристрастю до рулетки."]},
+  en:{name:"Fyodor Dostoevsky",country:"Russia",
+    bio:["His first novel, Poor Folk, made Dostoevsky famous at 24. Three years later he was arrested in the Petrashevsky Circle affair.","After hard labour and exile he wrote his great novels, in which faith argues with doubt and crime with conscience."],
+    works:[["1846","Poor Folk","An epistolary novel that brought him fame."],["1866","Crime and Punishment","The story of Raskolnikov."],["1869","The Idiot","An attempt to portray “a positively beautiful man”."],["1880","The Brothers Karamazov","His last and most ambitious novel."]],
+    facts:["In 1849 he survived a mock execution on Semyonovsky Square.","He dictated The Gambler to the stenographer Anna Snitkina in 26 days — she later became his wife.","He struggled for years with a passion for roulette."]}},
+akhmatova:{disc:"lit",years:"1889–1966",term:"acmeism",palette:["#2E3440","#5B6C8F","#C9C3B6","#8C3B3B","#E7E1D4"],
+  ru:{name:"Анна Ахматова",country:"Россия",
     bio:["Анна Горенко взяла псевдоним по фамилии прабабушки. Первые сборники сделали её одной из самых читаемых поэтесс эпохи.","Пережив репрессии близких и годы запрета, она написала «Реквием» — голос тех, кто стоял в тюремных очередях."],
     works:[["1912","Вечер","Первый сборник."],["1914","Чётки","Книга, принёсшая всероссийскую известность."],["1935–40","Реквием","Цикл о годах террора."],["1940–65","Поэма без героя","Работа длиной в четверть века."]],
     facts:["«Реквием» долго хранился только в памяти друзей — записывать было опасно.","В 1965 году получила почётную степень Оксфордского университета.","Её портреты писали Модильяни, Альтман и Петров-Водкин."]},
-  bach:{name:"Иоганн Себастьян Бах",disc:"music",country:"Германия",years:"1685–1750",movement:"Барокко",
-    palette:["#5A3E2B","#B08D57","#E6D8B8","#2F3B2F","#8A2D1F"],
+  uk:{name:"Анна Ахматова",country:"Росія",
+    bio:["Анна Горенко взяла псевдонім за прізвищем прабабусі. Перші збірки зробили її однією з найчитаніших поетес епохи.","Переживши репресії близьких і роки заборони, вона написала «Реквієм» — голос тих, хто стояв у тюремних чергах."],
+    works:[["1912","Вечір","Перша збірка."],["1914","Чотки","Книжка, що принесла славу на всю імперію."],["1935–40","Реквієм","Цикл про роки терору."],["1940–65","Поема без героя","Робота завдовжки в чверть століття."]],
+    facts:["«Реквієм» довго зберігався лише в пам’яті друзів — записувати було небезпечно.","1965 року отримала почесний ступінь Оксфордського університету.","Її портрети створювали Модільяні, Альтман і Петров-Водкін."]},
+  en:{name:"Anna Akhmatova",country:"Russia",
+    bio:["Anna Gorenko took her pen name from her great-grandmother’s surname. Her first collections made her one of the most widely read poets of her time.","Having lived through the repression of people close to her and years of being banned, she wrote Requiem — a voice for those who stood in the prison queues."],
+    works:[["1912","Evening","Her first collection."],["1914","Rosary","The book that made her famous across Russia."],["1935–40","Requiem","A cycle about the years of terror."],["1940–65","Poem Without a Hero","A work that took a quarter of a century."]],
+    facts:["For a long time Requiem existed only in her friends’ memory — writing it down was dangerous.","In 1965 she received an honorary degree from the University of Oxford.","Modigliani, Altman and Petrov-Vodkin all made portraits of her."]}},
+bach:{disc:"music",years:"1685–1750",term:"baroque",palette:["#5A3E2B","#B08D57","#E6D8B8","#2F3B2F","#8A2D1F"],
+  ru:{name:"Иоганн Себастьян Бах",country:"Германия",
     bio:["Бах происходил из большой династии музыкантов и почти всю жизнь служил органистом и капельмейстером в немецких городах.","С 1723 года он руководил музыкой в церкви Святого Фомы в Лейпциге, сочиняя кантату почти каждую неделю."],
     works:[["1721","Бранденбургские концерты","Шесть концертов для разных составов."],["1722/1742","Хорошо темперированный клавир","Прелюдии и фуги во всех тональностях."],["1727","Страсти по Матфею","Монументальная духовная драма."],["1741","Гольдберг-вариации","Ария и 30 вариаций."]],
     facts:["В юности прошёл пешком около 400 км, чтобы услышать органиста Букстехуде.","У него было 20 детей.","Его музыка записана на Золотой пластинке «Вояджеров»."]},
-  tchaikovsky:{name:"Пётр Чайковский",disc:"music",country:"Россия",years:"1840–1893",movement:"Романтизм",
-    palette:["#2C3E66","#A7B8D6","#F1E9DA","#B04A5A","#3D2B3D"],
+  uk:{name:"Йоганн Себастьян Бах",country:"Німеччина",
+    bio:["Бах походив із великої династії музикантів і майже все життя служив органістом і капельмейстером у німецьких містах.","З 1723 року він керував музикою в церкві Святого Томи в Лейпцигу, створюючи кантату майже щотижня."],
+    works:[["1721","Бранденбурзькі концерти","Шість концертів для різних складів."],["1722/1742","Добре темперований клавір","Прелюдії та фуги в усіх тональностях."],["1727","Страсті за Матвієм","Монументальна духовна драма."],["1741","Гольдберг-варіації","Арія і 30 варіацій."]],
+    facts:["Замолоду пройшов пішки близько 400 км, щоб почути органіста Букстегуде.","У нього було 20 дітей.","Його музику записано на Золотій платівці «Вояджерів»."]},
+  en:{name:"Johann Sebastian Bach",country:"Germany",
+    bio:["Bach came from a large dynasty of musicians and spent almost his whole life as an organist and Kapellmeister in German towns.","From 1723 he directed the music at St Thomas Church in Leipzig, composing a cantata almost every week."],
+    works:[["1721","Brandenburg Concertos","Six concertos for different ensembles."],["1722/1742","The Well-Tempered Clavier","Preludes and fugues in every key."],["1727","St Matthew Passion","A monumental sacred drama."],["1741","Goldberg Variations","An aria and 30 variations."]],
+    facts:["As a young man he walked about 400 km to hear the organist Buxtehude.","He had 20 children.","His music is on the Voyager Golden Record."]}},
+tchaikovsky:{disc:"music",years:"1840–1893",term:"romanticism",palette:["#2C3E66","#A7B8D6","#F1E9DA","#B04A5A","#3D2B3D"],
+  ru:{name:"Пётр Чайковский",country:"Россия",
     bio:["Чайковский окончил училище правоведения и служил в Министерстве юстиции, прежде чем полностью посвятить себя музыке.","Он стал одним из первых русских композиторов с мировой славой — его балеты и симфонии звучат по всему миру."],
     works:[["1876","Лебединое озеро","Первый балет композитора."],["1879","Евгений Онегин","Опера по роману Пушкина."],["1892","Щелкунчик","Новогодний балет-сказка."],["1893","Симфония № 6 «Патетическая»","Последнее крупное сочинение."]],
-    facts:["13 лет переписывался с меценаткой Надеждой фон Мекк — и ни разу с ней не встретился.","Дирижировал на открытии Карнеги-холла в 1891 году.","Ввёл в оркестр челесту — её звук слышен в «Танце феи Драже»."]}
+    facts:["13 лет переписывался с меценаткой Надеждой фон Мекк — и ни разу с ней не встретился.","Дирижировал на открытии Карнеги-холла в 1891 году.","Ввёл в оркестр челесту — её звук слышен в «Танце феи Драже»."]},
+  uk:{name:"Петро Чайковський",country:"Росія",
+    bio:["Чайковський закінчив училище правознавства і служив у Міністерстві юстиції, перш ніж повністю присвятити себе музиці.","Він став одним із перших російських композиторів зі світовою славою — його балети й симфонії звучать у всьому світі."],
+    works:[["1876","Лебедине озеро","Перший балет композитора."],["1879","Євгеній Онєгін","Опера за романом Пушкіна."],["1892","Лускунчик","Новорічний балет-казка."],["1893","Симфонія № 6 «Патетична»","Останній великий твір."]],
+    facts:["13 років листувався з меценаткою Надією фон Мекк — і жодного разу з нею не зустрівся.","Диригував на відкритті Карнегі-холу 1891 року.","Увів до оркестру челесту — її звук чути в «Танці феї Драже»."]},
+  en:{name:"Pyotr Tchaikovsky",country:"Russia",
+    bio:["Tchaikovsky graduated from the School of Jurisprudence and worked at the Ministry of Justice before devoting himself entirely to music.","He became one of the first Russian composers to win worldwide fame — his ballets and symphonies are performed all over the world."],
+    works:[["1876","Swan Lake","The composer’s first ballet."],["1879","Eugene Onegin","An opera based on Pushkin’s novel in verse."],["1892","The Nutcracker","A Christmas fairy-tale ballet."],["1893","Symphony No. 6 “Pathétique”","His last major work."]],
+    facts:["For 13 years he corresponded with his patron Nadezhda von Meck — and never once met her.","He conducted at the opening of Carnegie Hall in 1891.","He brought the celesta into the orchestra — you can hear it in the Dance of the Sugar Plum Fairy."]}}
 };
 const COVERS = {
-  monet:{img:"./img/monet.webp",t:"Впечатление. Восходящее солнце",y:"1872"},
-  hokusai:{img:"./img/hokusai.webp",t:"Большая волна в Канагаве",y:"ок. 1831"},
-  vangogh:{img:"./img/vangogh.webp",t:"Звёздная ночь",y:"1889"},
-  kahlo:{img:"./img/kahlo.webp",t:"Две Фриды",y:"1939"},
-  dostoevsky:{t:"Преступление и наказание",bg:"#D8CBB0",bk:"#7A2A22",tx:"#F1E6D0"},
-  akhmatova:{t:"Реквием",bg:"#C9C3B6",bk:"#2E3440",tx:"#E7E1D4"},
-  bach:{t:"Гольдберг-вариации",bg:"#E6D8B8",sl:"#5A3E2B",tx:"#E6D8B8",lb:"#8A2D1F"},
-  tchaikovsky:{t:"Щелкунчик",bg:"#F1E9DA",sl:"#2C3E66",tx:"#F1E9DA",lb:"#B04A5A"}
+  monet:{img:"./img/monet.webp",y:"1872",t:{ru:"Впечатление. Восходящее солнце",uk:"Враження. Схід сонця",en:"Impression, Sunrise"}},
+  hokusai:{img:"./img/hokusai.webp",y:{ru:"ок. 1831",uk:"бл. 1831",en:"c. 1831"},t:{ru:"Большая волна в Канагаве",uk:"Велика хвиля в Канаґаві",en:"The Great Wave off Kanagawa"}},
+  vangogh:{img:"./img/vangogh.webp",y:"1889",t:{ru:"Звёздная ночь",uk:"Зоряна ніч",en:"The Starry Night"}},
+  kahlo:{img:"./img/kahlo.webp",y:"1939",t:{ru:"Две Фриды",uk:"Дві Фріди",en:"The Two Fridas"}},
+  dostoevsky:{t:{ru:"Преступление и наказание",uk:"Злочин і кара",en:"Crime and Punishment"},bg:"#D8CBB0",bk:"#7A2A22",tx:"#F1E6D0"},
+  akhmatova:{t:{ru:"Реквием",uk:"Реквієм",en:"Requiem"},bg:"#C9C3B6",bk:"#2E3440",tx:"#E7E1D4"},
+  bach:{t:{ru:"Гольдберг-вариации",uk:"Гольдберг-варіації",en:"Goldberg Variations"},bg:"#E6D8B8",sl:"#5A3E2B",tx:"#E6D8B8",lb:"#8A2D1F"},
+  tchaikovsky:{t:{ru:"Щелкунчик",uk:"Лускунчик",en:"The Nutcracker"},bg:"#F1E9DA",sl:"#2C3E66",tx:"#F1E9DA",lb:"#B04A5A"}
 };
 const LINKS = {
-  monet:["hokusai","Моне собирал японские гравюры — его сад в Живерни вдохновлён ими. Посмотри, откуда всё началось."],
-  hokusai:["vangogh","Ван Гог копировал японские гравюры и называл их своей школой цвета."],
-  vangogh:["kahlo","Ещё один художник, превративший личную боль в яркий цвет."],
-  kahlo:["akhmatova","Две женщины, сделавшие собственную судьбу главным сюжетом искусства."],
-  akhmatova:["dostoevsky","Петербург Ахматовой и Петербург Достоевского — один город, два голоса."],
-  dostoevsky:["tchaikovsky","Современники, одна эпоха русской культуры — в словах и в музыке."],
-  tchaikovsky:["bach","Чайковский восхищался Моцартом, а все они — Бахом. Вернись к истокам."],
-  bach:["monet","После строгой фуги — свет и воздух импрессионизма."]
+  monet:["hokusai",{ru:"Моне собирал японские гравюры — его сад в Живерни вдохновлён ими. Посмотри, откуда всё началось.",uk:"Моне збирав японські гравюри — його сад у Живерні натхненний ними. Подивись, звідки все почалося.",en:"Monet collected Japanese prints — his garden at Giverny was inspired by them. See where it all began."}],
+  hokusai:["vangogh",{ru:"Ван Гог копировал японские гравюры и называл их своей школой цвета.",uk:"Ван Гог копіював японські гравюри і називав їх своєю школою кольору.",en:"Van Gogh copied Japanese prints and called them his school of colour."}],
+  vangogh:["kahlo",{ru:"Ещё одна художница, превратившая личную боль в яркий цвет.",uk:"Ще одна художниця, що перетворила особистий біль на яскравий колір.",en:"Another artist who turned personal pain into vivid colour."}],
+  kahlo:["akhmatova",{ru:"Две женщины, сделавшие собственную судьбу главным сюжетом искусства.",uk:"Дві жінки, що зробили власну долю головним сюжетом мистецтва.",en:"Two women who made their own fate the main subject of their art."}],
+  akhmatova:["dostoevsky",{ru:"Петербург Ахматовой и Петербург Достоевского — один город, два голоса.",uk:"Петербург Ахматової і Петербург Достоєвського — одне місто, два голоси.",en:"Akhmatova’s Petersburg and Dostoevsky’s Petersburg — one city, two voices."}],
+  dostoevsky:["tchaikovsky",{ru:"Современники, одна эпоха русской культуры — в словах и в музыке.",uk:"Сучасники, одна епоха російської культури — у словах і в музиці.",en:"Contemporaries from one era of Russian culture — in words and in music."}],
+  tchaikovsky:["bach",{ru:"Чайковский восхищался Моцартом, а все они — Бахом. Вернись к истокам.",uk:"Чайковський захоплювався Моцартом, а всі вони — Бахом. Повернись до витоків.",en:"Tchaikovsky adored Mozart, and they all revered Bach. Go back to the source."}],
+  bach:["monet",{ru:"После строгой фуги — свет и воздух импрессионизма.",uk:"Після суворої фуги — світло й повітря імпресіонізму.",en:"After a strict fugue — the light and air of Impressionism."}]
 };
+
+/* =====================================================================
+   НАПРАВЛЕНИЯ: иконка + словарная статья на трёх языках
+   ===================================================================== */
+const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICONS={
+  impressionism:SVG('<circle cx="12" cy="8.5" r="3.6"/><path d="M3 15c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0M5 19c1.6-.9 3.3-.9 5 0s3.4.9 5 0 3-.9 4 0"/>'),
+  ukiyoe:SVG('<path d="M2 19c4 0 5-2.5 6-6 1.3-4.4 5-7.2 9.5-6.2-2.3 1-3.3 3.2-2.3 5.2 1.2 2.4 4 2.2 6 1-1 3.8-4.6 6-9.2 6H2z"/><path d="M14 9.5c1.2.3 2 .3 3-.3"/>'),
+  postimpressionism:SVG('<path d="M12 13a1.5 1.5 0 1 1 1.5-1.5 3 3 0 1 1-3-3 4.5 4.5 0 1 1-4.5 4.5"/><path d="M19 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6zM5 4l.4.9.9.4-.9.4L5 6.6l-.4-.9-.9-.4.9-.4z"/>'),
+  magicrealism:SVG('<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M12 2v2M5 4l1.2 1.6M19 4l-1.2 1.6"/>'),
+  realism:SVG('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'),
+  acmeism:SVG('<path d="M20 3C12 4 7 9.5 5 19"/><path d="M20 3c-1 6.5-5 10.5-11.5 11.5"/><path d="M3.5 20.5 6 18"/>'),
+  baroque:SVG('<path d="M4 20V11a1 1 0 0 1 2 0v9M9 20V7a1 1 0 0 1 2 0v13M14 20V5a1 1 0 0 1 2 0v15M19 20V9a1 1 0 0 1 2 0v11M2 20.5h20"/>'),
+  romanticism:SVG('<path d="M15 3.5a8.5 8.5 0 1 0 5.5 14A7.5 7.5 0 0 1 15 3.5z"/><path d="M18.5 5.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>'),
+  art:SVG('<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
+  lit:SVG('<path d="M20 3C12 4 7 9.5 5 19"/><path d="M20 3c-1 6.5-5 10.5-11.5 11.5"/><path d="M3.5 20.5 6 18"/>'),
+  music:SVG('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>')
+};
+const TERMS={
+impressionism:{disc:"art",
+  ru:{name:"Импрессионизм",period:"1860–1880-е",def:"Направление в живописи, возникшее во Франции. Художники стремились передать мимолётное впечатление: как свет и воздух меняют предмет в конкретный момент.",traits:["Работа на пленэре, на открытом воздухе","Быстрые, видимые мазки чистого цвета","Цветные тени и внимание к свету в разное время дня"],people:["Клод Моне","Огюст Ренуар","Эдгар Дега","Берта Моризо"]},
+  uk:{name:"Імпресіонізм",period:"1860–1880-ті",def:"Напрям у живописі, що виник у Франції. Художники прагнули передати швидкоплинне враження: як світло й повітря змінюють предмет у певну мить.",traits:["Робота на пленері, просто неба","Швидкі, помітні мазки чистого кольору","Кольорові тіні та увага до світла в різний час доби"],people:["Клод Моне","Оґюст Ренуар","Едґар Деґа","Берта Морізо"]},
+  en:{name:"Impressionism",period:"1860s–1880s",def:"A movement in painting that emerged in France. Artists tried to capture a fleeting impression: how light and air change a subject at a particular moment.",traits:["Painting outdoors, en plein air","Quick, visible strokes of pure colour","Coloured shadows and attention to light at different times of day"],people:["Claude Monet","Pierre-Auguste Renoir","Edgar Degas","Berthe Morisot"]}},
+ukiyoe:{disc:"art",
+  ru:{name:"Укиё-э",period:"XVII–XIX века",def:"Японская гравюра на дереве и живопись периода Эдо. Название означает «картины проплывающего мира»: сцены городской жизни, театра, путешествий и природы.",traits:["Цветная ксилография: отдельная доска для каждого цвета","Чёткий контур и плоские цветовые плоскости","Тиражность: гравюры были доступны горожанам"],people:["Кацусика Хокусай","Утагава Хиросигэ","Китагава Утамаро"]},
+  uk:{name:"Укійо-е",period:"XVII–XIX століття",def:"Японська гравюра на дереві та живопис періоду Едо. Назва означає «картини мінливого світу»: сцени міського життя, театру, подорожей і природи.",traits:["Кольорова ксилографія: окрема дошка для кожного кольору","Чіткий контур і пласкі кольорові площини","Тиражність: гравюри були доступні містянам"],people:["Кацусіка Хокусай","Утаґава Хіросіґе","Кітаґава Утамаро"]},
+  en:{name:"Ukiyo-e",period:"17th–19th centuries",def:"Japanese woodblock prints and paintings of the Edo period. The name means “pictures of the floating world”: scenes of city life, theatre, travel and nature.",traits:["Colour woodblock printing, with a separate block for each colour","Crisp outlines and flat areas of colour","Printed in editions, so ordinary townspeople could afford them"],people:["Katsushika Hokusai","Utagawa Hiroshige","Kitagawa Utamaro"]}},
+postimpressionism:{disc:"art",
+  ru:{name:"Постимпрессионизм",period:"1880–1900-е",def:"Общее название для художников, которые выросли из импрессионизма, но пошли дальше: им было важно не мгновенное впечатление, а форма, структура и чувство.",traits:["Яркий, часто условный цвет","Выразительный мазок и упрощённые формы","Каждый мастер искал свой собственный язык"],people:["Винсент Ван Гог","Поль Сезанн","Поль Гоген","Жорж Сёра"]},
+  uk:{name:"Постімпресіонізм",period:"1880–1900-ті",def:"Загальна назва для художників, які виросли з імпресіонізму, але пішли далі: їм було важливе не миттєве враження, а форма, структура й почуття.",traits:["Яскравий, часто умовний колір","Виразний мазок і спрощені форми","Кожен майстер шукав власну мову"],people:["Вінсент ван Гог","Поль Сезанн","Поль Ґоґен","Жорж Сера"]},
+  en:{name:"Post-Impressionism",period:"1880s–1900s",def:"An umbrella term for artists who grew out of Impressionism but went further: what mattered to them was not the momentary impression but form, structure and emotion.",traits:["Bright, often non-naturalistic colour","Expressive brushwork and simplified forms","Each artist searched for a language of their own"],people:["Vincent van Gogh","Paul Cézanne","Paul Gauguin","Georges Seurat"]}},
+magicrealism:{disc:"art",
+  ru:{name:"Магический реализм",period:"XX век",def:"Направление, где реальность изображается подробно и узнаваемо, но в неё естественно вплетены чудесное, символы и сны. Термин появился в 1920-х в живописи, а позже прославился в латиноамериканской литературе.",traits:["Обыденное и фантастическое на одной картине","Личные и народные символы","Спокойная, ясная манера письма"],people:["Фрида Кало","Габриэль Гарсиа Маркес","Исабель Альенде"]},
+  uk:{name:"Магічний реалізм",period:"XX століття",def:"Напрям, де реальність зображено детально й упізнавано, але в неї природно вплетено дивовижне, символи й сни. Термін з’явився у 1920-х у живописі, а згодом прославився в латиноамериканській літературі.",traits:["Буденне й фантастичне на одній картині","Особисті та народні символи","Спокійна, ясна манера письма"],people:["Фріда Кало","Ґабріель Ґарсія Маркес","Ісабель Альєнде"]},
+  en:{name:"Magic realism",period:"20th century",def:"A style that depicts reality in recognisable detail but weaves in the marvellous, symbols and dreams as if they were natural. The term appeared in painting in the 1920s and later became famous through Latin American literature.",traits:["Everyday and fantastic in the same picture","Personal and folk symbols","A calm, clear manner of painting"],people:["Frida Kahlo","Gabriel García Márquez","Isabel Allende"]}},
+realism:{disc:"lit",
+  ru:{name:"Реализм",period:"XIX век",def:"Направление в литературе и искусстве, которое стремится показать жизнь такой, какая она есть: обычных людей, их быт, социальные проблемы и внутренний мир.",traits:["Типичные герои в типичных обстоятельствах","Подробная психология персонажей","Внимание к социальной жизни и морали"],people:["Фёдор Достоевский","Лев Толстой","Оноре де Бальзак","Чарльз Диккенс"]},
+  uk:{name:"Реалізм",period:"XIX століття",def:"Напрям у літературі й мистецтві, що прагне показати життя таким, яким воно є: звичайних людей, їхній побут, соціальні проблеми та внутрішній світ.",traits:["Типові герої в типових обставинах","Детальна психологія персонажів","Увага до суспільного життя й моралі"],people:["Федір Достоєвський","Лев Толстой","Оноре де Бальзак","Чарльз Дікенс"]},
+  en:{name:"Realism",period:"19th century",def:"A movement in literature and art that aims to show life as it is: ordinary people, their daily lives, social problems and inner world.",traits:["Typical characters in typical circumstances","Detailed psychology of the characters","Attention to social life and morality"],people:["Fyodor Dostoevsky","Leo Tolstoy","Honoré de Balzac","Charles Dickens"]}},
+acmeism:{disc:"lit",
+  ru:{name:"Акмеизм",period:"1910-е",def:"Течение в русской поэзии начала XX века. Акмеисты отказались от туманных символов и вернули поэзии ясность, точное слово и вещный, земной мир.",traits:["Ясность и точность слова","Внимание к конкретным предметам и деталям","Поэзия как ремесло — «Цех поэтов»"],people:["Анна Ахматова","Николай Гумилёв","Осип Мандельштам"]},
+  uk:{name:"Акмеїзм",period:"1910-ті",def:"Течія в російській поезії початку XX століття. Акмеїсти відмовилися від туманних символів і повернули поезії ясність, точне слово й речовий, земний світ.",traits:["Ясність і точність слова","Увага до конкретних предметів і деталей","Поезія як ремесло — «Цех поетів»"],people:["Анна Ахматова","Микола Гумільов","Осип Мандельштам"]},
+  en:{name:"Acmeism",period:"1910s",def:"A movement in early 20th-century Russian poetry. The Acmeists rejected hazy symbolism and brought back clarity, the precise word and the tangible, earthly world.",traits:["Clarity and precision of language","Attention to concrete objects and details","Poetry as a craft — the “Guild of Poets”"],people:["Anna Akhmatova","Nikolay Gumilyov","Osip Mandelstam"]}},
+baroque:{disc:"music",
+  ru:{name:"Барокко",period:"ок. 1600–1750",def:"Большая эпоха в искусстве и музыке. В музыке барокко рождаются опера, концерт и фуга, а композиторы строят сложные многоголосные формы и любят яркие контрасты.",traits:["Полифония: несколько независимых голосов","Basso continuo — непрерывный бас","Контрасты громкого и тихого, солиста и оркестра"],people:["Иоганн Себастьян Бах","Антонио Вивальди","Георг Фридрих Гендель"]},
+  uk:{name:"Бароко",period:"бл. 1600–1750",def:"Велика доба в мистецтві та музиці. У музиці бароко народжуються опера, концерт і фуга, а композитори будують складні багатоголосі форми й люблять яскраві контрасти.",traits:["Поліфонія: кілька незалежних голосів","Basso continuo — безперервний бас","Контрасти гучного й тихого, соліста й оркестру"],people:["Йоганн Себастьян Бах","Антоніо Вівальді","Георг Фрідріх Гендель"]},
+  en:{name:"Baroque",period:"c. 1600–1750",def:"A great era in art and music. Baroque music gave birth to opera, the concerto and the fugue, and composers built complex many-voiced forms full of bold contrasts.",traits:["Polyphony: several independent voices","Basso continuo, a continuous bass line","Contrasts of loud and soft, soloist and orchestra"],people:["Johann Sebastian Bach","Antonio Vivaldi","George Frideric Handel"]}},
+romanticism:{disc:"music",
+  ru:{name:"Романтизм",period:"XIX век",def:"Направление, поставившее в центр искусства чувство, мечту и личность. В музыке романтики расширили оркестр и формы, чтобы рассказывать сильные эмоциональные истории.",traits:["Яркие чувства и личные переживания","Программная музыка, сказки, легенды","Широкие мелодии и богатый оркестр"],people:["Пётр Чайковский","Фредерик Шопен","Роберт Шуман","Ференц Лист"]},
+  uk:{name:"Романтизм",period:"XIX століття",def:"Напрям, що поставив у центр мистецтва почуття, мрію й особистість. У музиці романтики розширили оркестр і форми, щоб розповідати сильні емоційні історії.",traits:["Яскраві почуття й особисті переживання","Програмна музика, казки, легенди","Широкі мелодії та багатий оркестр"],people:["Петро Чайковський","Фридерик Шопен","Роберт Шуман","Ференц Ліст"]},
+  en:{name:"Romanticism",period:"19th century",def:"A movement that put feeling, dreams and the individual at the centre of art. Romantic composers expanded the orchestra and musical forms to tell powerful emotional stories.",traits:["Strong feelings and personal experience","Programme music, fairy tales and legends","Broad melodies and a rich orchestra"],people:["Pyotr Tchaikovsky","Frédéric Chopin","Robert Schumann","Franz Liszt"]}}
+};
+const slug=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[^\p{L}\p{N}]/gu,"");
+const TERM_ALIAS={};
+for(const [k,v] of Object.entries(TERMS)){TERM_ALIAS[k]=k;for(const l of Object.keys(LANGS))TERM_ALIAS[slug(v[l].name)]=k}
+const resolveTerm=(en,local)=>TERM_ALIAS[slug(en)]||TERM_ALIAS[slug(local)]||slug(en)||slug(local);
 const DEFAULT_PAL=["#3B3A36","#6F5B45","#E6DED0","#C8442B","#2A2622"];
 
-/* ---------- состояние и сохранение ---------- */
+/* =====================================================================
+   СОСТОЯНИЕ И СОХРАНЕНИЕ
+   ===================================================================== */
 const KEY="foliant-v2";
+let LANG=(()=>{try{const l=localStorage.getItem("folio-lang");if(LANGS[l])return l}catch{}const n=(navigator.language||"").slice(0,2);return n==="uk"?"uk":n==="en"?"en":"ru"})();
+const t=(k,...a)=>{const v=T[LANG][k]??T.ru[k];return typeof v==="function"?v(...a):v};
+const loc=o=>o==null?"":typeof o==="string"?o:(o[LANG]??o.ru??"");
+
+function migrate(s){
+  if(!s||!Array.isArray(s.pages)) s={pages:[],history:[]};
+  s.history=s.history||[]; s.terms=s.terms||{}; s.seenTerms=s.seenTerms||{};
+  for(const p of s.pages){
+    if(p.extraFacts){p.extra={ru:p.extraFacts};delete p.extraFacts}
+    const c=p.custom;
+    if(c&&!c.i18n){
+      const i18n={};
+      if(Array.isArray(c.bio)) i18n.ru={name:c.name,country:c.country||"",movement:c.movement||"",coverT:c.cover?.t||"",bio:c.bio,works:c.works||[],facts:c.facts||[]};
+      p.custom={disc:c.disc||"art",seedName:c.name,years:c.years||"",palette:c.palette||null,coverY:c.cover?.y||"",term:c.movement?resolveTerm("",c.movement):"",i18n};
+    }
+  }
+  return s;
+}
 let S={pages:[],history:[]};
-try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&Array.isArray(l.pages))S=l}catch{}
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch{}
+S=migrate(S);
 let view="home", current=null, filter="all", aiQueue=0, modalDisc="art", confirmRemove=false;
-let sample=null, dbDoc=null, dbTimer=null, banner="";
-let aiSug=null;            // {name,disc,why} | "loading" | null
-const generating=new Set(); // id страниц, которые сейчас собирает ИИ
+let sample=null, dbDoc=null, dbTimer=null, bannerKey="", isClaude=!!window.claude?.use;
+let aiSug=null;               // {name,disc,why,lang} | "loading" | null
+let termOpen=null;            // {key,label,disc}
+const generating=new Set();   // "id:lang"
 const moreBusy=new Set();
+const termBusy=new Set();     // "key:lang"
+const termErr={};
 
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
   if(!dbDoc) return;
   clearTimeout(dbTimer);
-  dbTimer=setTimeout(()=>{dbDoc.set(JSON.parse(JSON.stringify(S))).catch(()=>{banner="Не удалось сохранить изменения в облаке. Они остались в этом браузере.";render(true)})},700);
+  dbTimer=setTimeout(()=>{dbDoc.set(JSON.parse(JSON.stringify(S))).catch(()=>{bannerKey="bSaveFail";render(true)})},700);
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const data=p=>M[p.id]||p.custom;
-const ready=p=>!p.custom||Array.isArray(p.custom.bio);
-const pct=p=>ready(p)?Math.round(Object.values(p.read).filter(Boolean).length/3*100):0;
-const fmt=t=>new Date(t).toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+const fmt=ts=>new Date(ts).toLocaleDateString(LOCALE[LANG],{day:"numeric",month:"short"});
 const wk=w=>Array.isArray(w)?w:[w.y,w.t,w.n];
-const log=(text,type="add")=>{S.history.push({t:Date.now(),text,type});};
-function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400)}
+function log(ev,extra={}){S.history.push({t:Date.now(),ev,type:(ev==="study"||ev==="full")?"study":"add",...extra})}
+function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("show");clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove("show"),2600)}
+
+/* единое представление мастера на текущем языке */
+function info(p){
+  const m=M[p.id];
+  if(m){const L=m[LANG];return {name:L.name,disc:m.disc,country:L.country,years:m.years,term:m.term,movement:termName(m.term),bio:L.bio,works:L.works,facts:L.facts,ready:true}}
+  const c=p.custom, L=c.i18n?.[LANG], any=L||Object.values(c.i18n||{})[0];
+  return {name:L?.name||any?.name||c.seedName,disc:c.disc,country:L?.country||"",years:c.years||"",term:c.term||"",
+    movement:termName(c.term,L?.movement||any?.movement||""),bio:L?.bio,works:L?.works,facts:L?.facts,ready:!!L?.bio,coverT:L?.coverT||any?.coverT||""};
+}
+const hasContent=p=>!!M[p.id]||Object.values(p.custom?.i18n||{}).some(x=>x?.bio);
+const pct=p=>hasContent(p)?Math.round(Object.values(p.read).filter(Boolean).length/3*100):0;
+function termName(key,fallback){return TERMS[key]?.[LANG]?.name||S.terms?.[key]?.[LANG]?.name||fallback||""}
+function nameOf(id,fallback){const p=S.pages.find(x=>x.id===id);if(p)return info(p).name;if(M[id])return M[id][LANG].name;return fallback||""}
+function termButton(i,tag="button"){
+  if(!i.term||!i.movement) return "";
+  const icon=ICONS[i.term]||ICONS[i.disc]||ICONS.art;
+  const attrs=`data-action="term" data-term="${esc(i.term)}" data-label="${esc(i.movement)}" data-disc="${esc(i.disc)}" title="${esc(t("termHint"))}"`;
+  return tag==="span"?`<span class="term" role="button" ${attrs}>${icon}${esc(i.movement)}</span>`:`<button type="button" class="term" ${attrs}>${icon}${esc(i.movement)}</button>`;
+}
 
 /* ---------- обложки ---------- */
 function cover(p){
-  const d=data(p), c=COVERS[p.id]||{}, who=esc(d.name.split(" ").slice(-1)[0]);
-  if(p.custom && !ready(p)){
-    const busy=generating.has(p.id);
-    return `<div class="cv cv-empty ${busy?"busy":""}" aria-hidden="true"><div class="frame">${busy?"ИИ собирает…":"Черновик"}</div></div>`;
+  const i=info(p), c=COVERS[p.id], who=esc(String(i.name).split(" ").slice(-1)[0]);
+  if(p.custom && !hasContent(p)){
+    const busy=[...generating].some(k=>k.startsWith(p.id+":"));
+    return `<div class="cv cv-empty ${busy?"busy":""}" aria-hidden="true"><div class="frame">${esc(busy?t("aiBuildingShort"):t("draftCover"))}</div></div>`;
   }
   if(p.custom){
-    const pal=d.palette||DEFAULT_PAL, t=d.cover?.t||d.name, y=d.cover?.y||"";
-    if(d.disc==="music") return `<div class="cv cv-music" role="img" aria-label="Пластинка: ${esc(t)}" style="--bg:${pal[2]};--sl:${pal[0]};--tx:${pal[2]};--lb:${pal[3]}">
-      <div class="sleeve"><span class="st">${esc(t)}</span><span class="sa">${who}</span></div><div class="vinyl"><span class="lbl"></span></div></div>`;
-    if(d.disc==="lit") return `<div class="cv cv-lit" role="img" aria-label="Книга: ${esc(t)}" style="--bg:${pal[2]};--bk:${pal[0]};--tx:${pal[2]}">
-      <div class="book"><span class="ba">${who}</span><span class="bt">${esc(t)}</span></div></div>`;
-    return `<div class="cv cv-paint" role="img" aria-label="Обложка в цветах палитры мастера" style="--p0:${pal[0]};--p1:${pal[1]};--p2:${pal[2]};--p3:${pal[3]};--p4:${pal[4]}"><span class="cv-cap">Палитра мастера · ${esc(t)}${y?", "+esc(y):""}</span></div>`;
+    const cu=p.custom, pal=cu.palette||DEFAULT_PAL, ct=i.coverT||i.name, y=cu.coverY||"";
+    if(i.disc==="music") return `<div class="cv cv-music" role="img" aria-label="${esc(ct)}" style="--bg:${pal[2]};--sl:${pal[0]};--tx:${pal[2]};--lb:${pal[3]}">
+      <div class="sleeve"><span class="st">${esc(ct)}</span><span class="sa">${who}</span></div><div class="vinyl"><span class="lbl"></span></div></div>`;
+    if(i.disc==="lit") return `<div class="cv cv-lit" role="img" aria-label="${esc(ct)}" style="--bg:${pal[2]};--bk:${pal[0]};--tx:${pal[2]}">
+      <div class="book"><span class="ba">${who}</span><span class="bt">${esc(ct)}</span></div></div>`;
+    return `<div class="cv cv-paint" role="img" aria-label="${esc(t("palette"))}" style="--p0:${pal[0]};--p1:${pal[1]};--p2:${pal[2]};--p3:${pal[3]};--p4:${pal[4]}"><span class="cv-cap">${esc(t("palette"))} · ${esc(ct)}${y?", "+esc(y):""}</span></div>`;
   }
-  if(d.disc==="music") return `<div class="cv cv-music" role="img" aria-label="Пластинка: ${esc(c.t)}" style="--bg:${c.bg};--sl:${c.sl};--tx:${c.tx};--lb:${c.lb}">
-    <div class="sleeve"><span class="st">${esc(c.t)}</span><span class="sa">${who}</span></div><div class="vinyl"><span class="lbl"></span></div></div>`;
-  if(d.disc==="lit") return `<div class="cv cv-lit" role="img" aria-label="Книга: ${esc(c.t)}" style="--bg:${c.bg};--bk:${c.bk};--tx:${c.tx}">
-    <div class="book"><span class="ba">${who}</span><span class="bt">${esc(c.t)}</span></div></div>`;
-  return `<div class="cv cv-art"><img src="${c.img}" alt="${esc(c.t)} — ${esc(d.name)}" loading="lazy"><span class="cv-cap">${esc(c.t)}, ${esc(c.y)}</span></div>`;
-}
-
-/* полосы палитры — как на карточках коллекции */
-function palStrip(p){
-  const d=data(p);
-  if(p.custom && !ready(p)) return `<div class="pal busy" aria-hidden="true"></div>`;
-  const pal=d.palette||DEFAULT_PAL;
-  return `<div class="pal" aria-hidden="true">${pal.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`;
-}
-
-/* ---------- тема ---------- */
-const THEME_KEY="folio-theme";
-try{const t=localStorage.getItem(THEME_KEY);if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}
-function toggleTheme(){
-  const root=document.documentElement;
-  const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme=dark?"light":"dark";
-  try{localStorage.setItem(THEME_KEY,root.dataset.theme)}catch{}
+  const ct=loc(c.t);
+  if(i.disc==="music") return `<div class="cv cv-music" role="img" aria-label="${esc(ct)}" style="--bg:${c.bg};--sl:${c.sl};--tx:${c.tx};--lb:${c.lb}">
+    <div class="sleeve"><span class="st">${esc(ct)}</span><span class="sa">${who}</span></div><div class="vinyl"><span class="lbl"></span></div></div>`;
+  if(i.disc==="lit") return `<div class="cv cv-lit" role="img" aria-label="${esc(ct)}" style="--bg:${c.bg};--bk:${c.bk};--tx:${c.tx}">
+    <div class="book"><span class="ba">${who}</span><span class="bt">${esc(ct)}</span></div></div>`;
+  return `<div class="cv cv-art"><img src="${c.img}" alt="${esc(ct)} — ${esc(i.name)}" loading="lazy"><span class="cv-cap">${esc(ct)}, ${esc(loc(c.y))}</span></div>`;
 }
 
 /* ---------- подсказка из подборки ---------- */
@@ -404,170 +721,230 @@ function suggestion(){
   const free=Object.keys(M).filter(k=>!owned.has(k));
   if(!free.length) return null;
   const last=[...S.pages].reverse().find(p=>LINKS[p.id]);
-  let pick=null, why="";
-  if(last && !owned.has(LINKS[last.id][0]) && aiQueue===0){pick=LINKS[last.id][0];why=LINKS[last.id][1]}
-  else{pick=free[aiQueue%free.length];why=(Object.entries(LINKS).find(([,v])=>v[0]===pick)||[,["","Новое имя для твоей коллекции — расширим кругозор."]])[1][1]}
-  return {id:pick,why};
+  if(last && !owned.has(LINKS[last.id][0]) && aiQueue===0) return {id:LINKS[last.id][0],why:loc(LINKS[last.id][1])};
+  const pick=free[aiQueue%free.length];
+  const link=Object.values(LINKS).find(v=>v[0]===pick);
+  return {id:pick,why:link?loc(link[1]):t("defaultWhy")};
 }
 
-/* ---------- ИИ ---------- */
+/* =====================================================================
+   ИИ
+   ===================================================================== */
 function aiErr(e){
-  if(e?.code==="not_granted") return "ИИ-ассистент выключен. Его можно разрешить в меню разрешений страницы.";
-  if(e?.code==="rate_limited") return "ИИ сейчас перегружен. Попробуй через минуту.";
-  return e?.userMessage||"ИИ не смог ответить. Попробуй ещё раз.";
+  if(e?.code==="not_granted") return t("tNotGranted");
+  if(e?.code==="rate_limited") return t("tBusy");
+  return e?.userMessage||t("tFail");
 }
 async function aiSuggest(disc){
-  const owned=S.pages.map(p=>data(p).name);
-  const scope=disc?`Область: ${DISC[disc]} (${WHO[disc]}).`:"Область любая: живопись, литература или музыка — выбери ту, что разнообразит коллекцию.";
+  const owned=S.pages.map(p=>info(p).name);
+  const scope=disc?`Область: ${T.ru["disc_"+disc]}.`:"Область любая: живопись, литература или музыка — выбери ту, что разнообразит коллекцию.";
   const r=await sample.json(`Ты ИИ-ассистент учебного сайта, где человек по одному изучает великих мастеров.
 ${scope}
 Уже в коллекции: ${owned.length?owned.join(", "):"пока никого"}.
 Посоветуй ОДНОГО нового мастера, которого нет в коллекции. Чередуй страны, эпохи и стили; иногда предлагай не самого очевидного, но значимого. Если в коллекции кто-то есть, по возможности свяжи совет с ним.
-Верни ТОЛЬКО JSON: {"name":"имя и фамилия по-русски","disc":"art|lit|music","why":"1–2 предложения по-русски, почему именно он и как связан с уже изученными"}`,{modelTier:"quick",cache:false});
-  if(!r||!r.name) throw {userMessage:"ИИ не смог подобрать мастера. Попробуй ещё раз."};
-  return {name:String(r.name),disc:DISC[r.disc]?r.disc:(disc||"art"),why:String(r.why||"")};
+Пиши ${LN[LANG]}.
+Верни ТОЛЬКО JSON: {"name":"имя и фамилия","disc":"art|lit|music","why":"1–2 предложения, почему именно он и как связан с уже изученными"}`,{modelTier:"quick",cache:false});
+  if(!r||!r.name) throw {userMessage:t("tNoPick")};
+  return {name:String(r.name),disc:["art","lit","music"].includes(r.disc)?r.disc:(disc||"art"),why:String(r.why||""),lang:LANG};
 }
-async function aiPage(name,disc){
-  const r=await sample.json(`Составь учебную страницу о мастере (${WHO[disc]}): «${name}».
-Пиши по-русски, простым живым языком, только достоверные факты, без выдумок. Если имя неоднозначно, выбери самого известного мастера с таким именем в этой области. Если такого мастера нет вовсе, верни {"error":"коротко почему"}.
+async function aiPage(name,disc,lang){
+  const r=await sample.json(`Составь учебную страницу о мастере (${T.ru["disc_"+disc]}): «${name}».
+Пиши ${LN[lang]}, простым живым языком, только достоверные факты, без выдумок. Если имя неоднозначно, выбери самого известного мастера с таким именем в этой области. Если такого мастера нет вовсе, верни {"error":"коротко почему"}.
 Верни ТОЛЬКО JSON:
-{"name":"полное имя по-русски","disc":"art|lit|music","country":"страна","years":"годы жизни, например 1840–1926","movement":"направление или стиль",
+{"name":"полное имя","disc":"art|lit|music","country":"страна","years":"годы жизни, например 1840–1926","movement":"направление или стиль","movement_en":"то же направление по-английски",
 "palette":["5 цветов #RRGGBB, характерных для его творчества: [0] тёмный, [1] средний, [2] светлый, [3] яркий акцент, [4] глубокий тёмный"],
 "cover":{"t":"название самой известной работы","y":"год"},
 "bio":["3 абзаца биографии по 2–3 предложения"],
 "works":[{"y":"год","t":"название","n":"одно предложение, чем знаменита"}],
 "facts":["3 необычных, запоминающихся факта"]}
 В works дай 4–6 главных работ по хронологии.`,{modelTier:"default"});
-  if(!r||r.error||!r.name) throw {userMessage:r?.error?`ИИ не нашёл такого мастера: ${r.error}`:"ИИ вернул неполный ответ. Попробуй ещё раз."};
-  const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:null;
-  const pal=Array.isArray(r.palette)&&r.palette.map(hex).filter(Boolean).length===5?r.palette:DEFAULT_PAL;
-  return {name:String(r.name),disc:DISC[r.disc]?r.disc:disc,country:String(r.country||""),years:String(r.years||""),movement:String(r.movement||""),
-    palette:pal,cover:{t:String(r.cover?.t||""),y:String(r.cover?.y||"")},
+  if(!r||r.error||!r.name) throw {userMessage:r?.error?t("tNotFound",r.error):t("tIncomplete")};
+  const hex=c=>/^#[0-9a-f]{6}$/i.test(c);
+  return {name:String(r.name),disc:["art","lit","music"].includes(r.disc)?r.disc:disc,country:String(r.country||""),years:String(r.years||""),
+    movement:String(r.movement||""),movement_en:String(r.movement_en||""),
+    palette:Array.isArray(r.palette)&&r.palette.length===5&&r.palette.every(hex)?r.palette:null,
+    coverT:String(r.cover?.t||""),coverY:String(r.cover?.y||""),
     bio:(r.bio||[]).map(String).slice(0,5),
     works:(r.works||[]).slice(0,8).map(w=>({y:String(w.y||""),t:String(w.t||""),n:String(w.n||"")})),
     facts:(r.facts||[]).map(String).slice(0,5)};
 }
-async function buildPage(id){
+async function buildPage(id,lang=LANG){
   const p=S.pages.find(x=>x.id===id); if(!p||!p.custom) return;
-  if(!sample){toast("ИИ-ассистент недоступен в этом просмотре");return}
-  generating.add(id); delete p.custom.error; render(true);
+  const key=id+":"+lang; if(generating.has(key)) return;
+  if(!sample){toast(t("tAIoff"));return}
+  generating.add(key); if(p.custom.err) delete p.custom.err[lang]; render(true);
   try{
-    const c=await aiPage(p.custom.name,p.custom.disc);
+    const c=p.custom, anyName=Object.values(c.i18n||{})[0]?.name||c.seedName;
+    const r=await aiPage(anyName,c.disc,lang);
     const q=S.pages.find(x=>x.id===id); if(!q) return;
-    q.custom=c; log(`ИИ собрал материалы: ${c.name}`); save();
-    if(view!=="page"||current!==id) toast(`Страница «${c.name}» готова`);
+    const cu=q.custom;
+    cu.i18n=cu.i18n||{};
+    cu.i18n[lang]={name:r.name,country:r.country,movement:r.movement,coverT:r.coverT,bio:r.bio,works:r.works,facts:r.facts};
+    if(!cu.palette) cu.palette=r.palette||DEFAULT_PAL;
+    if(!cu.years) cu.years=r.years;
+    if(!cu.coverY) cu.coverY=r.coverY;
+    if(!cu.term) cu.term=resolveTerm(r.movement_en,r.movement);
+    if(cu.disc!==r.disc) cu.disc=r.disc;
+    log("aiBuilt",{id,name:r.name}); save();
+    if(view!=="page"||current!==id) toast(t("tReady",r.name));
   }catch(e){
-    const q=S.pages.find(x=>x.id===id); if(q){q.custom.error=aiErr(e);save()}
-  }finally{generating.delete(id);render(true)}
+    const q=S.pages.find(x=>x.id===id); if(q){q.custom.err={...(q.custom.err||{}),[lang]:aiErr(e)};save()}
+  }finally{generating.delete(key);render(true)}
 }
 async function moreFacts(id){
-  const p=S.pages.find(x=>x.id===id); const d=data(p);
+  const p=S.pages.find(x=>x.id===id); const i=info(p);
   moreBusy.add(id); render(true);
   try{
-    const known=[...d.facts,...(p.extraFacts||[])];
-    const r=await sample.json(`Вот факты, которые человек уже знает о мастере «${d.name}»: ${JSON.stringify(known)}.
-Дай 3 НОВЫХ интересных и достоверных факта, не повторяя эти. По-русски, по 1–2 предложения. Верни ТОЛЬКО JSON-массив строк.`,{modelTier:"default",cache:false});
+    const known=[...(i.facts||[]),...(p.extra?.[LANG]||[])];
+    const r=await sample.json(`Вот факты, которые человек уже знает о мастере «${i.name}»: ${JSON.stringify(known)}.
+Дай 3 НОВЫХ интересных и достоверных факта, не повторяя эти. Пиши ${LN[LANG]}, по 1–2 предложения. Верни ТОЛЬКО JSON-массив строк.`,{modelTier:"default",cache:false});
     const add=Array.isArray(r)?r.map(String).filter(Boolean).slice(0,3):[];
-    if(add.length){p.extraFacts=[...(p.extraFacts||[]),...add];log(`${d.name}: ещё ${add.length} факта от ИИ`);save()}
+    if(add.length){p.extra={...(p.extra||{}),[LANG]:[...(p.extra?.[LANG]||[]),...add]};log("more",{id,name:i.name,k:add.length});save()}
   }catch(e){toast(aiErr(e))}
   finally{moreBusy.delete(id);render(true)}
 }
 async function askAI(){
-  if(!sample){toast("ИИ-ассистент недоступен в этом просмотре");return}
+  if(!sample){toast(t("tAIoff"));return}
   aiSug="loading"; render(true);
   try{aiSug=await aiSuggest(null)}catch(e){aiSug=null;toast(aiErr(e))}
   render(true);
 }
+async function buildTerm(key,label,disc){
+  const k=key+":"+LANG; if(termBusy.has(k)) return;
+  termBusy.add(k); delete termErr[k]; renderDrawer();
+  try{
+    const r=await sample.json(`Объясни направление (течение, стиль) «${label}» в области: ${T.ru["disc_"+disc]||"искусство"}.
+Пиши ${LN[LANG]}, просто и точно, для того, кто только начинает изучать искусство. Только достоверные сведения.
+Верни ТОЛЬКО JSON: {"name":"название направления","period":"годы или век","def":"2–3 предложения: что это такое, где и когда возникло","traits":["3 главные черты"],"people":["3–4 главных представителя"]}`,{modelTier:"default"});
+    if(!r||!r.name||!r.def) throw {userMessage:t("tIncomplete")};
+    S.terms[key]={...(S.terms[key]||{}),[LANG]:{name:String(r.name),period:String(r.period||""),def:String(r.def),traits:(r.traits||[]).map(String).slice(0,5),people:(r.people||[]).map(String).slice(0,6)}};
+    save();
+  }catch(e){termErr[k]=aiErr(e)}
+  finally{termBusy.delete(k);renderDrawer();render(true)}
+}
 
-/* ---------- отрисовка ---------- */
+/* =====================================================================
+   ОТРИСОВКА
+   ===================================================================== */
+function renderChrome(){
+  document.documentElement.lang=LANG;
+  document.getElementById("tagline").textContent=t("tagline");
+  document.getElementById("nav").innerHTML=[["home","navHome"],["history","navHistory"]].map(([v,k])=>
+    `<button data-action="nav" data-view="${v}" aria-current="${v===view||(view==="page"&&v==="home")}">${t(k)}</button>`).join("");
+  const langs=document.getElementById("langs");
+  langs.setAttribute("aria-label",t("langLabel"));
+  langs.innerHTML=Object.entries(LANGS).map(([k,l])=>`<button data-action="lang" data-lang="${k}" aria-pressed="${k===LANG}" lang="${k}">${l}</button>`).join("");
+  const tb=document.getElementById("themeBtn"); tb.setAttribute("aria-label",t("theme")); tb.title=t("theme");
+  const set=(id,k)=>document.getElementById(id).textContent=t(k);
+  set("m-eyebrow","mEyebrow");set("mtitle","mTitle");set("m-label","mLabel");set("m-cancel","cancel");set("m-create","mCreate");set("m-ai","mAI");
+  document.getElementById("mname").placeholder=t("mPh");
+  document.getElementById("mhint").textContent=t(isClaude?"mHint":"mHintNoAI");
+  document.getElementById("mdisc").innerHTML=["art","lit","music"].map(d=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${d===modalDisc}">${t("disc_"+d)}</button>`).join("");
+}
+
 function render(keepScroll){
-  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.view===view||(view==="page"&&b.dataset.view==="home"))));
+  renderChrome();
   const app=document.getElementById("app"), y=scrollY;
   const ta=document.activeElement?.dataset?.action==="notes"?document.activeElement:null;
   const sel=ta?[ta.selectionStart,ta.selectionEnd]:null;
   if(view==="page") app.innerHTML=pageView();
   else if(view==="history") app.innerHTML=historyView();
   else app.innerHTML=homeView();
-  if(keepScroll) scrollTo({top:y}); else scrollTo({top:0});
+  scrollTo({top:keepScroll?y:0});
   if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
+  // собрать материалы на выбранном языке, если их ещё нет
+  if(view==="page"&&sample){const p=S.pages.find(x=>x.id===current);
+    if(p?.custom&&!info(p).ready&&!generating.has(p.id+":"+LANG)&&!p.custom.err?.[LANG]) buildPage(p.id,LANG)}
 }
 
 function aiCard(){
-  if(aiSug==="loading") return `<div class="ai thinking"><span class="tag"><span class="dot"></span>ИИ-ассистент думает</span><div class="skel" style="width:70%;height:26px"></div><div class="skel"></div><div class="skel" style="width:85%"></div></div>`;
+  if(aiSug==="loading") return `<div class="ai thinking"><span class="tag"><span class="dot"></span>${t("aiThinking")}</span><div class="skel" style="width:70%;height:26px"></div><div class="skel"></div><div class="skel" style="width:85%"></div></div>`;
   if(aiSug) return `<div class="ai">
-      <span class="tag"><span class="dot"></span>ИИ-ассистент предлагает</span>
+      <span class="tag"><span class="dot"></span>${t("aiSuggests")}</span>
       <h3>${esc(aiSug.name)}</h3>
-      <p>${DISC[aiSug.disc]}</p>
+      <p>${t("disc_"+aiSug.disc)}</p>
       ${aiSug.why?`<p class="why">${esc(aiSug.why)}</p>`:""}
       <div class="btns">
-        <button class="btn btn-accent" data-action="adopt-ai">Создать страницу</button>
-        <button class="btn btn-ghost" data-action="ask-ai">Другой вариант</button>
+        <button class="btn btn-accent" data-action="adopt-ai">${t("createPage")}</button>
+        <button class="btn btn-ghost" data-action="ask-ai">${t("another")}</button>
       </div></div>`;
   const s=suggestion();
-  if(s) return `<div class="ai">
-      <span class="tag"><span class="dot"></span>ИИ-ассистент предлагает</span>
-      ${palStrip({id:s.id})}
-      <h3>${esc(M[s.id].name)}</h3>
-      <p>${DISC[M[s.id].disc]} · ${esc(M[s.id].country)} · ${esc(M[s.id].years)}</p>
+  if(s){const i=info({id:s.id});return `<div class="ai">
+      <span class="tag"><span class="dot"></span>${t("aiSuggests")}</span>
+      ${cover({id:s.id})}
+      <h3>${esc(i.name)}</h3>
+      <p>${t("disc_"+i.disc)} · ${esc(i.country)} · ${esc(i.years)}</p>
+      <p>${termButton(i)}</p>
       <p class="why">${esc(s.why)}</p>
       <div class="btns">
-        <button class="btn btn-accent" data-action="adopt" data-id="${s.id}">Создать страницу</button>
-        <button class="btn btn-ghost" data-action="next">Другой вариант</button>
-        ${sample?`<button class="btn btn-ghost" data-action="ask-ai">Кого-то нового</button>`:""}
-      </div></div>`;
-  return `<div class="ai"><span class="tag"><span class="dot"></span>ИИ-ассистент</span><h3>Подборка пройдена</h3>
-    <p>Все мастера из стартовой подборки уже в коллекции. ${sample?"Попроси ИИ найти кого-то нового.":"Добавь своё имя через «Новая страница»."}</p>
-    ${sample?`<div class="btns"><button class="btn btn-accent" data-action="ask-ai">Предложи мастера</button></div>`:""}</div>`;
+        <button class="btn btn-accent" data-action="adopt" data-id="${s.id}">${t("createPage")}</button>
+        <button class="btn btn-ghost" data-action="next">${t("another")}</button>
+        ${sample?`<button class="btn btn-ghost" data-action="ask-ai">${t("someoneNew")}</button>`:""}
+      </div></div>`}
+  return `<div class="ai"><span class="tag"><span class="dot"></span>${t("aiName")}</span><h3>${t("doneTitle")}</h3>
+    <p>${t(sample?"doneAI":"doneNoAI")}</p>
+    ${sample?`<div class="btns"><button class="btn btn-accent" data-action="ask-ai">${t("suggestMaster")}</button></div>`:""}</div>`;
+}
+
+function evText(h){
+  if(h.text) return h.text;
+  const n=h.id?nameOf(h.id,h.name):h.name;
+  switch(h.ev){
+    case "add":return t("evAdd",n); case "aiSuggest":return t("evAiSuggest",n); case "aiBuilt":return t("evAiBuilt",n);
+    case "study":return t("evStudy",n,t("part_"+h.k)); case "full":return t("evFull",n); case "removed":return t("evRemoved",n);
+    case "more":return t("evMore",n,h.k); case "starter":return t("evStarter",nameOf("monet"),nameOf("bach"));
+    case "term":return t("evTerm",termName(h.key,h.label)); default:return "";
+  }
 }
 
 function homeView(){
   const studied=S.pages.filter(p=>pct(p)===100).length;
   const days=new Set(S.history.map(h=>new Date(h.t).toDateString())).size;
-  const list=S.pages.filter(p=>filter==="all"||data(p).disc===filter);
+  const list=S.pages.filter(p=>filter==="all"||info(p).disc===filter);
   const recent=[...S.history].reverse().slice(0,5);
   return `
-  ${banner?`<p class="banner">${esc(banner)}</p>`:""}
+  ${bannerKey?`<p class="banner">${esc(t(bannerKey))}</p>`:""}
   <section class="hero">
     <div>
-      <span class="eyebrow">Личный атлас · художники, писатели, композиторы</span>
-      <h1>Изучай мастеров <em>по одному.</em></h1>
+      <span class="eyebrow">${t("eyebrow")}</span>
+      <h1>${t("h1a")} <em>${t("h1b")}</em></h1>
     </div>
     <div class="stats" role="list">
-      <div class="stat" role="listitem"><b>${S.pages.length}</b><span>страниц</span></div>
-      <div class="stat" role="listitem"><b>${studied}</b><span>изучено</span></div>
-      <div class="stat" role="listitem"><b>${days}</b><span>дней с атласом</span></div>
+      <div class="stat" role="listitem"><b>${S.pages.length}</b><span>${t("statPages")}</span></div>
+      <div class="stat" role="listitem"><b>${studied}</b><span>${t("statDone")}</span></div>
+      <div class="stat" role="listitem"><b>${days}</b><span>${t("statDays")}</span></div>
     </div>
   </section>
   <div class="grid-main">
     <section aria-labelledby="col">
       <div class="row">
-        <h2 id="col">Моя коллекция</h2>
-        <div class="chips" role="group" aria-label="Фильтр">
-          ${[["all","Все"],["art","Живопись"],["lit","Литература"],["music","Музыка"]].map(([k,l])=>`<button class="chip" data-action="filter" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join("")}
+        <h2 id="col">${t("collection")}</h2>
+        <div class="chips" role="group">
+          ${[["all","all"],["art","disc_art"],["lit","disc_lit"],["music","disc_music"]].map(([k,l])=>`<button class="chip" data-action="filter" data-f="${k}" aria-pressed="${filter===k}">${t(l)}</button>`).join("")}
         </div>
       </div>
       <div class="cards">
-        <button class="card add" data-action="open"><span class="plus" aria-hidden="true">+</span><strong>Новая страница</strong><span>Впиши любое имя или доверься ИИ</span></button>
-        ${list.map(p=>{const d=data(p),v=pct(p);return `
-        <button class="card" data-action="openpage" data-id="${esc(p.id)}">
-          ${palStrip(p)}
+        <button class="card add" data-action="open"><span class="plus" aria-hidden="true">+</span><strong>${t("newPage")}</strong><span>${t("newPageSub")}</span></button>
+        ${list.map(p=>{const i=info(p),v=pct(p),busy=[...generating].some(k=>k.startsWith(p.id+":"));return `
+        <div class="card" role="button" tabindex="0" data-action="openpage" data-id="${esc(p.id)}">
+          ${cover(p)}
           <div class="body">
-            <span class="disc">${DISC[d.disc]}</span>
-            <span class="name">${esc(d.name)}</span>
-            <span class="meta">${ready(p)?esc(d.years)+(d.movement?" · "+esc(d.movement):""):generating.has(p.id)?"ИИ собирает материалы…":"черновик"}</span>
+            <span class="disc">${t("disc_"+i.disc)}</span>
+            <span class="name">${esc(i.name)}</span>
+            <span class="meta">${hasContent(p)?esc(i.years)+(i.movement?" · ":"")+termButton(i,"span"):esc(busy?t("aiBuilding"):t("draft"))}</span>
             <span class="prog"><span class="track"><span class="fill" style="width:${v}%"></span></span>${v}%</span>
           </div>
-        </button>`}).join("")}
+        </div>`}).join("")}
       </div>
-      ${S.pages.length===0?`<p class="empty" style="margin-top:14px">Коллекция пока пустая. Начни с мастера, которого советует ИИ-ассистент, или впиши своё имя через «Новая страница».</p>`:list.length===0?`<p class="empty" style="margin-top:14px">В этом разделе пока пусто.</p>`:""}
+      ${S.pages.length===0?`<p class="empty" style="margin-top:14px">${t("emptyCollection")}</p>`:list.length===0?`<p class="empty" style="margin-top:14px">${t("emptyFilter")}</p>`:""}
     </section>
-    <aside>
+    <aside class="side">
       ${aiCard()}
       <div class="mini">
-        <h4>Недавно</h4>
-        ${recent.length?`<ul class="log">${recent.map(h=>`<li><time>${fmt(h.t)}</time><span>${esc(h.text)}</span></li>`).join("")}</ul>
-        <button class="btn btn-line" style="margin-top:14px;width:100%" data-action="nav" data-view="history">Вся история</button>`
-        :`<p class="mhint">Здесь появятся твои шаги: новые страницы и изученные разделы.</p>`}
+        <h4>${t("recent")}</h4>
+        ${recent.length?`<ul class="log">${recent.map(h=>`<li><time>${fmt(h.t)}</time><span>${esc(evText(h))}</span></li>`).join("")}</ul>
+        <button class="btn btn-line" style="margin-top:14px;width:100%" data-action="nav" data-view="history">${t("allHistory")}</button>`
+        :`<p class="mhint">${t("recentEmpty")}</p>`}
       </div>
     </aside>
   </div>`;
@@ -577,73 +954,132 @@ function section(n,title,key,p,body){
   const done=p.read[key];
   return `<section class="sec" aria-labelledby="s-${key}">
     <div class="sec-label"><span class="num">${n}</span><h3 id="s-${key}">${title}</h3>
-      <button class="check" data-action="read" data-k="${key}" aria-pressed="${done}"><span class="box">✓</span>${done?"Изучено":"Отметить изученным"}</button>
+      <button class="check" data-action="read" data-k="${key}" aria-pressed="${done}"><span class="box">✓</span>${done?t("studied"):t("markRead")}</button>
     </div><div>${body}</div></section>`;
 }
 
 function pageView(){
   const p=S.pages.find(x=>x.id===current); if(!p){view="home";return homeView()}
-  const d=data(p), v=pct(p), ok=ready(p);
-  const head=`<button class="back" data-action="nav" data-view="home">← Коллекция</button>
+  const i=info(p), v=pct(p);
+  const head=`<button class="back" data-action="nav" data-view="home">${t("back")}</button>
   <section class="mhead">
-    <span class="eyebrow">${DISC[d.disc]}${d.country?" · "+esc(d.country):""}${d.years?" · "+esc(d.years):""}</span>
-    <div><div class="name">${esc(d.name)}</div>${d.movement?`<div class="movement">${esc(d.movement)}</div>`:""}</div>
+    <span class="eyebrow">${t("disc_"+i.disc)}${i.country?" · "+esc(i.country):""}${i.years?" · "+esc(i.years):""}</span>
+    <div><div class="name">${esc(i.name)}</div>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div>
     ${cover(p)}
-    <div class="actions"><span class="progress-pill">Прогресс изучения: <b style="color:var(--ink)">${v}%</b> · добавлено ${fmt(p.addedAt)}</span>
-      ${confirmRemove?`<span class="confirm">Убрать страницу вместе с заметками? <button class="btn btn-ink" data-action="remove-yes">Убрать</button><button class="btn btn-line" data-action="remove-no">Отмена</button></span>`
-        :`<button class="btn btn-line" data-action="remove">Убрать из коллекции</button>`}</div>
+    <div class="actions"><span class="progress-pill">${t("progress")}: <b style="color:var(--ink)">${v}%</b> · ${t("added")} ${fmt(p.addedAt)}</span>
+      ${confirmRemove?`<span class="confirm">${t("removeAsk")} <button class="btn btn-ink" data-action="remove-yes">${t("removeYes")}</button><button class="btn btn-line" data-action="remove-no">${t("cancel")}</button></span>`
+        :`<button class="btn btn-line" data-action="remove">${t("remove")}</button>`}</div>
   </section>`;
-  const notes=`<section class="sec" aria-labelledby="s-notes"><div class="sec-label"><span class="num">${ok?"IV":"II"}</span><h3 id="s-notes">Мои заметки</h3></div>
-    <div><textarea class="notes" id="notes-${esc(p.id)}" data-action="notes" aria-labelledby="s-notes" placeholder="Что запомнилось? Что посмотреть или прочитать дальше?">${esc(p.notes||"")}</textarea><p class="hint">Сохраняется автоматически</p></div></section>`;
-  if(!ok){
-    const busy=generating.has(p.id);
-    const body=busy?`<div class="draft busy">ИИ-ассистент собирает для «${esc(d.name)}» биографию, главные работы и интересные факты. Обычно это занимает 15–30 секунд.</div>`
-      :`<div class="draft">${p.custom.error?esc(p.custom.error):`Материалы для «${esc(d.name)}» ещё не собраны.`}
-        ${sample?`<button class="btn btn-ink" data-action="build">Собрать материалы с ИИ</button>`:`<span>ИИ-ассистент недоступен в этом просмотре. Пока можно вести свои заметки.</span>`}</div>`;
-    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>Материалы</h3></div><div>${body}</div></section>${notes}</div>`;
+  const notes=`<section class="sec" aria-labelledby="s-notes"><div class="sec-label"><span class="num">${i.ready?"IV":"II"}</span><h3 id="s-notes">${t("notes")}</h3></div>
+    <div><textarea class="notes" id="notes-${esc(p.id)}" data-action="notes" aria-labelledby="s-notes" placeholder="${esc(t("notesPh"))}">${esc(p.notes||"")}</textarea><p class="hint">${t("autosave")}</p></div></section>`;
+  if(!i.ready){
+    const busy=generating.has(p.id+":"+LANG), err=p.custom.err?.[LANG];
+    const body=busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
+      :`<div class="draft">${esc(err||t("notBuilt",i.name))}
+        ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
+    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}</div></section>${notes}</div>`;
   }
-  const facts=[...d.facts,...(p.extraFacts||[])];
+  const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section("I","Биография","bio",p,`<div class="bio">${d.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",d.disc==="lit"?"Произведения":d.disc==="music"?"Сочинения":"Главные работы","works",p,`<ol class="works">${d.works.map(w=>{const [y,t,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(t)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>`)}
-    ${section("III","Интересные факты","facts",p,`<div class="facts">${facts.map((f,i)=>`<div class="fact"><b>${String(i+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
-      ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?"ИИ ищет новые факты…":"+ Ещё факты от ИИ"}</button>`:""}`)}
+    ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
+    ${section("II",t("works_"+i.disc),"works",p,`<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>`)}
+    ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
+      ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}</div>`;
 }
 
 function historyView(){
   const items=[...S.history].reverse();
-  return `<section class="hero" style="grid-template-columns:minmax(0,1fr)"><div><span class="eyebrow">Всё, что ты изучил</span><h1>Моя <em>история</em></h1></div></section>
-  ${items.length?`<ol class="timeline">${items.map(h=>`<li class="${esc(h.type)}"><time>${new Date(h.t).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})}</time><p>${esc(h.text)}</p></li>`).join("")}</ol>`:`<p class="empty" style="margin:28px 0">История пока пуста. Создай первую страницу, и шаги появятся здесь.</p>`}`;
+  return `<section class="hero" style="grid-template-columns:minmax(0,1fr)"><div><span class="eyebrow">${t("histEyebrow")}</span><h1>${t("histA")} <em>${t("histB")}</em></h1></div></section>
+  ${items.length?`<ol class="timeline">${items.map(h=>`<li class="${esc(h.type)}"><time>${new Date(h.t).toLocaleDateString(LOCALE[LANG],{day:"numeric",month:"long",year:"numeric"})}</time><p>${esc(evText(h))}</p></li>`).join("")}</ol>`:`<p class="empty" style="margin:28px 0">${t("histEmpty")}</p>`}`;
 }
 
-/* ---------- действия ---------- */
-function addPage(id){
+/* ---------- словарная статья о направлении ---------- */
+function renderDrawer(){
+  const d=document.getElementById("drawer"), scrim=document.getElementById("scrim");
+  if(!termOpen){d.classList.remove("open");scrim.classList.remove("open");return}
+  const {key,label,disc}=termOpen;
+  const builtin=TERMS[key]?.[LANG], gen=S.terms[key]?.[LANG], art=builtin||gen;
+  const k=key+":"+LANG, busy=termBusy.has(k), err=termErr[k];
+  const icon=ICONS[key]||ICONS[TERMS[key]?.disc||disc]||ICONS.art;
+  const area=TERMS[key]?.disc||disc;
+  const ownNames=new Map(Object.keys(M).map(id=>[M[id][LANG].name,id]));
+  let body;
+  if(art){
+    body=`<p class="def">${esc(art.def)}</p>
+      ${art.traits?.length?`<div><h4>${t("traits")}</h4><ul class="traits">${art.traits.map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ul></div>`:""}
+      ${art.people?.length?`<div><h4>${t("people")}</h4><div class="people">${art.people.map(n=>{const id=ownNames.get(n);
+        return id?`<button class="chip" data-action="person" data-id="${id}">${esc(n)} →</button>`:`<span class="chip">${esc(n)}</span>`}).join("")}</div>
+        ${art.people.some(n=>ownNames.has(n))?`<p class="dnote" style="margin-top:8px">${t("inCollection")}</p>`:""}</div>`:""}
+      ${!builtin?`<p class="dnote">${t("termByAI")}</p>`:""}`;
+  }else if(busy){
+    body=`<p class="dnote">${t("termLoading")}</p><div style="display:grid;gap:10px">${'<div class="skel light"></div>'.repeat(4)}</div>`;
+  }else if(err){
+    body=`<p class="def">${esc(err)}</p>${sample?`<div><button class="btn btn-ink" data-action="term-retry">${t("termRetry")}</button></div>`:""}`;
+  }else{
+    body=`<p class="def">${t("termNoAI")}</p>`;
+  }
+  d.innerHTML=`<div class="dtop"><div class="ticon">${icon}</div><button class="dclose" data-action="term-close" aria-label="${t("close")}">×</button></div>
+    <div><span class="eyebrow">${t("movement")} · ${t("disc_"+area)}</span>
+      <h2 id="dtitle">${esc(art?.name||label)}</h2>
+      ${art?.period?`<div class="period">${t("period")}: ${esc(art.period)}</div>`:""}</div>
+    ${body}`;
+  d.classList.add("open"); scrim.classList.add("open");
+  if(!art&&!busy&&!err&&sample) buildTerm(key,label,area);
+}
+function openTerm(key,label,disc){
+  termOpen={key,label,disc};
+  if(!S.seenTerms[key]){S.seenTerms[key]=1;log("term",{key,label});save()}
+  renderDrawer();
+  document.querySelector("#drawer .dclose")?.focus();
+}
+function closeTerm(){termOpen=null;renderDrawer()}
+
+/* =====================================================================
+   ДЕЙСТВИЯ
+   ===================================================================== */
+function addPage(id,viaAI){
   if(S.pages.some(p=>p.id===id)){current=id;view="page";render();return}
   S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:""});
-  log(`Создана страница «${M[id].name}»`); save(); current=id; view="page"; confirmRemove=false; render(); toast("Страница создана");
+  log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
 }
 function findLocal(name){
   const q=name.trim().toLowerCase();
-  return Object.entries(M).find(([,m])=>m.name.toLowerCase()===q||m.name.toLowerCase().split(" ").includes(q))?.[0];
+  for(const [id,m] of Object.entries(M)) for(const l of Object.keys(LANGS)){const n=m[l].name.toLowerCase();if(n===q||n.split(" ").includes(q))return id}
+  return null;
 }
-function addCustom(name,disc,why){
-  const local=findLocal(name); if(local){addPage(local);return}
-  const dup=S.pages.find(p=>p.custom&&p.custom.name.toLowerCase()===name.trim().toLowerCase());
+function addCustom(name,disc,viaAI){
+  name=name.trim();
+  const local=findLocal(name); if(local){addPage(local,viaAI);return}
+  const dup=S.pages.find(p=>p.custom&&Object.values(p.custom.i18n||{}).concat([{name:p.custom.seedName}]).some(x=>x?.name?.toLowerCase()===name.toLowerCase()));
   if(dup){current=dup.id;view="page";render();return}
   const id="custom-"+Date.now();
-  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{name:name.trim(),disc}});
-  log(why?`ИИ предложил: ${name.trim()}`:`Создана страница «${name.trim()}»`); save();
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:"",i18n:{}}});
+  log(viaAI?"aiSuggest":"add",{id,name}); save();
   current=id; view="page"; confirmRemove=false; render();
-  if(sample) buildPage(id);
+}
+function setLang(l){
+  if(!LANGS[l]||l===LANG) return;
+  LANG=l; try{localStorage.setItem("folio-lang",l)}catch{}
+  if(aiSug&&aiSug!=="loading"&&aiSug.lang!==LANG) aiSug=null;
+  render(true); renderDrawer();
+}
+
+const THEME_KEY="folio-theme";
+try{const th=localStorage.getItem(THEME_KEY);if(th==="dark"||th==="light")document.documentElement.dataset.theme=th}catch{}
+function toggleTheme(){
+  const root=document.documentElement;
+  const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme=dark?"light":"dark";
+  try{localStorage.setItem(THEME_KEY,root.dataset.theme)}catch{}
 }
 
 const modal=document.getElementById("modal"), mname=document.getElementById("mname"), msugg=document.getElementById("msugg");
 function fillSugg(){
   const q=mname.value.trim().toLowerCase();
   const owned=new Set(S.pages.map(p=>p.id));
-  const res=Object.entries(M).filter(([k,m])=>!owned.has(k)&&(!q||m.name.toLowerCase().includes(q))).slice(0,6);
-  msugg.innerHTML=res.map(([k,m])=>`<button type="button" role="option" data-action="pick" data-id="${k}">${esc(m.name)}<span>${DISC[m.disc]} · ${esc(m.years)}</span></button>`).join("");
+  const res=Object.keys(M).filter(k=>!owned.has(k)&&(!q||Object.keys(LANGS).some(l=>M[k][l].name.toLowerCase().includes(q)))).slice(0,6);
+  msugg.innerHTML=res.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}">${esc(M[k][LANG].name)}<span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`).join("");
 }
 mname.addEventListener("input",fillSugg);
 document.getElementById("mdisc").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;modalDisc=b.dataset.d;document.querySelectorAll("#mdisc .chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)))});
@@ -656,7 +1092,12 @@ document.getElementById("mform").addEventListener("submit",e=>{
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
+  if(a==="term"){e.preventDefault();openTerm(b.dataset.term,b.dataset.label,b.dataset.disc);return}
+  if(a==="term-close"){closeTerm();return}
+  if(a==="term-retry"){const k=termOpen.key+":"+LANG;delete termErr[k];renderDrawer();return}
+  if(a==="person"){closeTerm();addPage(b.dataset.id);return}
   if(a==="theme"){toggleTheme()}
+  else if(a==="lang"){setLang(b.dataset.lang)}
   else if(a==="nav"){view=b.dataset.view;confirmRemove=false;render()}
   else if(a==="filter"){filter=b.dataset.f;render(true)}
   else if(a==="openpage"){current=b.dataset.id;view="page";confirmRemove=false;render()}
@@ -664,56 +1105,61 @@ document.addEventListener("click",async e=>{
   else if(a==="close"){modal.close()}
   else if(a==="pick"){modal.close();addPage(b.dataset.id)}
   else if(a==="ai-pick"){
-    if(!sample){const s=suggestion();modal.close();if(s){log(`ИИ предложил: ${M[s.id].name}`);addPage(s.id)}else toast("Все мастера из подборки уже в коллекции");return}
-    b.disabled=true;b.textContent="ИИ выбирает…";
-    try{const s=await aiSuggest(modalDisc);modal.close();addCustom(s.name,s.disc,s.why);if(s.why)toast(s.why)}
+    if(!sample){const s=suggestion();modal.close();if(s)addPage(s.id,true);else toast(t("tAllOwned"));return}
+    b.disabled=true;b.textContent=t("mAIbusy");
+    try{const s=await aiSuggest(modalDisc);modal.close();addCustom(s.name,s.disc,true);if(s.why)toast(s.why)}
     catch(err){toast(aiErr(err))}
-    finally{b.disabled=false;b.textContent="Пусть выберет ИИ"}
+    finally{b.disabled=false;b.textContent=t("mAI")}
   }
-  else if(a==="adopt"){aiQueue=0;log(`ИИ предложил: ${M[b.dataset.id].name}`);addPage(b.dataset.id)}
+  else if(a==="adopt"){aiQueue=0;addPage(b.dataset.id,true)}
   else if(a==="next"){aiQueue++;render(true)}
   else if(a==="ask-ai"){askAI()}
-  else if(a==="adopt-ai"){const s=aiSug;aiSug=null;addCustom(s.name,s.disc,s.why)}
-  else if(a==="build"){buildPage(current)}
+  else if(a==="adopt-ai"){const s=aiSug;aiSug=null;addCustom(s.name,s.disc,true)}
+  else if(a==="build"){buildPage(current,LANG)}
   else if(a==="more"){moreFacts(current)}
   else if(a==="read"){const p=S.pages.find(x=>x.id===current);const k=b.dataset.k;p.read[k]=!p.read[k];
-    if(p.read[k]){const labels={bio:"биография",works:"работы",facts:"факты"};log(`${data(p).name}: изучено — ${labels[k]}`,"study");if(pct(p)===100){log(`Страница «${data(p).name}» изучена полностью`,"study");toast("Мастер изучен полностью")}}
+    if(p.read[k]){const n=info(p).name;log("study",{id:p.id,name:n,k});if(pct(p)===100){log("full",{id:p.id,name:n});toast(t("tFull"))}}
     save();render(true)}
   else if(a==="remove"){confirmRemove=true;render(true)}
   else if(a==="remove-no"){confirmRemove=false;render(true)}
-  else if(a==="remove-yes"){const p=S.pages.find(x=>x.id===current);S.pages=S.pages.filter(x=>x.id!==current);if(p)log(`Страница «${data(p).name}» убрана`);confirmRemove=false;save();view="home";render();toast("Страница убрана")}
+  else if(a==="remove-yes"){const p=S.pages.find(x=>x.id===current);const n=p?info(p).name:"";S.pages=S.pages.filter(x=>x.id!==current);if(p)log("removed",{name:n});confirmRemove=false;save();view="home";render();toast(t("tRemoved"))}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&termOpen){closeTerm();return}
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[role="button"][data-action]')){e.preventDefault();e.target.click()}
 });
 document.addEventListener("input",e=>{if(e.target.dataset.action==="notes"){const p=S.pages.find(x=>x.id===current);if(p){p.notes=e.target.value;save()}}});
 
-/* ---------- старт ---------- */
+/* =====================================================================
+   СТАРТ
+   ===================================================================== */
 // При самом первом открытии в коллекции уже лежат две стартовые страницы, как в макете.
 function starter(){
   if(S.pages.length||S.history.length) return;
-  const t=Date.now();
-  S.pages=[{id:"monet",addedAt:t,read:{bio:false,works:false,facts:false},notes:""},
-           {id:"bach",addedAt:t,read:{bio:false,works:false,facts:false},notes:""}];
-  S.history=[{t,text:"Стартовые страницы: Клод Моне и Иоганн Себастьян Бах",type:"add"}];
+  const ts=Date.now();
+  S.pages=[{id:"monet",addedAt:ts,read:{bio:false,works:false,facts:false},notes:""},
+           {id:"bach",addedAt:ts,read:{bio:false,works:false,facts:false},notes:""}];
+  S.history=[{t:ts,ev:"starter",type:"add"}];
 }
 render();
 (async()=>{
   // Вне claude.ai (например, на GitHub Pages) ИИ и облака нет: сайт работает на localStorage.
-  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  const use=n=>isClaude?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   const [db,smp,user]=await Promise.all([use("db"),use("sample"),use("user")]);
   sample=smp;
   const uid=user?await user.id():null;
   if(db&&uid){
     dbDoc=db.collection("data/users/"+uid).doc("foliant");
-    const slow=setTimeout(()=>{banner="Облачная копия пока не отвечает. Показываю то, что сохранено в этом браузере.";render(true)},10000);
+    const slow=setTimeout(()=>{bannerKey="bSlow";render(true)},10000);
     try{
-      const snap=await dbDoc.get(); clearTimeout(slow); banner="";
+      const snap=await dbDoc.get(); clearTimeout(slow); bannerKey="";
       const remote=snap.exists?snap.data():null;
-      if(remote&&Array.isArray(remote.pages)&&(remote.pages.length||remote.history?.length)){S=JSON.parse(JSON.stringify(remote));try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+      if(remote&&Array.isArray(remote.pages)&&(remote.pages.length||remote.history?.length)){S=migrate(JSON.parse(JSON.stringify(remote)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
       else{starter();save()}
-    }catch{clearTimeout(slow);dbDoc=null;starter();banner="Облачное сохранение недоступно. Коллекция хранится только в этом браузере."}
+    }catch{clearTimeout(slow);dbDoc=null;starter();bannerKey="bCloudOff"}
   }else{
     starter();save();
-    banner=window.claude?.use?"Ты не вошёл в аккаунт, поэтому коллекция хранится только в этом браузере."
-      :"Это версия без ИИ: коллекция хранится в этом браузере, новые имена сохраняются как черновики.";
+    bannerKey=isClaude?"bNoLogin":"bOffline";
   }
   render(true);
 })();
