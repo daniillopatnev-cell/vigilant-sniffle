@@ -4,11 +4,11 @@
    в фоновом потоке, а дальше играет как обычная запись: без рывков,
    с паузой, перемоткой, переходом к следующему фрагменту и мини-плеером.
    ===================================================================== */
-Object.assign(T.ru,{trPrev:"Предыдущий фрагмент",trNext:"Следующий фрагмент",volume:"Громкость",seekLbl:"Перемотка",closePlayer:"Закрыть плеер",
+Object.assign(T.ru,{recReal:"запись",listenNoteRec:"Где есть пометка «запись» — настоящее исполнение со свободной лицензией с Wikimedia Commons; остальное сыграно в браузере по нотам.",trPrev:"Предыдущий фрагмент",trNext:"Следующий фрагмент",volume:"Громкость",seekLbl:"Перемотка",closePlayer:"Закрыть плеер",
   preparing:"Готовлю звук…",openComposer:"Открыть страницу композитора",resume:"Продолжить"});
-Object.assign(T.uk,{trPrev:"Попередній фрагмент",trNext:"Наступний фрагмент",volume:"Гучність",seekLbl:"Перемотування",closePlayer:"Закрити плеєр",
+Object.assign(T.uk,{recReal:"запис",listenNoteRec:"Де є позначка «запис» — справжнє виконання з вільною ліцензією з Wikimedia Commons; решту зіграно в браузері за нотами.",trPrev:"Попередній фрагмент",trNext:"Наступний фрагмент",volume:"Гучність",seekLbl:"Перемотування",closePlayer:"Закрити плеєр",
   preparing:"Готую звук…",openComposer:"Відкрити сторінку композитора",resume:"Продовжити"});
-Object.assign(T.en,{trPrev:"Previous excerpt",trNext:"Next excerpt",volume:"Volume",seekLbl:"Seek",closePlayer:"Close player",
+Object.assign(T.en,{recReal:"recording",listenNoteRec:"Items marked “recording” are real performances under free licences from Wikimedia Commons; the rest are played in your browser from the notes.",trPrev:"Previous excerpt",trNext:"Next excerpt",volume:"Volume",seekLbl:"Seek",closePlayer:"Close player",
   preparing:"Preparing audio…",openComposer:"Open the composer’s page",resume:"Resume"});
 
 /* ---------- ноты ---------- */
@@ -163,12 +163,29 @@ function bufferFor(id){
   const b=AC.createBuffer(2,r.L.length,r.sr); b.copyToChannel(r.L,0); b.copyToChannel(r.R,1);
   BUFS.set(id,b); return b;
 }
+/* ---------- настоящие записи (audio/*.mp3), играют потоково через <audio> ---------- */
+const RECFAIL=new Set();
+const recFor=(key,k)=>{const id=key+":"+k; return RECFAIL.has(id)?null:RECORDINGS[id]||null};
+const durOf=(key,k)=>recFor(key,k)?.dur||trackDur(tracksFor(key)[k]);
+// у записи может быть своё название (например, вся первая часть симфонии, а не только тема)
+const trTitle=(key,k)=>{const r=recFor(key,k); return r?.t?loc(r.t):loc(tracksFor(key)[k].t)};
+let MEDIA=null;
+function media(){
+  if(MEDIA) return MEDIA;
+  MEDIA=new Audio(); MEDIA.preload="auto";
+  MEDIA.addEventListener("ended",()=>{if(P?.real&&P.playing)trackEnded()});
+  MEDIA.addEventListener("error",()=>{ // файл не загрузился — тот же фрагмент сыграет синтезатор
+    if(!P?.real) return; const {key,k}=P, at=MEDIA.currentTime||P.offset||0;
+    RECFAIL.add(key+":"+k); P=null; if(view==="page") render(true); playTrack(key,k,at);
+  });
+  return MEDIA;
+}
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:2000}):setTimeout(fn,400);
-function warmUp(key){ if(tracksFor(key)) idle(()=>renderTrack(key,0).catch(()=>{})) }
+function warmUp(key){ if(tracksFor(key)&&!recFor(key,0)) idle(()=>renderTrack(key,0).catch(()=>{})) }
 // просчитать все фрагменты композитора по очереди в фоне — к нажатию ▶ всё уже готово
 function warmAll(key){
   const list=tracksFor(key); if(!list) return;
-  let k=0; const next=()=>{ if(k>=list.length) return; renderTrack(key,k++).catch(()=>{}).then(()=>idle(next)) };
+  let k=0; const next=()=>{ if(k>=list.length) return; const i=k++; if(recFor(key,i)) return idle(next); renderTrack(key,i).catch(()=>{}).then(()=>idle(next)) };
   idle(next);
 }
 
@@ -182,9 +199,19 @@ function audioCtx(){
   AC=new C(); OUT=AC.createGain(); OUT.gain.value=VOL; OUT.connect(AC.destination);
   return AC;
 }
-const pos=()=>!P?0:P.playing?Math.min(P.dur,AC.currentTime-P.startedAt):P.offset;
-function killSrc(){ if(P?.src){P.src.onended=null;try{P.src.stop()}catch{}P.src.disconnect();P.src=null} }
+const pos=()=>!P?0:P.real?(MEDIA?.currentTime||0):P.playing?Math.min(P.dur,AC.currentTime-P.startedAt):P.offset;
+function killSrc(){
+  if(P?.src){P.src.onended=null;try{P.src.stop()}catch{}P.src.disconnect();P.src=null}
+  if(P?.real&&MEDIA) MEDIA.pause();
+}
 function startAt(sec){
+  if(P.real){
+    const m=media(); m.volume=VOL;
+    try{m.currentTime=Math.max(0,Math.min(sec,(m.duration||P.dur)-.1))}catch{}
+    P.playing=true; paintAll(); tick();
+    m.play().then(()=>{if(P?.real){P.loading=false;paintAll()}}).catch(()=>{if(P?.real){P.playing=false;paintAll()}});
+    return;
+  }
   const buf=bufferFor(P.key+":"+P.k); if(!buf) return;
   killSrc();
   sec=Math.max(0,Math.min(sec,buf.duration-.05));
@@ -199,18 +226,29 @@ async function playTrack(key,k,from=0){
   if(AC.state==="suspended") AC.resume();
   if(P&&P.key===key&&P.k===k&&!P.loading){ if(from){seek(from);if(!P.playing)resume()} else P.playing?pause():resume(); return }
   killSrc();
+  const rec=recFor(key,k);
+  if(rec){
+    const m=media();
+    P={key,k,dur:rec.dur,offset:from,playing:false,loading:true,real:true};
+    if(m.getAttribute("src")!==rec.src){m.src=rec.src; m.load()}
+    paintAll(); mediaSession();
+    const go=()=>{if(!P||P.key!==key||P.k!==k||!P.real) return; if(m.duration) P.dur=m.duration; P.loading=false; startAt(from)};
+    if(m.readyState>=1) go(); else m.addEventListener("loadedmetadata",go,{once:true});
+    return;
+  }
   P={key,k,dur:trackDur(tracksFor(key)[k]),offset:from,playing:false,loading:!PCM.has(key+":"+k)};
   paintAll(); mediaSession();
   try{ await renderTrack(key,k) }catch{ P=null; paintAll(); toast(t("noAudio")); return }
   if(!P||P.key!==key||P.k!==k) return; // пока готовился звук, выбрали другой фрагмент
   P.loading=false; startAt(from);
-  if(k+1<tracksFor(key).length) idle(()=>renderTrack(key,k+1).catch(()=>{}));
+  if(k+1<tracksFor(key).length&&!recFor(key,k+1)) idle(()=>renderTrack(key,k+1).catch(()=>{}));
 }
 function pause(){ if(!P||!P.playing) return; P.offset=pos(); killSrc(); P.playing=false; paintAll(); mediaSession() }
 function resume(){ if(!P||P.playing||P.loading) return; startAt(P.offset>=P.dur-.1?0:P.offset); mediaSession() }
 function seek(sec){
   if(!P||P.loading) return;
   sec=Math.max(0,Math.min(P.dur,sec));
+  if(P.real&&!P.playing){try{media().currentTime=sec}catch{} P.offset=sec; paintAll(); return}
   if(P.playing) startAt(sec); else {P.offset=sec; paintAll()}
 }
 function stepTrack(d){
@@ -224,10 +262,11 @@ function trackEnded(){
   if(P.k+1<tracksFor(P.key).length) playTrack(P.key,P.k+1);
   else {killSrc(); P.playing=false; P.offset=P.dur; paintAll(); mediaSession()}
 }
-function stopTrack(){ killSrc(); P=null; paintAll(); mediaSession() }
+function stopTrack(){ killSrc(); if(MEDIA){MEDIA.pause()} P=null; paintAll(); mediaSession() }
 function setVolume(v){
   VOL=Math.max(0,Math.min(1,v));
   if(OUT) OUT.gain.setTargetAtTime(VOL,AC.currentTime,.03);
+  if(MEDIA) MEDIA.volume=VOL;
   try{localStorage.setItem("folio-vol",String(VOL))}catch{}
 }
 function tick(){
@@ -242,7 +281,7 @@ function mediaSession(){
   try{
     if(!P){ms.metadata=null;ms.playbackState="none";return}
     const tr=tracksFor(P.key)[P.k];
-    ms.metadata=new MediaMetadata({title:loc(tr.t),artist:composerName(P.key),album:"Folio"});
+    ms.metadata=new MediaMetadata({title:trTitle(P.key,P.k),artist:composerName(P.key),album:"Folio"});
     ms.playbackState=P.playing?"playing":"paused";
     ms.setActionHandler("play",resume); ms.setActionHandler("pause",pause);
     ms.setActionHandler("previoustrack",()=>stepTrack(-1)); ms.setActionHandler("nexttrack",()=>stepTrack(1));
@@ -265,18 +304,19 @@ function composerName(key){
   const c=CATALOG.find(c=>TRACK_BY_EN[c.en]===key); return c?c[LANG]:"";
 }
 const isCur=(key,k)=>P&&P.key===key&&P.k===k;
+const cur0=isCur;
 function btnState(key,k){ return !isCur(key,k)?"play":P.loading?"loading":P.playing?"pause":"play" }
 function tracksHTML(key){
   const list=tracksFor(key); if(!list) return "";
   return `<div class="listen"><h4 class="flabel">${t("listen")}</h4>
-    ${list.map((tr,k)=>{const d=trackDur(tr), cur=isCur(key,k), at=cur?pos():0;
+    ${list.map((tr,k)=>{const rec=recFor(key,k), d=cur0(key,k)?P.dur:durOf(key,k), cur=isCur(key,k), at=cur?pos():0;
       return `<div class="track ${cur?"on":""}" data-tk="${key}:${k}">
         <button class="play ${btnState(key,k)}" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${cur&&P.playing?t("pause"):t("play")}">${cur&&P.playing?ICO.pause:ICO.play}</button>
-        <div class="tinfo"><b>${esc(loc(tr.t))}</b><span>${esc(loc(tr.y))} · ${t("inst_"+tr.inst)}</span>
-          <input class="seek" type="range" min="0" max="${d.toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${k}" aria-label="${esc(t("seekLbl"))}: ${esc(loc(tr.t))}" style="--p:${(at/d*100).toFixed(2)}%"></div>
+        <div class="tinfo"><b>${esc(trTitle(key,k))}</b><span>${esc(loc(tr.y))} · ${rec?`<span class="rec-badge">${t("recReal")}</span> ${esc(loc(rec.performer)||"")}${rec.license?` · <a href="${esc(fileLink(rec.file))}" target="_blank" rel="noopener">${esc(rec.license)}</a>`:""}`:t("inst_"+tr.inst)}</span>
+          <input class="seek" type="range" min="0" max="${d.toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${k}" aria-label="${esc(t("seekLbl"))}: ${esc(trTitle(key,k))}" style="--p:${(at/d*100).toFixed(2)}%"></div>
         <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span>
         <a class="yt" href="${ytLink(trackQuery(key,tr))}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}
-    <p class="gal-note">${t("listenNote")}${String(key).startsWith("c:")?" "+t("aiNotes"):""}</p></div>`;
+    <p class="gal-note">${list.some((_,k)=>recFor(key,k))?t("listenNoteRec"):t("listenNote")}${String(key).startsWith("c:")?" "+t("aiNotes"):""}</p></div>`;
 }
 function setRange(el,sec,dur){ if(el===DRAG) return; el.value=sec.toFixed(2); el.style.setProperty("--p",(sec/dur*100).toFixed(2)+"%") }
 function paintProgress(){
@@ -286,7 +326,7 @@ function paintProgress(){
     const r=row.querySelector(".seek"); if(r) setRange(r,at,P.dur);
     const c=row.querySelector(".cur"); if(c&&DRAG!==r) c.textContent=fmtSec(at);
   });
-  const ms=document.querySelector("#mp .seek"); if(ms) setRange(ms,at,P.dur);
+  const ms=document.querySelector("#mp .seek"); if(ms){ if(+ms.max!==+P.dur.toFixed(2)){ms.max=P.dur.toFixed(2); const tt=document.querySelector("#mp .mp-tot"); if(tt) tt.textContent=fmtSec(P.dur)} setRange(ms,at,P.dur) }
   const mc=document.querySelector("#mp .mp-cur"); if(mc&&DRAG!==ms) mc.textContent=fmtSec(at);
 }
 function paintAll(){
@@ -315,7 +355,7 @@ function renderMini(){
         <button class="mp-btn" type="button" data-action="mp-next" aria-label="${t("trNext")}" title="${t("trNext")}" ${P.k+1>=n?"disabled":""}>${ICO.next}</button>
       </div>
       <div class="mp-info">
-        <div class="mp-line">${page?`<button class="mp-title" type="button" data-action="mp-open" data-id="${esc(page.id)}" title="${t("openComposer")}">${esc(loc(tr.t))}</button>`:`<span class="mp-title">${esc(loc(tr.t))}</span>`}
+        <div class="mp-line">${page?`<button class="mp-title" type="button" data-action="mp-open" data-id="${esc(page.id)}" title="${t("openComposer")}">${esc(trTitle(P.key,P.k))}</button>`:`<span class="mp-title">${esc(trTitle(P.key,P.k))}</span>`}
           <span class="mp-sub">${esc(composerName(P.key))} · ${P.k+1}/${n}</span></div>
         <div class="mp-seekrow"><span class="mp-cur">0:00</span><input class="seek" type="range" min="0" max="${P.dur.toFixed(2)}" step="0.1" value="0" data-mini="1" aria-label="${esc(t("seekLbl"))}"><span class="mp-tot">${fmtSec(P.dur)}</span></div>
       </div>

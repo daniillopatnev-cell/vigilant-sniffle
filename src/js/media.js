@@ -64,9 +64,9 @@ async function findPhoto(id){
     if(c) add("en",c.en);
     for(const l of [LANG,"en","uk","ru"]) add(l,p.custom.i18n?.[l]?.name||c?.[l]);
     add("uk",p.custom.seedName); add("ru",p.custom.seedName);
-    let found=null;
+    let found=null, answered=false;
     for(const [l,n] of tries.slice(0,6)){
-      const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(n.replace(/ /g,"_"))}?redirect=true`).then(x=>x.ok?x.json():null).catch(()=>null);
+      const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(n.replace(/ /g,"_"))}?redirect=true`).then(x=>{answered=true;return x.ok?x.json():null}).catch(()=>null);
       const src=r?.thumbnail?.source;
       if(r?.type==="standard"&&src&&src.includes("/wikipedia/commons/")){found={src,wiki:r.content_urls?.desktop?.page};break}
     }
@@ -77,7 +77,8 @@ async function findPhoto(id){
       const md=j&&Object.values(j.query?.pages||{})[0]?.imageinfo?.[0]?.extmetadata, lic=md?.LicenseShortName?.value||"";
       if(/^(public domain|pd|cc0|cc by)/i.test(lic)) photo={src:found.src,license:lic,author:plain(md?.Artist?.value),page:fileLink(file)};
     }
-    const q=S.pages.find(x=>x.id===id); if(q){q.custom.photo=photo; save()}
+    // нет сети — не запоминаем «фото нет», попробуем при следующем открытии
+    const q=S.pages.find(x=>x.id===id); if(q&&(answered||photo)){q.custom.photo=photo; save()}
   }finally{photoBusy.delete(id); render(true)}
 }
 

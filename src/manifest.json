@@ -31,6 +31,7 @@
     "js/ai.js",
     "js/render.js",
     "data/tracks.js",
+    "data/recordings.js",
     "js/music.js",
     "js/chat.js",
     "js/notes.js",
