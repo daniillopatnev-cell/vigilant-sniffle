@@ -70,7 +70,40 @@ const CATALOG=[
   C("music","impressionism","Морис Равель","Моріс Равель","Maurice Ravel"),C("music","impressionism","Эрик Сати","Ерік Саті","Erik Satie"),
   C("music","modernism","Николай Леонтович","Микола Леонтович","Mykola Leontovych"),C("music","modernism","Борис Лятошинский","Борис Лятошинський","Borys Lyatoshynsky"),
   C("music","modernism","Дмитрий Шостакович","Дмитро Шостакович","Dmitri Shostakovich"),C("music","modernism","Джордж Гершвин","Джордж Ґершвін","George Gershwin"),C("music","modernism","Арнольд Шёнберг","Арнольд Шенберг","Arnold Schoenberg"),
-  C("music","contemporary","Евгений Станкович","Євген Станкович","Yevhen Stankovych"),C("music","contemporary","Арво Пярт","Арво Пярт","Arvo Pärt"),C("music","contemporary","Филип Гласс","Філіп Ґласс","Philip Glass")
+  C("music","contemporary","Евгений Станкович","Євген Станкович","Yevhen Stankovych"),C("music","contemporary","Арво Пярт","Арво Пярт","Arvo Pärt"),C("music","contemporary","Филип Гласс","Філіп Ґласс","Philip Glass"),
+  /* живопись — расширение 2 */
+  C("art","baroque","Артемизия Джентилески","Артемізія Джентілескі","Artemisia Gentileschi"),C("art","romanticism","Уильям Блейк","Вільям Блейк","William Blake"),
+  C("art","impressionism","Эдуар Мане","Едуар Мане","Édouard Manet"),C("art","impressionism","Мэри Кассат","Мері Кассат","Mary Cassatt"),
+  C("art","realism","Николай Пимоненко","Микола Пимоненко","Mykola Pymonenko"),C("art","realism","Сергей Васильковский","Сергій Васильківський","Serhii Vasylkivskyi"),
+  C("art","impressionism","Иван Труш","Іван Труш","Ivan Trush"),C("art","impressionism","Александр Мурашко","Олександр Мурашко","Oleksandr Murashko"),
+  C("art","modernism","Алексей Новаковский","Олекса Новаківський","Oleksa Novakivskyi"),C("art","modernism","Елена Кульчицкая","Олена Кульчицька","Olena Kulchytska"),
+  C("art","avantgarde","Михаил Бойчук","Михайло Бойчук","Mykhailo Boychuk"),C("art","realism","Татьяна Яблонская","Тетяна Яблонська","Tetiana Yablonska"),
+  C("art","contemporary","Алла Горская","Алла Горська","Alla Horska"),C("art","surrealism","Макс Эрнст","Макс Ернст","Max Ernst"),
+  C("art","contemporary","Яёи Кусама","Яйой Кусама","Yayoi Kusama"),
+  /* литература — расширение 2 */
+  C("lit","renaissance","Франческо Петрарка","Франческо Петрарка","Petrarch"),
+  C("lit","realism","Григорий Квитка-Основьяненко","Григорій Квітка-Основ’яненко","Hryhorii Kvitka-Osnovianenko"),C("lit","romanticism","Пантелеймон Кулиш","Пантелеймон Куліш","Panteleimon Kulish"),
+  C("lit","realism","Марко Кропивницкий","Марко Кропивницький","Marko Kropyvnytskyi"),C("lit","romanticism","Уильям Вордсворт","Вільям Вордсворт","William Wordsworth"),
+  C("lit","romanticism","Джон Китс","Джон Кітс","John Keats"),C("lit","realism","Шарлотта Бронте","Шарлотта Бронте","Charlotte Brontë"),C("lit","realism","Эмили Бронте","Емілі Бронте","Emily Brontë"),
+  C("lit","modernism","Николай Вороной","Микола Вороний","Mykola Voronyi"),C("lit","modernism","Александр Олесь","Олександр Олесь","Oleksandr Oles"),
+  C("lit","modernism","Максим Рыльский","Максим Рильський","Maksym Rylsky"),C("lit","modernism","Николай Зеров","Микола Зеров","Mykola Zerov"),
+  C("lit","modernism","Владимир Сосюра","Володимир Сосюра","Volodymyr Sosiura"),C("lit","modernism","Елена Телига","Олена Теліга","Olena Teliha"),
+  C("lit","modernism","Иван Багряный","Іван Багряний","Ivan Bahrianyi"),C("lit","modernism","Райнер Мария Рильке","Райнер Марія Рільке","Rainer Maria Rilke"),
+  C("lit","modernism","Томас Манн","Томас Манн","Thomas Mann"),C("lit","modernism","Антуан де Сент-Экзюпери","Антуан де Сент-Екзюпері","Antoine de Saint-Exupéry"),
+  C("lit","contemporary","Альбер Камю","Альбер Камю","Albert Camus"),C("lit","contemporary","Олесь Гончар","Олесь Гончар","Oles Honchar"),
+  C("lit","contemporary","Иван Драч","Іван Драч","Ivan Drach"),C("lit","contemporary","Николай Винграновский","Микола Вінграновський","Mykola Vinhranovskyi"),
+  C("lit","contemporary","Юрий Андрухович","Юрій Андрухович","Yuri Andrukhovych"),C("lit","contemporary","Андрей Курков","Андрій Курков","Andrey Kurkov"),
+  /* музыка — расширение 2 */
+  C("music","renaissance","Джованни Пьерлуиджи да Палестрина","Джованні П’єрлуїджі да Палестрина","Giovanni Pierluigi da Palestrina"),
+  C("music","baroque","Иоганн Пахельбель","Йоганн Пахельбель","Johann Pachelbel"),C("music","baroque","Доменико Скарлатти","Доменіко Скарлатті","Domenico Scarlatti"),
+  C("music","classicism","Кристоф Виллибальд Глюк","Крістоф Віллібальд Глюк","Christoph Willibald Gluck"),
+  C("music","romanticism","Семён Гулак-Артемовский","Семен Гулак-Артемовський","Semen Hulak-Artemovsky"),C("music","romanticism","Кирилл Стеценко","Кирило Стеценко","Kyrylo Stetsenko"),
+  C("music","romanticism","Камиль Сен-Санс","Каміль Сен-Санс","Camille Saint-Saëns"),C("music","romanticism","Жорж Бизе","Жорж Бізе","Georges Bizet"),
+  C("music","romanticism","Иоганн Штраус (сын)","Йоганн Штраус (син)","Johann Strauss II"),
+  C("music","modernism","Станислав Людкевич","Станіслав Людкевич","Stanislav Liudkevych"),C("music","modernism","Левко Ревуцкий","Левко Ревуцький","Levko Revutsky"),
+  C("music","modernism","Виктор Косенко","Віктор Косенко","Viktor Kosenko"),C("music","modernism","Бела Барток","Бела Барток","Béla Bartók"),
+  C("music","contemporary","Владимир Ивасюк","Володимир Івасюк","Volodymyr Ivasiuk"),C("music","contemporary","Игорь Шамо","Ігор Шамо","Ihor Shamo"),
+  C("music","contemporary","Эннио Морриконе","Енніо Морріконе","Ennio Morricone")
 ];
 /* направления (жанры) для фильтров; у восьми есть готовые статьи в TERMS */
 const GENRES={

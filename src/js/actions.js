@@ -84,6 +84,10 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
   if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
+  if(a==="read-open"){openReader(b.dataset.key,b.dataset.i);return}
+  if(a==="rd-close"){closeReader();return}
+  if(a==="rd-step"){stepReader(+b.dataset.d);return}
+  if(a==="rd-font"){fontReader(+b.dataset.d);return}
   if(a==="music-retry"){const p=S.pages.find(x=>x.id===current);if(p?.custom){delete p.custom.music;buildMusic(p.id)}return}
   if(a==="mp-toggle"){if(P)P.playing?pause():resume();return}
   if(a==="mp-prev"){stepTrack(-1);return}
@@ -107,7 +111,7 @@ document.addEventListener("click",async e=>{
   if(a==="term"){e.preventDefault();openTerm(b.dataset.term,b.dataset.label,b.dataset.disc);return}
   if(a==="term-close"){closeTerm();return}
   if(a==="term-retry"){const k=termOpen.key+":"+LANG;delete termErr[k];renderDrawer();return}
-  if(a==="person"){closeTerm();addPage(b.dataset.id);return}
+  if(a==="person"){closeTerm();hidePersonCard();openPerson(b.dataset.name,b.dataset.disc);return}
   if(a==="theme"){toggleTheme()}
   else if(a==="lang"){setLang(b.dataset.lang)}
   else if(a==="nav"){view=b.dataset.view;confirmRemove=false;render()}
@@ -139,6 +143,12 @@ document.addEventListener("click",async e=>{
   else if(a==="remove-yes"){const p=S.pages.find(x=>x.id===current);const n=p?info(p).name:"";S.pages=S.pages.filter(x=>x.id!==current);if(p)log("removed",{name:n});confirmRemove=false;save();view="home";render();toast(t("tRemoved"))}
 });
 document.addEventListener("keydown",e=>{
+  if(RD){
+    if(e.key==="Escape"){closeReader();e.preventDefault()}
+    else if(e.key==="ArrowRight"&&!e.target.closest?.("input,textarea")){stepReader(1);e.preventDefault()}
+    else if(e.key==="ArrowLeft"&&!e.target.closest?.("input,textarea")){stepReader(-1);e.preventDefault()}
+    return;
+  }
   if(LB){
     if(e.key==="Escape"){lbClose();e.preventDefault()}
     else if(e.key==="ArrowRight"){lbStep(1);e.preventDefault()}

@@ -1,0 +1,39 @@
+  /* читалка */
+  .readlist{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+  .rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .rcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,transform .2s}
+  .rcard:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .rcard b{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.15}
+  .rmeta{font-size:12px;color:var(--muted)}
+  .rfirst{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--muted)}
+  .reader{position:fixed;inset:0;z-index:45;background:var(--paper);overflow-y:auto;
+    padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));animation:rdIn .3s ease}
+  .reader[hidden]{display:none}
+  @keyframes rdIn{from{opacity:0;transform:translateY(12px)}}
+  .rd-top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:6px 0 10px;background:var(--paper);z-index:1;border-bottom:1px solid var(--line)}
+  .rd-who{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .rd-tools{display:flex;gap:6px}
+  .rd-tools button{min-width:38px;height:38px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;color:var(--muted)}
+  .rd-tools button:hover{color:var(--ink);border-color:var(--ink)}
+  .rd-page{max-width:36em;margin:0 auto;padding:36px 0 12px;font-size:var(--fs,19px)}
+  .rd-page h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,6vw,44px);line-height:1.05;text-wrap:balance}
+  .rd-meta{font-size:13px;color:var(--muted);margin-top:8px}
+  .rd-note{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--muted);margin-top:14px;padding-left:12px;border-left:2px solid var(--accent)}
+  .rd-body{margin-top:28px;font-family:var(--serif);line-height:1.6}
+  .rd-body.poem .stanza{margin-bottom:1.2em}
+  .rd-body.prose p{margin-bottom:1em;text-indent:1.5em;text-align:justify;hyphens:auto}
+  .rd-foot{font-size:12px;color:var(--muted);margin-top:24px}
+  .rd-nav{max-width:36em;margin:8px auto 0;display:flex;justify-content:space-between;gap:10px}
+  /* превью мастера при наведении */
+  .pcard{position:fixed;z-index:60;width:260px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(0,0,0,.45);pointer-events:none;animation:pcIn .15s ease}
+  .pcard[hidden]{display:none}
+  @keyframes pcIn{from{opacity:0;transform:translateY(4px)}}
+  .pc-av{width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--stripe-a);display:grid;place-items:center;font-family:var(--serif);font-size:22px;font-weight:600;color:var(--muted)}
+  .pc-av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+  .pc-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .pc-tx b{font-family:var(--serif);font-size:18px;line-height:1.1}
+  .pc-tx span{font-size:12px;color:var(--muted)}
+  .pc-tx em{font-size:12px;font-style:normal;color:var(--ink)}
+  .pc-tx i{font-size:12px;font-style:normal;color:var(--accent)}
+  .chip.person{cursor:pointer;color:var(--ink)}
+  .chip.person:hover{border-color:var(--accent);color:var(--accent)}

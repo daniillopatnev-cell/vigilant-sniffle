@@ -8,6 +8,6 @@ const PORTRAITS={
   akhmatova:{src:"./img/people/akhmatova.webp",cap:{ru:"Фото, 1912",uk:"Фото, 1912",en:"Photo, 1912"}},
   bach:{src:"./img/people/bach.webp",cap:{ru:"Портрет работы Элиаса Готлоба Хаусмана",uk:"Портрет роботи Еліаса Готлоба Гаусмана",en:"Portrait by Elias Gottlob Haussmann"}},
   tchaikovsky:{src:"./img/people/tchaikovsky.webp",cap:{ru:"Фото: Эмиль Рейтлингер",uk:"Фото: Еміль Рейтлінґер",en:"Photo: Émile Reutlinger"}},
-  shevchenko:{src:"./img/people/shevchenko.webp",cap:{ru:"Автопортрет",uk:"Автопортрет",en:"Self-portrait"}}
+  shevchenko:{src:"./img/people/shevchenko.webp",pos:"50% 18%",cap:{ru:"Фото, апрель 1859",uk:"Фото, квітень 1859",en:"Photo, April 1859"}}
 };
 

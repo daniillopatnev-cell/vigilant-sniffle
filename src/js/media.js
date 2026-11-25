@@ -51,13 +51,13 @@ function portraitFig(id,i){
 
 /* Вне claude.ai сайт сам ищет фото на Википедии (на claude.ai песочница не пускает картинки с других сайтов —
    там работают только фото, скачанные в проект скриптом tools/fetch_images.py). */
-const photoBusy=new Set();
+const photoBusy=new Set(), photoTried=new Set(); // photoTried — уже искали в этот раз (без сети не повторяем до перезагрузки)
 const plain=html=>{try{return (new DOMParser().parseFromString(String(html||""),"text/html").body.textContent||"").replace(/\s+/g," ").trim().slice(0,80)}catch{return ""}};
 async function findPhoto(id){
   if(isClaude||!window.fetch) return;
   const p=S.pages.find(x=>x.id===id);
-  if(!p?.custom||p.custom.photo!==undefined||photoBusy.has(id)||photoOf(id)) return;
-  photoBusy.add(id);
+  if(!p?.custom||p.custom.photo!==undefined||photoBusy.has(id)||photoTried.has(id)||photoOf(id)) return;
+  photoBusy.add(id); photoTried.add(id);
   try{
     const c=catalogOf(p), tries=[], seen=new Set();
     const add=(l,n)=>{if(n&&!seen.has(l+n)){seen.add(l+n);tries.push([l,n])}};
@@ -79,7 +79,7 @@ async function findPhoto(id){
     }
     // нет сети — не запоминаем «фото нет», попробуем при следующем открытии
     const q=S.pages.find(x=>x.id===id); if(q&&(answered||photo)){q.custom.photo=photo; save()}
-  }finally{photoBusy.delete(id); render(true)}
+  }finally{photoBusy.delete(id); if(view==="page"&&current===id) render(true)}
 }
 
 /* ---------- галерея ---------- */

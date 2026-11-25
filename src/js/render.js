@@ -202,7 +202,7 @@ function pageView(){
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${textsHTML(p,i)}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}
@@ -237,9 +237,8 @@ function renderDrawer(){
       ${art.works?.length?`<div class="dsec"><h4>${t("keyWorks")}</h4><ul class="kworks">${art.works.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
       ${art.before||art.after?`<div class="dsec"><h4>${t("beforeAfter")}</h4><div class="befaft">${art.before?`<div><b>← ${t("before")}</b>${esc(art.before)}</div>`:""}${art.after?`<div><b>${t("after")} →</b>${esc(art.after)}</div>`:""}</div></div>`:""}
       ${art.fact?`<div class="dfact"><b>${t("fact")}</b>${esc(art.fact)}</div>`:""}
-      ${art.people?.length?`<div class="dsec"><h4>${t("people")}</h4><div class="people">${art.people.map(n=>{const id=ownNames.get(n);
-        return id?`<button class="chip" data-action="person" data-id="${id}">${esc(n)} →</button>`:`<span class="chip">${esc(n)}</span>`}).join("")}</div>
-        ${art.people.some(n=>ownNames.has(n))?`<p class="dnote">${t("inCollection")}</p>`:""}</div>`:""}
+      ${art.people?.length?`<div class="dsec"><h4>${t("people")}</h4><div class="people">${art.people.map(n=>`<button class="chip person" type="button" data-action="person" data-name="${esc(n)}" data-disc="${esc(area||"")}">${esc(n)} →</button>`).join("")}</div>
+        <p class="dnote">${t("peopleHint")}</p></div>`:""}
       ${!builtin?`<p class="dnote">${t("termByAI")}</p>`:""}`;
   }else if(busy){
     body=`<p class="dnote">${t("termLoading")}</p><div style="display:grid;gap:10px">${'<div class="skel light"></div>'.repeat(4)}</div>`;

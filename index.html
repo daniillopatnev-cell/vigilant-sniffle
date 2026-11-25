@@ -443,6 +443,45 @@
   .chat-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
   .linkbtn{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
   @media(max-width:600px){.msg{max-width:96%}}
+  /* читалка */
+  .readlist{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+  .rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .rcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,transform .2s}
+  .rcard:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .rcard b{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.15}
+  .rmeta{font-size:12px;color:var(--muted)}
+  .rfirst{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--muted)}
+  .reader{position:fixed;inset:0;z-index:45;background:var(--paper);overflow-y:auto;
+    padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));animation:rdIn .3s ease}
+  .reader[hidden]{display:none}
+  @keyframes rdIn{from{opacity:0;transform:translateY(12px)}}
+  .rd-top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:6px 0 10px;background:var(--paper);z-index:1;border-bottom:1px solid var(--line)}
+  .rd-who{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .rd-tools{display:flex;gap:6px}
+  .rd-tools button{min-width:38px;height:38px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;color:var(--muted)}
+  .rd-tools button:hover{color:var(--ink);border-color:var(--ink)}
+  .rd-page{max-width:36em;margin:0 auto;padding:36px 0 12px;font-size:var(--fs,19px)}
+  .rd-page h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,6vw,44px);line-height:1.05;text-wrap:balance}
+  .rd-meta{font-size:13px;color:var(--muted);margin-top:8px}
+  .rd-note{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--muted);margin-top:14px;padding-left:12px;border-left:2px solid var(--accent)}
+  .rd-body{margin-top:28px;font-family:var(--serif);line-height:1.6}
+  .rd-body.poem .stanza{margin-bottom:1.2em}
+  .rd-body.prose p{margin-bottom:1em;text-indent:1.5em;text-align:justify;hyphens:auto}
+  .rd-foot{font-size:12px;color:var(--muted);margin-top:24px}
+  .rd-nav{max-width:36em;margin:8px auto 0;display:flex;justify-content:space-between;gap:10px}
+  /* превью мастера при наведении */
+  .pcard{position:fixed;z-index:60;width:260px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(0,0,0,.45);pointer-events:none;animation:pcIn .15s ease}
+  .pcard[hidden]{display:none}
+  @keyframes pcIn{from{opacity:0;transform:translateY(4px)}}
+  .pc-av{width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--stripe-a);display:grid;place-items:center;font-family:var(--serif);font-size:22px;font-weight:600;color:var(--muted)}
+  .pc-av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+  .pc-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .pc-tx b{font-family:var(--serif);font-size:18px;line-height:1.1}
+  .pc-tx span{font-size:12px;color:var(--muted)}
+  .pc-tx em{font-size:12px;font-style:normal;color:var(--ink)}
+  .pc-tx i{font-size:12px;font-style:normal;color:var(--accent)}
+  .chip.person{cursor:pointer;color:var(--ink)}
+  .chip.person:hover{border-color:var(--accent);color:var(--accent)}
 
   @media(max-width:600px){.stat b{font-size:30px}.logo small{display:none}nav button{padding:7px 9px;font-size:13px}.zoom{height:260px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -494,6 +533,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" hidden></div>
 <div class="mp" id="mp" role="region" aria-label="Folio player" hidden></div>
+<div class="reader" id="reader" role="dialog" aria-modal="true" hidden></div>
+<div class="pcard" id="pcard" hidden></div>
 
 <script>
 /* =====================================================================
@@ -912,7 +953,40 @@ const CATALOG=[
   C("music","impressionism","Морис Равель","Моріс Равель","Maurice Ravel"),C("music","impressionism","Эрик Сати","Ерік Саті","Erik Satie"),
   C("music","modernism","Николай Леонтович","Микола Леонтович","Mykola Leontovych"),C("music","modernism","Борис Лятошинский","Борис Лятошинський","Borys Lyatoshynsky"),
   C("music","modernism","Дмитрий Шостакович","Дмитро Шостакович","Dmitri Shostakovich"),C("music","modernism","Джордж Гершвин","Джордж Ґершвін","George Gershwin"),C("music","modernism","Арнольд Шёнберг","Арнольд Шенберг","Arnold Schoenberg"),
-  C("music","contemporary","Евгений Станкович","Євген Станкович","Yevhen Stankovych"),C("music","contemporary","Арво Пярт","Арво Пярт","Arvo Pärt"),C("music","contemporary","Филип Гласс","Філіп Ґласс","Philip Glass")
+  C("music","contemporary","Евгений Станкович","Євген Станкович","Yevhen Stankovych"),C("music","contemporary","Арво Пярт","Арво Пярт","Arvo Pärt"),C("music","contemporary","Филип Гласс","Філіп Ґласс","Philip Glass"),
+  /* живопись — расширение 2 */
+  C("art","baroque","Артемизия Джентилески","Артемізія Джентілескі","Artemisia Gentileschi"),C("art","romanticism","Уильям Блейк","Вільям Блейк","William Blake"),
+  C("art","impressionism","Эдуар Мане","Едуар Мане","Édouard Manet"),C("art","impressionism","Мэри Кассат","Мері Кассат","Mary Cassatt"),
+  C("art","realism","Николай Пимоненко","Микола Пимоненко","Mykola Pymonenko"),C("art","realism","Сергей Васильковский","Сергій Васильківський","Serhii Vasylkivskyi"),
+  C("art","impressionism","Иван Труш","Іван Труш","Ivan Trush"),C("art","impressionism","Александр Мурашко","Олександр Мурашко","Oleksandr Murashko"),
+  C("art","modernism","Алексей Новаковский","Олекса Новаківський","Oleksa Novakivskyi"),C("art","modernism","Елена Кульчицкая","Олена Кульчицька","Olena Kulchytska"),
+  C("art","avantgarde","Михаил Бойчук","Михайло Бойчук","Mykhailo Boychuk"),C("art","realism","Татьяна Яблонская","Тетяна Яблонська","Tetiana Yablonska"),
+  C("art","contemporary","Алла Горская","Алла Горська","Alla Horska"),C("art","surrealism","Макс Эрнст","Макс Ернст","Max Ernst"),
+  C("art","contemporary","Яёи Кусама","Яйой Кусама","Yayoi Kusama"),
+  /* литература — расширение 2 */
+  C("lit","renaissance","Франческо Петрарка","Франческо Петрарка","Petrarch"),
+  C("lit","realism","Григорий Квитка-Основьяненко","Григорій Квітка-Основ’яненко","Hryhorii Kvitka-Osnovianenko"),C("lit","romanticism","Пантелеймон Кулиш","Пантелеймон Куліш","Panteleimon Kulish"),
+  C("lit","realism","Марко Кропивницкий","Марко Кропивницький","Marko Kropyvnytskyi"),C("lit","romanticism","Уильям Вордсворт","Вільям Вордсворт","William Wordsworth"),
+  C("lit","romanticism","Джон Китс","Джон Кітс","John Keats"),C("lit","realism","Шарлотта Бронте","Шарлотта Бронте","Charlotte Brontë"),C("lit","realism","Эмили Бронте","Емілі Бронте","Emily Brontë"),
+  C("lit","modernism","Николай Вороной","Микола Вороний","Mykola Voronyi"),C("lit","modernism","Александр Олесь","Олександр Олесь","Oleksandr Oles"),
+  C("lit","modernism","Максим Рыльский","Максим Рильський","Maksym Rylsky"),C("lit","modernism","Николай Зеров","Микола Зеров","Mykola Zerov"),
+  C("lit","modernism","Владимир Сосюра","Володимир Сосюра","Volodymyr Sosiura"),C("lit","modernism","Елена Телига","Олена Теліга","Olena Teliha"),
+  C("lit","modernism","Иван Багряный","Іван Багряний","Ivan Bahrianyi"),C("lit","modernism","Райнер Мария Рильке","Райнер Марія Рільке","Rainer Maria Rilke"),
+  C("lit","modernism","Томас Манн","Томас Манн","Thomas Mann"),C("lit","modernism","Антуан де Сент-Экзюпери","Антуан де Сент-Екзюпері","Antoine de Saint-Exupéry"),
+  C("lit","contemporary","Альбер Камю","Альбер Камю","Albert Camus"),C("lit","contemporary","Олесь Гончар","Олесь Гончар","Oles Honchar"),
+  C("lit","contemporary","Иван Драч","Іван Драч","Ivan Drach"),C("lit","contemporary","Николай Винграновский","Микола Вінграновський","Mykola Vinhranovskyi"),
+  C("lit","contemporary","Юрий Андрухович","Юрій Андрухович","Yuri Andrukhovych"),C("lit","contemporary","Андрей Курков","Андрій Курков","Andrey Kurkov"),
+  /* музыка — расширение 2 */
+  C("music","renaissance","Джованни Пьерлуиджи да Палестрина","Джованні П’єрлуїджі да Палестрина","Giovanni Pierluigi da Palestrina"),
+  C("music","baroque","Иоганн Пахельбель","Йоганн Пахельбель","Johann Pachelbel"),C("music","baroque","Доменико Скарлатти","Доменіко Скарлатті","Domenico Scarlatti"),
+  C("music","classicism","Кристоф Виллибальд Глюк","Крістоф Віллібальд Глюк","Christoph Willibald Gluck"),
+  C("music","romanticism","Семён Гулак-Артемовский","Семен Гулак-Артемовський","Semen Hulak-Artemovsky"),C("music","romanticism","Кирилл Стеценко","Кирило Стеценко","Kyrylo Stetsenko"),
+  C("music","romanticism","Камиль Сен-Санс","Каміль Сен-Санс","Camille Saint-Saëns"),C("music","romanticism","Жорж Бизе","Жорж Бізе","Georges Bizet"),
+  C("music","romanticism","Иоганн Штраус (сын)","Йоганн Штраус (син)","Johann Strauss II"),
+  C("music","modernism","Станислав Людкевич","Станіслав Людкевич","Stanislav Liudkevych"),C("music","modernism","Левко Ревуцкий","Левко Ревуцький","Levko Revutsky"),
+  C("music","modernism","Виктор Косенко","Віктор Косенко","Viktor Kosenko"),C("music","modernism","Бела Барток","Бела Барток","Béla Bartók"),
+  C("music","contemporary","Владимир Ивасюк","Володимир Івасюк","Volodymyr Ivasiuk"),C("music","contemporary","Игорь Шамо","Ігор Шамо","Ihor Shamo"),
+  C("music","contemporary","Эннио Морриконе","Енніо Морріконе","Ennio Morricone")
 ];
 /* направления (жанры) для фильтров; у восьми есть готовые статьи в TERMS */
 const GENRES={
@@ -972,7 +1046,7 @@ const PORTRAITS={
   akhmatova:{src:"./img/people/akhmatova.webp",cap:{ru:"Фото, 1912",uk:"Фото, 1912",en:"Photo, 1912"}},
   bach:{src:"./img/people/bach.webp",cap:{ru:"Портрет работы Элиаса Готлоба Хаусмана",uk:"Портрет роботи Еліаса Готлоба Гаусмана",en:"Portrait by Elias Gottlob Haussmann"}},
   tchaikovsky:{src:"./img/people/tchaikovsky.webp",cap:{ru:"Фото: Эмиль Рейтлингер",uk:"Фото: Еміль Рейтлінґер",en:"Photo: Émile Reutlinger"}},
-  shevchenko:{src:"./img/people/shevchenko.webp",cap:{ru:"Автопортрет",uk:"Автопортрет",en:"Self-portrait"}}
+  shevchenko:{src:"./img/people/shevchenko.webp",pos:"50% 18%",cap:{ru:"Фото, апрель 1859",uk:"Фото, квітень 1859",en:"Photo, April 1859"}}
 };
 
 /* ---------- галереи картин (Wikimedia Commons, общественное достояние) ---------- */
@@ -1034,7 +1108,7 @@ vangogh:[
     {ru:"Музей Ван Гога, Амстердам",uk:"Музей Ван Гога, Амстердам",en:"Van Gogh Museum, Amsterdam"},"File:Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg")]
 };
 const COMMONS="https://commons.wikimedia.org/wiki/";
-const CREDITS={"monet-impression": "Monet - Impression, Sunrise.jpg", "monet-parasol": "Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg", "monet-saintlazare": "Claude Monet - The Saint-Lazare Station - Google Art Project.jpg", "monet-haystacks": "Wheatstacks (End of Summer), 1890-91 (190 Kb); Oil on canvas, 60 x 100 cm (23 5-8 x 39 3-8 in), The Art Institute of Chicago.jpg", "monet-rouen": "Claude Monet - Rouen Cathedral, West Façade, Sunlight - Google Art Project.jpg", "monet-lilies": "Claude Monet - Water Lilies - Google Art Project.jpg", "monet-portrait": "Claude Monet 1899 Nadar crop.jpg", "hokusai-wave": "Tsunami by hokusai 19th century.jpg", "hokusai-redfuji": "Katsushika Hokusai - Fine Wind, Clear Morning (Gaifū kaisei) - Google Art Project.jpg", "hokusai-ejiri": "冨嶽三十六景 駿州江尻-Ejiri in Suruga Province (Sunshū Ejiri), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei) MET DP141030.jpg", "hokusai-kirifuri": "Kirifuri Waterfall at Kurokami Mountain in Shimotsuke MET DP141256.jpg", "hokusai-manga": "Hokusai sketches - hokusai manga vol6.jpg", "hokusai-portrait": "Hokusai portrait.png", "vangogh-potato": "Vincent van Gogh - The potato eaters - Google Art Project.jpg", "vangogh-sunflowers": "Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg", "vangogh-cafe": "Van Gogh - Terrasse des Cafés an der Place du Forum in Arles am Abend1.jpeg", "vangogh-bedroom": "Vincent van Gogh - Van Gogh's Bedroom in Arles - Google Art Project.jpg", "vangogh-starry": "Vincent van Gogh - Starry Night - Google Art Project.jpg", "vangogh-crows": "Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg", "vangogh-portrait": "Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg", "kahlo-portrait": "Frida Kahlo, by Guillermo Kahlo.jpg", "dostoevsky-portrait": "Vasily Perov - Портрет Ф.М.Достоевского - Google Art Project.jpg", "akhmatova-portrait": "Anna Akhmatova (1912).jpg", "bach-portrait": "Johann Sebastian Bach.jpg", "tchaikovsky-portrait": "Tchaikovsky by Reutlinger (cropped).jpg"};/*CREDITS*/
+const CREDITS={"monet-impression": "Monet - Impression, Sunrise.jpg", "monet-parasol": "Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg", "monet-saintlazare": "Claude Monet - The Saint-Lazare Station - Google Art Project.jpg", "monet-haystacks": "Wheatstacks (End of Summer), 1890-91 (190 Kb); Oil on canvas, 60 x 100 cm (23 5-8 x 39 3-8 in), The Art Institute of Chicago.jpg", "monet-rouen": "Claude Monet - Rouen Cathedral, West Façade, Sunlight - Google Art Project.jpg", "monet-lilies": "Claude Monet - Water Lilies - Google Art Project.jpg", "monet-portrait": "Claude Monet 1899 Nadar crop.jpg", "hokusai-wave": "Tsunami by hokusai 19th century.jpg", "hokusai-redfuji": "Katsushika Hokusai - Fine Wind, Clear Morning (Gaifū kaisei) - Google Art Project.jpg", "hokusai-ejiri": "冨嶽三十六景 駿州江尻-Ejiri in Suruga Province (Sunshū Ejiri), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei) MET DP141030.jpg", "hokusai-kirifuri": "Kirifuri Waterfall at Kurokami Mountain in Shimotsuke MET DP141256.jpg", "hokusai-manga": "Hokusai sketches - hokusai manga vol6.jpg", "hokusai-portrait": "Hokusai portrait.png", "vangogh-potato": "Vincent van Gogh - The potato eaters - Google Art Project.jpg", "vangogh-sunflowers": "Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg", "vangogh-cafe": "Van Gogh - Terrasse des Cafés an der Place du Forum in Arles am Abend1.jpeg", "vangogh-bedroom": "Vincent van Gogh - Van Gogh's Bedroom in Arles - Google Art Project.jpg", "vangogh-starry": "Vincent van Gogh - Starry Night - Google Art Project.jpg", "vangogh-crows": "Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg", "vangogh-portrait": "Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg", "kahlo-portrait": "Frida Kahlo, by Guillermo Kahlo.jpg", "dostoevsky-portrait": "Vasily Perov - Портрет Ф.М.Достоевского - Google Art Project.jpg", "akhmatova-portrait": "Anna Akhmatova (1912).jpg", "bach-portrait": "Johann Sebastian Bach.jpg", "tchaikovsky-portrait": "Tchaikovsky by Reutlinger (cropped).jpg", "shevchenko-portrait": "Т. Г. Шевченко. Квітень 1859.jpg"};/*CREDITS*/
 
 /* ---------- расширенные статьи о направлениях ---------- */
 const TX={
@@ -1286,13 +1360,13 @@ function portraitFig(id,i){
 
 /* Вне claude.ai сайт сам ищет фото на Википедии (на claude.ai песочница не пускает картинки с других сайтов —
    там работают только фото, скачанные в проект скриптом tools/fetch_images.py). */
-const photoBusy=new Set();
+const photoBusy=new Set(), photoTried=new Set(); // photoTried — уже искали в этот раз (без сети не повторяем до перезагрузки)
 const plain=html=>{try{return (new DOMParser().parseFromString(String(html||""),"text/html").body.textContent||"").replace(/\s+/g," ").trim().slice(0,80)}catch{return ""}};
 async function findPhoto(id){
   if(isClaude||!window.fetch) return;
   const p=S.pages.find(x=>x.id===id);
-  if(!p?.custom||p.custom.photo!==undefined||photoBusy.has(id)||photoOf(id)) return;
-  photoBusy.add(id);
+  if(!p?.custom||p.custom.photo!==undefined||photoBusy.has(id)||photoTried.has(id)||photoOf(id)) return;
+  photoBusy.add(id); photoTried.add(id);
   try{
     const c=catalogOf(p), tries=[], seen=new Set();
     const add=(l,n)=>{if(n&&!seen.has(l+n)){seen.add(l+n);tries.push([l,n])}};
@@ -1314,7 +1388,7 @@ async function findPhoto(id){
     }
     // нет сети — не запоминаем «фото нет», попробуем при следующем открытии
     const q=S.pages.find(x=>x.id===id); if(q&&(answered||photo)){q.custom.photo=photo; save()}
-  }finally{photoBusy.delete(id); render(true)}
+  }finally{photoBusy.delete(id); if(view==="page"&&current===id) render(true)}
 }
 
 /* ---------- галерея ---------- */
@@ -1788,7 +1862,7 @@ function pageView(){
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${textsHTML(p,i)}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}
@@ -1823,9 +1897,8 @@ function renderDrawer(){
       ${art.works?.length?`<div class="dsec"><h4>${t("keyWorks")}</h4><ul class="kworks">${art.works.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
       ${art.before||art.after?`<div class="dsec"><h4>${t("beforeAfter")}</h4><div class="befaft">${art.before?`<div><b>← ${t("before")}</b>${esc(art.before)}</div>`:""}${art.after?`<div><b>${t("after")} →</b>${esc(art.after)}</div>`:""}</div></div>`:""}
       ${art.fact?`<div class="dfact"><b>${t("fact")}</b>${esc(art.fact)}</div>`:""}
-      ${art.people?.length?`<div class="dsec"><h4>${t("people")}</h4><div class="people">${art.people.map(n=>{const id=ownNames.get(n);
-        return id?`<button class="chip" data-action="person" data-id="${id}">${esc(n)} →</button>`:`<span class="chip">${esc(n)}</span>`}).join("")}</div>
-        ${art.people.some(n=>ownNames.has(n))?`<p class="dnote">${t("inCollection")}</p>`:""}</div>`:""}
+      ${art.people?.length?`<div class="dsec"><h4>${t("people")}</h4><div class="people">${art.people.map(n=>`<button class="chip person" type="button" data-action="person" data-name="${esc(n)}" data-disc="${esc(area||"")}">${esc(n)} →</button>`).join("")}</div>
+        <p class="dnote">${t("peopleHint")}</p></div>`:""}
       ${!builtin?`<p class="dnote">${t("termByAI")}</p>`:""}`;
   }else if(busy){
     body=`<p class="dnote">${t("termLoading")}</p><div style="display:grid;gap:10px">${'<div class="skel light"></div>'.repeat(4)}</div>`;
@@ -1979,6 +2052,111 @@ const RECORDINGS={
   }
  }
 };
+/* =====================================================================
+   ТЕКСТЫ ДЛЯ ЧТЕНИЯ — только произведения в общественном достоянии, на языке оригинала.
+   Ключ — id мастера (как в M). lang — язык текста; translatedBy — если это перевод.
+   ===================================================================== */
+const TEXTS={
+shevchenko:[
+  {id:"zapovit",y:"1845",lang:"uk",t:{ru:"Завещание («Заповіт»)",uk:"Заповіт",en:"My Testament (Zapovit)"},
+   note:{ru:"Написано 25 декабря 1845 года в Переяславе, когда поэт был тяжело болен.",uk:"Написано 25 грудня 1845 року в Переяславі, коли поет був тяжко хворий.",en:"Written on 25 December 1845 in Pereiaslav, when the poet was seriously ill."},
+   body:`Як умру, то поховайте
+Мене на могилі,
+Серед степу широкого,
+На Вкраїні милій,
+Щоб лани широкополі,
+І Дніпро, і кручі
+Було видно, було чути,
+Як реве ревучий.
+
+Як понесе з України
+У синєє море
+Кров ворожу... отойді я
+І лани, і гори —
+Все покину і полину
+До самого Бога
+Молитися... а до того
+Я не знаю Бога.
+
+Поховайте та вставайте,
+Кайдани порвіте
+І вражою злою кров'ю
+Волю окропіте.
+І мене в сім'ї великій,
+В сім'ї вольній, новій,
+Не забудьте пом'янути
+Незлим тихим словом.`},
+  {id:"sadok",y:"1847",lang:"uk",t:{ru:"«Садок вишневий коло хати»",uk:"«Садок вишневий коло хати»",en:"“A cherry orchard by the house”"},
+   note:{ru:"Написано в каземате Петербурга, после ареста по делу Кирилло-Мефодиевского братства.",uk:"Написано в казематі в Петербурзі, після арешту у справі Кирило-Мефодіївського братства.",en:"Written in a St Petersburg prison cell after his arrest in the Cyril and Methodius Brotherhood affair."},
+   body:`Садок вишневий коло хати,
+Хрущі над вишнями гудуть,
+Плугатарі з плугами йдуть,
+Співають ідучи дівчата,
+А матері вечерять ждуть.
+
+Сім'я вечеря коло хати,
+Вечірня зіронька встає.
+Дочка вечерять подає,
+А мати хоче научати,
+Так соловейко не дає.
+
+Поклала мати коло хати
+Маленьких діточок своїх;
+Сама заснула коло їх.
+Затихло все, тілько дівчата
+Та соловейко не затих.`},
+  {id:"reve",y:"1837",lang:"uk",t:{ru:"«Реве та стогне Дніпр широкий» (начало поэмы «Причинна»)",uk:"«Реве та стогне Дніпр широкий» (початок балади «Причинна»)",en:"“The wide Dnipro roars and moans” (opening of “The Bewitched Woman”)"},
+   note:{ru:"Эти строки стали народной песней.",uk:"Ці рядки стали народною піснею.",en:"These lines became a folk song."},
+   body:`Реве та стогне Дніпр широкий,
+Сердитий вітер завива,
+Додолу верби гне високі,
+Горами хвилю підійма.
+І блідий місяць на ту пору
+Із хмари де-де виглядав,
+Неначе човен в синім морі,
+То виринав, то потопав.
+Ще треті півні не співали,
+Ніхто ніде не гомонів,
+Сичі в гаю перекликались,
+Та ясен раз у раз скрипів.`},
+  {id:"odnakovo",y:"1847",lang:"uk",t:{ru:"«Мені однаково, чи буду»",uk:"«Мені однаково, чи буду»",en:"“It does not touch me, not a whit”"},
+   note:{ru:"Из цикла «В казематі», написанного под арестом.",uk:"З циклу «В казематі», написаного під арештом.",en:"From the cycle “In the Casemate”, written under arrest."},
+   body:`Мені однаково, чи буду
+Я жить в Україні, чи ні.
+Чи хто згадає, чи забуде
+Мене в снігу на чужині —
+Однаковісінько мені.
+В неволі виріс між чужими,
+І, не оплаканий своїми,
+В неволі, плачучи, умру,
+І все з собою заберу,
+Малого сліду не покину
+На нашій славній Україні,
+На нашій — не своїй землі.
+І не пом'яне батько з сином,
+Не скаже синові: «Молись,
+Молися, сину: за Вкраїну
+Його замучили колись».
+Мені однаково, чи буде
+Той син молитися, чи ні...
+Та не однаково мені,
+Як Україну злії люди
+Присплять, лукаві, і в огні
+Її, окраденую, збудять...
+Ох, не однаково мені.`}],
+dostoevsky:[
+  {id:"crime-ru",y:"1866",lang:"ru",prose:true,t:{ru:"«Преступление и наказание» — начало",uk:"«Злочин і кара» — початок (оригінал)",en:"Crime and Punishment — opening (Russian original)"},
+   body:`В начале июля, в чрезвычайно жаркое время, под вечер, один молодой человек вышел из своей каморки, которую нанимал от жильцов в С — м переулке, на улицу и медленно, как бы в нерешимости, отправился к К — ну мосту.
+
+Он благополучно избегнул встречи с своею хозяйкой на лестнице. Каморка его приходилась под самою кровлей высокого пятиэтажного дома и походила более на шкаф, чем на квартиру. Квартирная же хозяйка его, у которой он нанимал эту каморку с обедом и прислугой, помещалась одною лестницей ниже, в отдельной квартире, и каждый раз, при выходе на улицу, ему непременно надо было проходить мимо хозяйкиной кухни, почти всегда настежь отворенной на лестницу. И каждый раз молодой человек, проходя мимо, чувствовал какое-то болезненное и трусливое ощущение, которого стыдился и от которого морщился. Он был должен кругом хозяйке и боялся с нею встретиться.`},
+  {id:"crime-en",y:"1914",lang:"en",prose:true,translatedBy:"Constance Garnett",t:{ru:"«Преступление и наказание» — начало, английский перевод",uk:"«Злочин і кара» — початок, англійський переклад",en:"Crime and Punishment — opening"},
+   body:`On an exceptionally hot evening early in July a young man came out of the garret in which he lodged in S. Place and walked slowly, as though in hesitation, towards K. bridge.
+
+He had successfully avoided meeting his landlady on the staircase. His garret was under the roof of a high, five-storied house and was more like a cupboard than a room. The landlady who provided him with garret, dinners, and attendance, lived on the floor below, and every time he went out he was obliged to pass her kitchen, the door of which invariably stood open. And each time he passed, the young man had a sick, frightened feeling, which made him scowl and feel ashamed. He was hopelessly in debt to his landlady, and was afraid of meeting her.`}]
+};
+// у кого тексты ещё под авторским правом — показываем пояснение вместо текстов
+const TEXTS_COPYRIGHT={akhmatova:true};
+const WIKISOURCE=(lang,name)=>`https://${lang}.wikisource.org/w/index.php?search=${encodeURIComponent(name)}`;
 /* =====================================================================
    ПРОИГРЫВАТЕЛЬ
    Каждый фрагмент один раз просчитывается собственным синтезатором
@@ -2485,6 +2663,96 @@ document.addEventListener("pointerup",()=>{
 });
 
 /* =====================================================================
+   ЧТЕНИЕ ПРОИЗВЕДЕНИЙ И ПРЕДСТАВИТЕЛИ НАПРАВЛЕНИЙ
+   ===================================================================== */
+Object.assign(T.ru,{read:"Читать",readWs:"Ещё произведения на Викитеке ↗",readWsOnly:"Читать произведения на Викитеке ↗",readCopyright:"Тексты этого автора ещё защищены авторским правом, поэтому полностью их на сайте нет.",
+  textLang_uk:"на украинском",textLang_ru:"на русском",textLang_en:"на английском",translatedBy:n=>`перевод: ${n}`,pdText:"Текст в общественном достоянии.",
+  fontBigger:"Крупнее",fontSmaller:"Мельче",prevText:"← Предыдущее",nextText:"Следующее →",closeReader:"Закрыть",readMin:n=>`≈ ${n} мин`,linesN:n=>`${n} строк`,
+  peopleHint:"Нажми на имя — откроется страница мастера: из подборки сразу, остальные соберёт ИИ.",pcBuilt:"Есть в стартовой подборке",pcOwned:"Уже в твоей коллекции",pcCatalog:"Страницу соберёт ИИ",pcNew:"Новая страница",pcOpen:"Открыть страницу →"});
+Object.assign(T.uk,{read:"Читати",readWs:"Більше творів у Вікіджерелах ↗",readWsOnly:"Читати твори у Вікіджерелах ↗",readCopyright:"Тексти цього автора ще захищені авторським правом, тому повністю їх на сайті немає.",
+  textLang_uk:"українською",textLang_ru:"російською",textLang_en:"англійською",translatedBy:n=>`переклад: ${n}`,pdText:"Текст у суспільному надбанні.",
+  fontBigger:"Більший шрифт",fontSmaller:"Менший шрифт",prevText:"← Попередній",nextText:"Наступний →",closeReader:"Закрити",readMin:n=>`≈ ${n} хв`,linesN:n=>`${n} рядків`,
+  peopleHint:"Натисни на ім’я — відкриється сторінка майстра: зі стартової добірки одразу, інших збере ШІ.",pcBuilt:"Є в стартовій добірці",pcOwned:"Уже в твоїй колекції",pcCatalog:"Сторінку збере ШІ",pcNew:"Нова сторінка",pcOpen:"Відкрити сторінку →"});
+Object.assign(T.en,{read:"Read",readWs:"More works on Wikisource ↗",readWsOnly:"Read works on Wikisource ↗",readCopyright:"This author’s texts are still under copyright, so the full texts aren’t on the site.",
+  textLang_uk:"in Ukrainian",textLang_ru:"in Russian",textLang_en:"in English",translatedBy:n=>`translated by ${n}`,pdText:"This text is in the public domain.",
+  fontBigger:"Larger text",fontSmaller:"Smaller text",prevText:"← Previous",nextText:"Next →",closeReader:"Close",readMin:n=>`≈ ${n} min`,linesN:n=>`${n} lines`,
+  peopleHint:"Click a name to open that master’s page: starter masters open right away, the AI compiles the rest.",pcBuilt:"In the starter collection",pcOwned:"Already in your collection",pcCatalog:"The AI will compile the page",pcNew:"New page",pcOpen:"Open page →"});
+
+/* ---------- список текстов на странице писателя ---------- */
+function textsHTML(p,i){
+  if(i.disc!=="lit") return "";
+  const list=TEXTS[p.id], wsLang=list?.[0]?.lang||LANG, ws=`<a class="yt" href="${WISO(wsLang,i.name,p)}" target="_blank" rel="noopener">`;
+  if(TEXTS_COPYRIGHT[p.id]) return `<div class="readlist"><h4 class="flabel">${t("read")}</h4><p class="gal-note">${t("readCopyright")}</p></div>`;
+  if(!list) return `<div class="readlist"><h4 class="flabel">${t("read")}</h4>${ws}${t("readWsOnly")}</a></div>`;
+  return `<div class="readlist"><h4 class="flabel">${t("read")}</h4>
+    <div class="rcards">${list.map((x,k)=>{const first=x.body.split("\n").find(l=>l.trim())||"", size=x.prose?t("readMin",Math.max(1,Math.round(x.body.split(/\s+/).length/180))):t("linesN",x.body.split("\n").filter(l=>l.trim()).length);
+      return `<button class="rcard" type="button" data-action="read-open" data-key="${esc(p.id)}" data-i="${k}" lang="${x.lang}">
+        <b>${esc(loc(x.t))}</b><span class="rmeta">${esc(x.y)} · ${t("textLang_"+x.lang)} · ${size}</span><span class="rfirst">${esc(first.length>70?first.slice(0,68)+"…":first)}</span></button>`}).join("")}</div>
+    <p class="gal-note">${t("pdText")} ${ws}${t("readWs")}</a></p></div>`;
+}
+const WISO=(lang,name,p)=>WIKISOURCE(lang,M[p.id]?.[lang]?.name||p.custom?.i18n?.[lang]?.name||name);
+
+/* ---------- читалка ---------- */
+let RD=null; // {key,i}
+let RDFS=(()=>{try{const v=+localStorage.getItem("folio-read-fs");if(v>=15&&v<=28)return v}catch{}return 19})();
+function renderReader(){
+  const el=document.getElementById("reader");
+  if(!RD){el.hidden=true;el.innerHTML="";document.body.style.overflow=LB?"hidden":"";return}
+  const list=TEXTS[RD.key], x=list[RD.i], who=M[RD.key]?.[LANG]?.name||"";
+  el.hidden=false; document.body.style.overflow="hidden";
+  const body=x.prose?x.body.split(/\n\s*\n/).map(par=>`<p>${esc(par.trim())}</p>`).join("")
+    :x.body.split(/\n\s*\n/).map(st=>`<p class="stanza">${st.split("\n").map(esc).join("<br>")}</p>`).join("");
+  el.innerHTML=`<div class="rd-top">
+      <span class="rd-who">${esc(who)} · ${RD.i+1} / ${list.length}</span>
+      <div class="rd-tools"><button type="button" data-action="rd-font" data-d="-1" aria-label="${t("fontSmaller")}" title="${t("fontSmaller")}">A−</button><button type="button" data-action="rd-font" data-d="1" aria-label="${t("fontBigger")}" title="${t("fontBigger")}">A+</button><button type="button" data-action="rd-close" aria-label="${t("closeReader")}" title="${t("closeReader")}">×</button></div>
+    </div>
+    <article class="rd-page" style="--fs:${RDFS}px">
+      <h2>${esc(loc(x.t))}</h2>
+      <p class="rd-meta">${esc(x.y)} · ${t("textLang_"+x.lang)}${x.translatedBy?" · "+esc(t("translatedBy",x.translatedBy)):""}</p>
+      ${x.note?`<p class="rd-note">${esc(loc(x.note))}</p>`:""}
+      <div class="rd-body ${x.prose?"prose":"poem"}" lang="${x.lang}">${body}</div>
+      <p class="rd-foot">${t("pdText")}</p>
+    </article>
+    <div class="rd-nav"><button type="button" class="btn btn-line" data-action="rd-step" data-d="-1" ${RD.i===0?"disabled":""}>${t("prevText")}</button><button type="button" class="btn btn-line" data-action="rd-step" data-d="1" ${RD.i>=list.length-1?"disabled":""}>${t("nextText")}</button></div>`;
+  el.scrollTop=0;
+}
+function openReader(key,i){RD={key,i:+i};renderReader();document.querySelector("#reader [data-action=rd-close]")?.focus()}
+function closeReader(){const k=RD&&RD.i;RD=null;renderReader();if(k!=null)document.querySelector(`.rcard[data-i="${k}"]`)?.focus({preventScroll:true})}
+function stepReader(d){if(!RD)return;const n=TEXTS[RD.key].length;RD.i=Math.max(0,Math.min(n-1,RD.i+d));renderReader()}
+function fontReader(d){RDFS=Math.max(15,Math.min(28,RDFS+d*2));try{localStorage.setItem("folio-read-fs",String(RDFS))}catch{};const a=document.querySelector("#reader .rd-page");if(a)a.style.setProperty("--fs",RDFS+"px")}
+
+/* ---------- представители направлений: открыть страницу мастера ---------- */
+function personInfo(name){
+  const id=findLocal(name);
+  if(id) return {id,built:true,owned:S.pages.some(p=>p.id===id),name:M[id][LANG].name,disc:M[id].disc,years:M[id].years};
+  const own=S.pages.find(p=>p.custom&&[p.custom.seedName,...Object.values(p.custom.i18n||{}).map(x=>x?.name)].filter(Boolean).some(n=>norm(n)===norm(name)));
+  if(own){const i=info(own);return {id:own.id,owned:true,name:i.name,disc:i.disc,years:i.years}}
+  const c=findCatalog(name);
+  if(c) return {cat:c,name:c[LANG],disc:c.d,genre:c.g};
+  return {name};
+}
+function openPerson(name,disc){
+  const pi=personInfo(name);
+  if(pi.id&&(pi.built||pi.owned)){ if(pi.built) addPage(pi.id); else {current=pi.id;view="page";render()} return }
+  if(pi.cat){addCustom(pi.cat[LANG],pi.cat.d,false,pi.cat.g);return}
+  addCustom(name,["art","lit","music"].includes(disc)?disc:"art");
+}
+// карточка-превью при наведении на имя
+function hidePersonCard(){const c=document.getElementById("pcard"); if(c) c.hidden=true}
+document.addEventListener("pointerover",e=>{
+  const b=e.target.closest?.(".chip.person"); if(!b||e.pointerType==="touch") return;
+  const pi=personInfo(b.dataset.name), c=document.getElementById("pcard"); if(!c) return;
+  const ph=pi.id?photoOf(pi.id):null, status=pi.owned?t("pcOwned"):pi.built?t("pcBuilt"):pi.cat?t("pcCatalog"):t("pcNew");
+  c.innerHTML=`<div class="pc-av">${ph?`<img src="${esc(ph.src)}" alt=""${ph.pos?` style="object-position:${ph.pos}"`:""}>`:`<span>${esc(initials(pi.name))}</span>`}</div>
+    <div class="pc-tx"><b>${esc(pi.name)}</b><span>${pi.disc?t("disc_"+pi.disc):""}${pi.years?" · "+esc(pi.years):""}${pi.genre?" · "+esc(genreName(pi.genre)):""}</span><em>${status}</em><i>${t("pcOpen")}</i></div>`;
+  c.hidden=false;
+  const r=b.getBoundingClientRect(), w=c.offsetWidth, h=c.offsetHeight;
+  let x=Math.min(innerWidth-w-12,Math.max(12,r.left+r.width/2-w/2)), y=r.top-h-10; if(y<12) y=r.bottom+10;
+  c.style.left=x+"px"; c.style.top=y+"px";
+});
+document.addEventListener("pointerout",e=>{if(e.target.closest?.(".chip.person")&&!e.relatedTarget?.closest?.(".chip.person"))hidePersonCard()});
+document.addEventListener("scroll",hidePersonCard,true);
+/* =====================================================================
    ДЕЙСТВИЯ
    ===================================================================== */
 function addPage(id,viaAI){
@@ -2570,6 +2838,10 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
   if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
+  if(a==="read-open"){openReader(b.dataset.key,b.dataset.i);return}
+  if(a==="rd-close"){closeReader();return}
+  if(a==="rd-step"){stepReader(+b.dataset.d);return}
+  if(a==="rd-font"){fontReader(+b.dataset.d);return}
   if(a==="music-retry"){const p=S.pages.find(x=>x.id===current);if(p?.custom){delete p.custom.music;buildMusic(p.id)}return}
   if(a==="mp-toggle"){if(P)P.playing?pause():resume();return}
   if(a==="mp-prev"){stepTrack(-1);return}
@@ -2593,7 +2865,7 @@ document.addEventListener("click",async e=>{
   if(a==="term"){e.preventDefault();openTerm(b.dataset.term,b.dataset.label,b.dataset.disc);return}
   if(a==="term-close"){closeTerm();return}
   if(a==="term-retry"){const k=termOpen.key+":"+LANG;delete termErr[k];renderDrawer();return}
-  if(a==="person"){closeTerm();addPage(b.dataset.id);return}
+  if(a==="person"){closeTerm();hidePersonCard();openPerson(b.dataset.name,b.dataset.disc);return}
   if(a==="theme"){toggleTheme()}
   else if(a==="lang"){setLang(b.dataset.lang)}
   else if(a==="nav"){view=b.dataset.view;confirmRemove=false;render()}
@@ -2625,6 +2897,12 @@ document.addEventListener("click",async e=>{
   else if(a==="remove-yes"){const p=S.pages.find(x=>x.id===current);const n=p?info(p).name:"";S.pages=S.pages.filter(x=>x.id!==current);if(p)log("removed",{name:n});confirmRemove=false;save();view="home";render();toast(t("tRemoved"))}
 });
 document.addEventListener("keydown",e=>{
+  if(RD){
+    if(e.key==="Escape"){closeReader();e.preventDefault()}
+    else if(e.key==="ArrowRight"&&!e.target.closest?.("input,textarea")){stepReader(1);e.preventDefault()}
+    else if(e.key==="ArrowLeft"&&!e.target.closest?.("input,textarea")){stepReader(-1);e.preventDefault()}
+    return;
+  }
   if(LB){
     if(e.key==="Escape"){lbClose();e.preventDefault()}
     else if(e.key==="ArrowRight"){lbStep(1);e.preventDefault()}

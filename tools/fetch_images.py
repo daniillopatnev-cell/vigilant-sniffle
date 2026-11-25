@@ -52,7 +52,7 @@ FILES = {
     "akhmatova-portrait": "Anna Akhmatova (1912).jpg",
     "bach-portrait": "Johann Sebastian Bach.jpg",
     "tchaikovsky-portrait": "Tchaikovsky by Reutlinger (cropped).jpg",
-    "shevchenko-portrait": "search:Taras Shevchenko self-portrait 1840"
+    "shevchenko-portrait": "Т. Г. Шевченко. Квітень 1859.jpg"
 }
 
 
