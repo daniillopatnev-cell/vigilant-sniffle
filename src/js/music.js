@@ -27,6 +27,14 @@ function parseSeq(str){
 const TAIL=1.4; // секунды на затухание после последней ноты
 const trackDur=tr=>Math.max(...tr.v.map(v=>parseSeq(v.s).len))*60/tr.bpm+TAIL;
 const fmtSec=x=>{x=Math.max(0,Math.floor(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
+const ytLink=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+// поисковый запрос настоящей записи: имя композитора и название по-английски
+function trackQuery(key,tr){
+  if(tr.q) return tr.q;
+  const p=String(key).startsWith("c:")?S.pages.find(x=>x.id===key.slice(2)):null;
+  const who=p?(catalogOf(p)?.en||p.custom?.i18n?.en?.name||info(p).name):composerName(key);
+  return who+" "+(tr.t?.en||loc(tr.t));
+}
 // фрагменты: готовые (TRACKS) или подобранные ИИ для композитора из коллекции (ключ "c:<id страницы>")
 function tracksFor(key){
   if(String(key).startsWith("c:")){const p=S.pages.find(x=>x.id===key.slice(2)); return p?.custom?.tracks?.length?p.custom.tracks:null}
@@ -266,7 +274,8 @@ function tracksHTML(key){
         <button class="play ${btnState(key,k)}" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${cur&&P.playing?t("pause"):t("play")}">${cur&&P.playing?ICO.pause:ICO.play}</button>
         <div class="tinfo"><b>${esc(loc(tr.t))}</b><span>${esc(loc(tr.y))} · ${t("inst_"+tr.inst)}</span>
           <input class="seek" type="range" min="0" max="${d.toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${k}" aria-label="${esc(t("seekLbl"))}: ${esc(loc(tr.t))}" style="--p:${(at/d*100).toFixed(2)}%"></div>
-        <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span></div>`}).join("")}
+        <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span>
+        <a class="yt" href="${ytLink(trackQuery(key,tr))}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}
     <p class="gal-note">${t("listenNote")}${String(key).startsWith("c:")?" "+t("aiNotes"):""}</p></div>`;
 }
 function setRange(el,sec,dur){ if(el===DRAG) return; el.value=sec.toFixed(2); el.style.setProperty("--p",(sec/dur*100).toFixed(2)+"%") }

@@ -32,3 +32,7 @@
 | `img/people/shevchenko.webp` | автопортрет Тараса Шевченко; `tools/fetch_images.py` находит его поиском по Wikimedia Commons и берёт только файл в общественном достоянии | Тарас Шевченко | Public domain |
 
 Обложки `img/monet.webp`, `img/hokusai.webp`, `img/vangogh.webp`, `img/kahlo.webp` — из исходного макета проекта.
+
+## Портреты мастеров из каталога
+
+Файлы `img/people/cat/*.webp` скачивает `tools/fetch_images.py` с Wikimedia Commons — только со свободными лицензиями (общественное достояние, CC0, CC BY, CC BY-SA). Автор, лицензия и имя файла на Commons для каждого портрета записаны в `src/data/catalog-portraits.js` и показываются под портретом на сайте.

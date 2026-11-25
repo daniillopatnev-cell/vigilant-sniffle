@@ -31,6 +31,11 @@ function applySearch(){
 document.addEventListener("input",e=>{if(e.target.id==="qsearch"){qfilter=e.target.value;applySearch()}});
 
 /* фрагменты композитора: готовые, подбираются ИИ прямо сейчас, недоступны из-за авторского права или не получились */
+// запрос для поиска записи: по-английски, если есть английская версия страницы
+function workQuery(p,i,k,tt){
+  const en=M[p.id]?.en||p.custom?.i18n?.en, who=en?.name||catalogOf(p)?.en||i.name;
+  const w=en?.works?.[k]; return who+" "+(w?wk(w)[1]:tt);
+}
 function musicBlock(p){
   const tk=trackKey(p); if(tk) return tracksHTML(tk);
   const c=p.custom; if(!c) return "";
@@ -53,7 +58,7 @@ function render(keepScroll){
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk)}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom) findPhoto(p.id)}
   if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
   // собрать материалы на выбранном языке, если их ещё нет
   if(view==="page"&&sample){const p=S.pages.find(x=>x.id===current);
@@ -75,7 +80,7 @@ function aiCard(){
   if(s){const i=info({id:s.id});return `<div class="ai">
       <span class="tag"><span class="dot"></span>${t("aiSuggests")}</span>
       ${cover({id:s.id})}
-      <div class="who">${PORTRAITS[s.id]&&!MISSING.has(PORTRAITS[s.id].src)?`<span class="av"><img src="${PORTRAITS[s.id].src}" alt="${esc(i.name)}" loading="lazy"${PORTRAITS[s.id].pos?` style="object-position:${PORTRAITS[s.id].pos}"`:""}></span>`:""}<h3>${esc(i.name)}</h3></div>
+      <div class="who">${(ph=>ph?`<span class="av"><img src="${esc(ph.src)}" alt="${esc(i.name)}" loading="lazy"${ph.pos?` style="object-position:${ph.pos}"`:""}></span>`:"")(photoOf(s.id))}<h3>${esc(i.name)}</h3></div>
       <p>${t("disc_"+i.disc)} · ${esc(i.country)} · ${esc(i.years)}</p>
       <p>${termButton(i)}</p>
       <p class="why">${esc(s.why)}</p>
@@ -197,7 +202,7 @@ function pageView(){
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}

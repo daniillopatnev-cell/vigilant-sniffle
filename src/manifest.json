@@ -21,6 +21,7 @@
     "data/masters.js",
     "data/terms.js",
     "data/catalog.js",
+    "data/catalog-portraits.js",
     "js/i18n-extra.js",
     "data/portraits.js",
     "data/gallery.js",

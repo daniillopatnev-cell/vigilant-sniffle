@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Скачивает картины и портреты для Folio с Wikimedia Commons (общественное достояние).
+"""Скачивает изображения для Folio с Википедии и Wikimedia Commons.
+
+1. Картины и портреты стартовой подборки (общественное достояние).
+2. Портреты мастеров из каталога (src/data/catalog.js): фото берётся из статьи Википедии,
+   и только если у файла свободная лицензия (общественное достояние, CC0, CC BY, CC BY-SA).
+   Файлы — img/people/cat/<slug>.webp, список с авторами и лицензиями — src/data/catalog-portraits.js.
 
 Запуск из корня проекта:
     pip install pillow
-    python tools/fetch_images.py
+    python tools/fetch_images.py              # всё
+    python tools/fetch_images.py --catalog    # только портреты каталога
+    python tools/fetch_images.py --force      # скачать заново даже то, что уже есть
 
-Скрипт пропускает файлы, которые уже есть. Флаг --force скачивает всё заново.
+После скачивания скрипт сам пересобирает сайт (нужен Node.js), иначе запусти: npm run build
 """
-import io, json, os, sys, time, urllib.parse, urllib.request
+import html, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 
 try:
     from PIL import Image
@@ -84,6 +91,16 @@ def thumb_url(title, width):
 
 def main():
     force = "--force" in sys.argv
+    if "--catalog" not in sys.argv:
+        starter(force)
+    catalog(force)
+    try:
+        subprocess.run(["node", os.path.join(ROOT, "tools", "build.mjs")], check=True)
+    except Exception:  # noqa: BLE001
+        print("Пересобери сайт: npm run build")
+
+
+def starter(force):
     ok = failed = 0
     for key, title in FILES.items():
         portrait = key.endswith("-portrait")
@@ -107,7 +124,74 @@ def main():
             print("ошибка    ", key, e)
             failed += 1
         time.sleep(1)
-    print(f"Готово: скачано {ok}, ошибок {failed}.")
+    print(f"Стартовая подборка: скачано {ok}, ошибок {failed}.")
+
+
+FREE = re.compile(r"^(public domain|pd|cc0|cc by)", re.I)
+
+
+def api(url):
+    return json.loads(get(url))
+
+
+def slug(en):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", en).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def catalog_names():
+    src = open(os.path.join(ROOT, "src", "data", "catalog.js"), encoding="utf-8").read()
+    return [m[4] for m in re.findall(r'C\("(\w+)","(\w+)","([^"]+)","([^"]+)","([^"]+)"\)', src)]
+
+
+def catalog(force):
+    out_js = os.path.join(ROOT, "src", "data", "catalog-portraits.js")
+    known = {}
+    try:  # уже найденные портреты сохраняем
+        txt = open(out_js, encoding="utf-8").read()
+        known = json.loads(txt[txt.index("{"):txt.rindex("}") + 1])
+    except Exception:  # noqa: BLE001
+        pass
+    ok = skipped = 0
+    for en in catalog_names():
+        key = slug(en)
+        dest = os.path.join(ROOT, "img", "people", "cat", key + ".webp")
+        if key in known and os.path.exists(dest) and not force:
+            continue
+        try:
+            title = urllib.parse.quote(en.replace(" ", "_"))
+            summ = api(f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}?redirect=true")
+            src = (summ.get("originalimage") or summ.get("thumbnail") or {}).get("source", "")
+            if summ.get("type") != "standard" or "/wikipedia/commons/" not in src:
+                print("нет фото  ", en); skipped += 1; continue
+            parts = src.split("/")
+            file = urllib.parse.unquote(parts[-2] if "/thumb/" in src else parts[-1])
+            q = urllib.parse.urlencode({"action": "query", "format": "json", "titles": "File:" + file, "prop": "imageinfo",
+                                        "iiprop": "url|extmetadata", "iiurlwidth": 600})
+            info = next(iter(api("https://commons.wikimedia.org/w/api.php?" + q)["query"]["pages"].values()))["imageinfo"][0]
+            md = info.get("extmetadata", {})
+            lic = md.get("LicenseShortName", {}).get("value", "")
+            if not FREE.match(lic):
+                print("несвободно", en, "—", lic); skipped += 1; continue
+            author = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", md.get("Artist", {}).get("value", "")))).strip()[:80]
+            im = Image.open(io.BytesIO(get(info.get("thumburl") or info["url"]))).convert("RGB")
+            im.thumbnail((480, 640), Image.LANCZOS)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            im.save(dest, "WEBP", quality=80, method=6)
+            known[key] = {"file": file, "author": author, "license": lic}
+            print("скачано   ", en, "—", lic)
+            ok += 1
+        except Exception as e:  # noqa: BLE001
+            print("ошибка    ", en, e); skipped += 1
+        time.sleep(0.5)
+    body = json.dumps(dict(sorted(known.items())), ensure_ascii=False, indent=1)
+    open(out_js, "w", encoding="utf-8").write(
+        "/* Портреты мастеров из каталога. Файл создаёт tools/fetch_images.py:\n"
+        "   он находит фото на Википедии, берёт только свободные лицензии (общественное достояние, CC0, CC BY, CC BY-SA)\n"
+        "   и кладёт файлы в img/people/cat/<slug>.webp. Ключ — slug английского имени. */\n"
+        f"const CAT_PORTRAITS={body};\n")
+    print(f"Каталог: новых портретов {ok}, пропущено {skipped}, всего {len(known)}.")
 
 
 if __name__ == "__main__":

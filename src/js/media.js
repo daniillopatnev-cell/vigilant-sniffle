@@ -22,14 +22,63 @@ function cover(p){
 }
 
 /* ---------- портреты ---------- */
-function avatar(id){const pt=PORTRAITS[id];return pt&&!MISSING.has(pt.src)?`<span class="avatar"><img src="${pt.src}" alt="" loading="lazy"${pt.pos?` style="object-position:${pt.pos}"`:""}></span>`:""}
+/* портрет мастера: встроенный → из каталога (файлы проекта) → найденный на Википедии (вне claude.ai) */
+const catSlug=en=>String(en).normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function catalogOf(p){
+  if(!p?.custom) return null;
+  const names=[p.custom.seedName,...Object.values(p.custom.i18n||{}).map(x=>x?.name)].filter(Boolean).map(norm);
+  return CATALOG.find(c=>[c.ru,c.uk,c.en].some(n=>names.includes(norm(n))))||null;
+}
+const fileLink=f=>COMMONS+"File:"+encodeURIComponent(String(f).replace(/ /g,"_"));
+function photoOf(id){
+  const pt=PORTRAITS[id];
+  if(pt&&!MISSING.has(pt.src)){const cr=CREDITS[id+"-portrait"]; return {src:pt.src,pos:pt.pos,cap:loc(pt.cap),link:cr?COMMONS+encodeURI(cr.replace(/ /g,"_")):null}}
+  const p=S.pages.find(x=>x.id===id); if(!p?.custom) return null;
+  const c=catalogOf(p), sl=c&&catSlug(c.en), cp=sl&&CAT_PORTRAITS[sl];
+  if(cp){const src="./img/people/cat/"+sl+".webp"; if(!MISSING.has(src)) return {src,cap:cp.author?t("photoBy",cp.author):"Wikimedia Commons",lic:cp.license,link:fileLink(cp.file)}}
+  const ph=p.custom.photo;
+  if(ph?.src&&!MISSING.has(ph.src)) return {src:ph.src,cap:ph.author?t("photoBy",ph.author):"Wikimedia Commons",lic:ph.license,link:ph.page};
+  return null;
+}
+function avatar(id){const ph=photoOf(id);return ph?`<span class="avatar"><img src="${esc(ph.src)}" alt="" loading="lazy"${ph.pos?` style="object-position:${ph.pos}"`:""}></span>`:""}
 function initials(n){const w=String(n||"").trim().split(/\s+/);return ((w[0]?.[0]||"")+(w.length>1?w[w.length-1][0]:"")).toUpperCase()}
 function portraitFig(id,i){
-  const pt=PORTRAITS[id];
-  if(!pt||MISSING.has(pt.src)) return `<figure class="portrait"><div class="frame"><span class="mono">${esc(initials(i.name))}</span></div></figure>`;
-  const key=id+"-portrait", cr=CREDITS[key];
-  return `<figure class="portrait"><div class="frame"><img src="${pt.src}" alt="${esc(t("portrait"))}: ${esc(i.name)}"${pt.pos?` style="object-position:${pt.pos}"`:""}></div>
-    <figcaption>${esc(loc(pt.cap))}${cr?` · <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia</a>`:""}</figcaption></figure>`;
+  const ph=photoOf(id);
+  if(!ph) return `<figure class="portrait"><div class="frame"><span class="mono">${esc(initials(i.name))}</span></div></figure>`;
+  return `<figure class="portrait"><div class="frame"><img src="${esc(ph.src)}" alt="${esc(t("portrait"))}: ${esc(i.name)}"${ph.pos?` style="object-position:${ph.pos}"`:""}></div>
+    <figcaption>${esc(ph.cap)}${ph.lic?` · ${esc(ph.lic)}`:""}${ph.link?` · <a href="${esc(ph.link)}" target="_blank" rel="noopener">Wikimedia</a>`:""}</figcaption></figure>`;
+}
+
+/* Вне claude.ai сайт сам ищет фото на Википедии (на claude.ai песочница не пускает картинки с других сайтов —
+   там работают только фото, скачанные в проект скриптом tools/fetch_images.py). */
+const photoBusy=new Set();
+const plain=html=>{try{return (new DOMParser().parseFromString(String(html||""),"text/html").body.textContent||"").replace(/\s+/g," ").trim().slice(0,80)}catch{return ""}};
+async function findPhoto(id){
+  if(isClaude||!window.fetch) return;
+  const p=S.pages.find(x=>x.id===id);
+  if(!p?.custom||p.custom.photo!==undefined||photoBusy.has(id)||photoOf(id)) return;
+  photoBusy.add(id);
+  try{
+    const c=catalogOf(p), tries=[], seen=new Set();
+    const add=(l,n)=>{if(n&&!seen.has(l+n)){seen.add(l+n);tries.push([l,n])}};
+    if(c) add("en",c.en);
+    for(const l of [LANG,"en","uk","ru"]) add(l,p.custom.i18n?.[l]?.name||c?.[l]);
+    add("uk",p.custom.seedName); add("ru",p.custom.seedName);
+    let found=null;
+    for(const [l,n] of tries.slice(0,6)){
+      const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(n.replace(/ /g,"_"))}?redirect=true`).then(x=>x.ok?x.json():null).catch(()=>null);
+      const src=r?.thumbnail?.source;
+      if(r?.type==="standard"&&src&&src.includes("/wikipedia/commons/")){found={src,wiki:r.content_urls?.desktop?.page};break}
+    }
+    let photo=null;
+    if(found){
+      const parts=found.src.split("/"), file=decodeURIComponent(found.src.includes("/thumb/")?parts[parts.length-2]:parts[parts.length-1]);
+      const j=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=File:${encodeURIComponent(file)}`).then(x=>x.json()).catch(()=>null);
+      const md=j&&Object.values(j.query?.pages||{})[0]?.imageinfo?.[0]?.extmetadata, lic=md?.LicenseShortName?.value||"";
+      if(/^(public domain|pd|cc0|cc by)/i.test(lic)) photo={src:found.src,license:lic,author:plain(md?.Artist?.value),page:fileLink(file)};
+    }
+    const q=S.pages.find(x=>x.id===id); if(q){q.custom.photo=photo; save()}
+  }finally{photoBusy.delete(id); render(true)}
 }
 
 /* ---------- галерея ---------- */
