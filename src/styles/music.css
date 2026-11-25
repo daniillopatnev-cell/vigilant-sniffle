@@ -1,7 +1,7 @@
   /* музыка: фрагменты на странице композитора */
   .listen{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
   .listen h4{margin-bottom:2px}
-  .track{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,background .2s}
+  .track{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,background .2s}
   .track.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
   .play,.mp-play{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;position:relative;flex-shrink:0;transition:transform .15s}
   .play:active,.mp-play:active{transform:scale(.94)}
@@ -10,13 +10,12 @@
   .play.loading svg,.mp-play.loading svg{opacity:0}
   .play.loading::after,.mp-play.loading::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .track.loadingrow{grid-template-columns:44px minmax(0,1fr);border-style:dashed}
+  .track.loadingrow .play{background:var(--line);color:var(--accent)}
   .tinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
   .tinfo b{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.15}
   .tinfo span{font-size:12px;color:var(--muted)}
   .ttime{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .yt{font-size:12px;color:var(--accent);white-space:nowrap;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
-  .yt:hover{border-bottom-color:var(--accent)}
-  .yt.inline{display:inline-block;margin-top:4px}
 
   /* ползунки перемотки и громкости */
   input.seek,input.vol{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer;margin:4px 0 0;padding:0;--p:0%}
@@ -28,7 +27,6 @@
   input.seek:hover::-webkit-slider-thumb,input.seek:focus-visible::-webkit-slider-thumb{transform:scale(1.25)}
   .track:not(.on) input.seek::-webkit-slider-thumb{opacity:0}
   .track:not(.on):hover input.seek::-webkit-slider-thumb{opacity:1}
-  @media(max-width:600px){.track{grid-template-columns:44px minmax(0,1fr) auto}.track .yt{grid-column:2/-1;justify-self:start}}
 
   /* мини-плеер внизу экрана: музыка играет дальше при переходах по сайту */
   .mp{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);

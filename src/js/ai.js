@@ -43,7 +43,9 @@ async function buildPage(id,lang=LANG){
   const p=S.pages.find(x=>x.id===id); if(!p||!p.custom) return;
   const key=id+":"+lang; if(generating.has(key)) return;
   if(!sample){toast(t("tAIoff"));return}
-  generating.add(key); if(p.custom.err) delete p.custom.err[lang]; render(true);
+  generating.add(key); if(p.custom.err) delete p.custom.err[lang];
+  if(p.custom.disc==="music") buildMusic(id); // музыка подбирается одновременно со статьёй
+  render(true);
   try{
     const c=p.custom, anyName=Object.values(c.i18n||{})[0]?.name||c.seedName;
     const r=await aiPage(anyName,c.disc,lang);
@@ -57,11 +59,74 @@ async function buildPage(id,lang=LANG){
     if(!cu.term) cu.term=resolveTerm(r.movement_en,r.movement);
     if(cu.disc!==r.disc) cu.disc=r.disc;
     log("aiBuilt",{id,name:r.name}); save();
+    // годы жизни стали известны: музыку композиторов, умерших после ${PD_LIMIT}, не играем
+    const dy=deathYear(cu.years);
+    if(cu.disc==="music"&&dy&&dy>=PD_LIMIT){
+      if(P&&P.key==="c:"+id) stopTrack();
+      delete cu.tracks; cu.music="copyright"; save();
+    }else if(cu.disc==="music") buildMusic(id); // если область уточнилась только сейчас
     if(view!=="page"||current!==id) toast(t("tReady",r.name));
   }catch(e){
     const q=S.pages.find(x=>x.id===id); if(q){q.custom.err={...(q.custom.err||{}),[lang]:aiErr(e)};save()}
   }finally{generating.delete(key);render(true)}
 }
+/* ---------- ноты для композитора из коллекции ---------- */
+const musicBusy=new Set();
+const deathYear=y=>{const m=String(y||"").match(/(\d{4})\D*$/); return m?+m[1]:null};
+const PD_LIMIT=1955; // музыка композиторов, умерших раньше, — в общественном достоянии
+function sanitizeTracks(list){
+  if(!Array.isArray(list)) return [];
+  const out=[], tok=/^(_|[A-G][#b]?\d(\+[A-G][#b]?\d)*):\d*\.?\d+$/;
+  for(const tr of list.slice(0,3)){
+    if(!tr||!Array.isArray(tr.v)) continue;
+    const bpm=Math.max(40,Math.min(220,+tr.bpm||90)), v=[];
+    for(const x of tr.v.slice(0,4)){
+      if(typeof x?.s!=="string") continue;
+      const all=x.s.trim().split(/\s+/).filter(z=>z&&z!=="|"), ok=all.filter(z=>tok.test(z));
+      if(!all.length||ok.length/all.length<.9) continue;
+      const s=ok.join(" "), {notes,len}=parseSeq(s);
+      if(!notes.length||notes.length>1500||len*60/bpm>95) continue;
+      v.push({i:INSTR[x.i]?x.i:"piano",g:Math.max(.12,Math.min(.6,+x.g||.4)),s});
+    }
+    if(!v.length) continue;
+    const tt=tr.t&&typeof tr.t==="object"?tr.t:{ru:tr.t,uk:tr.t,en:tr.t};
+    const t3={ru:String(tt.ru||tt.uk||tt.en||""),uk:String(tt.uk||tt.ru||tt.en||""),en:String(tt.en||tt.ru||"")};
+    if(!t3.ru) continue;
+    out.push({t:t3,y:String(tr.y||""),inst:INSTR[tr.inst]?tr.inst:v[0].i,bpm,v,ai:true});
+  }
+  return out;
+}
+async function aiTracks(name){
+  const r=await sample.json(`Ты помогаешь учебному сайту о музыке. Композитор: «${name}».
+Нужны 2–3 узнаваемых фрагмента его самых известных произведений, чтобы их сыграл встроенный в сайт синтезатор.
+Важно: только если музыка композитора в общественном достоянии (он умер до ${PD_LIMIT} года). Иначе верни {"tracks":[]}.
+Нотная запись — строка токенов через пробел «Нота:длительность». Нота: буква A–G, при необходимости # или b, затем октава 1–7 (C4 — до первой октавы, A4 = 440 Гц). Длительность в долях: 1 — четверть, .5 — восьмая, .25 — шестнадцатая, 1.5, 2, 4. Пауза: «_:1». Аккорд: «C4+E4+G4:2». «|» — тактовая черта, необязательно.
+Каждый фрагмент — 8–16 тактов самой известной темы, как можно точнее по оригиналу (тональность, ритм, мелодия). Лучше короче, но точно. Голоса: мелодия обязательно; по желанию бас или аккорды отдельными голосами той же общей длины.
+Инструменты голосов: piano, organ, oboe, violin, strings, choir. g — громкость голоса от 0.2 до 0.5 (мелодия громче).
+Верни ТОЛЬКО JSON:
+{"tracks":[{"t":{"ru":"название по-русски","uk":"назва українською","en":"title in English"},"y":"год","inst":"основной инструмент","bpm":96,"v":[{"i":"violin","g":0.45,"s":"E5:1 D5:.5 C5:.5 | B4:2"},{"i":"strings","g":0.25,"s":"A3+C4+E4:2 | G3+B3+D4:2"}]}]}`,{modelTier:"default",cache:false});
+  return sanitizeTracks(r?.tracks);
+}
+async function buildMusic(id){
+  const p=S.pages.find(x=>x.id===id);
+  if(!p?.custom||p.custom.disc!=="music"||!sample||musicBusy.has(id)) return;
+  const tk=trackKey(p); if(tk){warmAll(tk);return}
+  if(p.custom.music==="copyright"||p.custom.music==="none") return;
+  const dy=deathYear(p.custom.years); if(dy&&dy>=PD_LIMIT){p.custom.music="copyright";save();render(true);return}
+  musicBusy.add(id); if(view==="page"&&current===id) render(true);
+  try{
+    const name=Object.values(p.custom.i18n||{})[0]?.name||p.custom.seedName;
+    const tracks=await aiTracks(name);
+    const q=S.pages.find(x=>x.id===id); if(!q) return;
+    const dy2=deathYear(q.custom.years);
+    if(dy2&&dy2>=PD_LIMIT) q.custom.music="copyright";
+    else if(tracks.length){q.custom.tracks=tracks; q.custom.music="done"; warmAll("c:"+id)}
+    else q.custom.music="none";
+    save();
+  }catch{const q=S.pages.find(x=>x.id===id); if(q){q.custom.music="error"; save()}}
+  finally{musicBusy.delete(id); render(true)}
+}
+
 async function moreFacts(id){
   const p=S.pages.find(x=>x.id===id); const i=info(p);
   moreBusy.add(id); render(true);

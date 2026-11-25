@@ -73,6 +73,7 @@ function trackKey(p){
   if(!p.custom) return null;
   const names=[p.custom.seedName,...Object.values(p.custom.i18n||{}).map(x=>x?.name)].filter(Boolean).map(norm);
   const c=CATALOG.find(c=>TRACK_BY_EN[c.en]&&[c.ru,c.uk,c.en].some(n=>names.includes(norm(n))));
-  return c?TRACK_BY_EN[c.en]:null;
+  if(c) return TRACK_BY_EN[c.en];
+  return p.custom.tracks?.length?"c:"+p.id:null;
 }
 

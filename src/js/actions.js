@@ -4,7 +4,7 @@
 function addPage(id,viaAI){
   if(S.pages.some(p=>p.id===id)){current=id;view="page";render();return}
   S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:""});
-  log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
+  log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); if(TRACKS[id]) warmAll(id); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
 }
 function findLocal(name){
   const q=norm(name); if(!q) return null;
@@ -19,6 +19,7 @@ function addCustom(name,disc,viaAI,genre){
   const id="custom-"+Date.now();
   S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{}}});
   log(viaAI?"aiSuggest":"add",{id,name}); save();
+  { const tk=trackKey(S.pages.find(x=>x.id===id)); if(tk) warmAll(tk); } // готовые фрагменты начинают готовиться сразу
   current=id; view="page"; confirmRemove=false; render();
 }
 function setLang(l){
@@ -83,6 +84,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
   if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
+  if(a==="music-retry"){const p=S.pages.find(x=>x.id===current);if(p?.custom){delete p.custom.music;buildMusic(p.id)}return}
   if(a==="mp-toggle"){if(P)P.playing?pause():resume();return}
   if(a==="mp-prev"){stepTrack(-1);return}
   if(a==="mp-next"){stepTrack(1);return}

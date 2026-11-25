@@ -349,7 +349,7 @@
   /* музыка: фрагменты на странице композитора */
   .listen{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
   .listen h4{margin-bottom:2px}
-  .track{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,background .2s}
+  .track{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,background .2s}
   .track.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
   .play,.mp-play{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;position:relative;flex-shrink:0;transition:transform .15s}
   .play:active,.mp-play:active{transform:scale(.94)}
@@ -358,13 +358,12 @@
   .play.loading svg,.mp-play.loading svg{opacity:0}
   .play.loading::after,.mp-play.loading::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .track.loadingrow{grid-template-columns:44px minmax(0,1fr);border-style:dashed}
+  .track.loadingrow .play{background:var(--line);color:var(--accent)}
   .tinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
   .tinfo b{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.15}
   .tinfo span{font-size:12px;color:var(--muted)}
   .ttime{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .yt{font-size:12px;color:var(--accent);white-space:nowrap;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
-  .yt:hover{border-bottom-color:var(--accent)}
-  .yt.inline{display:inline-block;margin-top:4px}
 
   /* ползунки перемотки и громкости */
   input.seek,input.vol{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer;margin:4px 0 0;padding:0;--p:0%}
@@ -376,7 +375,6 @@
   input.seek:hover::-webkit-slider-thumb,input.seek:focus-visible::-webkit-slider-thumb{transform:scale(1.25)}
   .track:not(.on) input.seek::-webkit-slider-thumb{opacity:0}
   .track:not(.on):hover input.seek::-webkit-slider-thumb{opacity:1}
-  @media(max-width:600px){.track{grid-template-columns:44px minmax(0,1fr) auto}.track .yt{grid-column:2/-1;justify-self:start}}
 
   /* мини-плеер внизу экрана: музыка играет дальше при переходах по сайту */
   .mp{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -926,7 +924,7 @@ function findCatalog(q){q=norm(q);if(!q)return null;return CATALOG.find(c=>[c.ru
 
 
 /* ---------- дополнительные подписи интерфейса ---------- */
-Object.assign(T.ru,{searchPh:"Найти в коллекции…",searchNone:"Никого не нашлось.",listen:"Послушать фрагменты",play:"Слушать",pause:"Остановить",full:"Полностью ↗",listenFull:"▶ Найти запись",noAudio:"Этот браузер не умеет проигрывать звук.",listenNote:"Фрагменты сыграны прямо в браузере по нотам: это синтезатор, а не запись оркестра. Настоящую запись откроет ссылка «Полностью».",inst_piano:"фортепиано",inst_organ:"орган",inst_oboe:"гобой и струнные",inst_strings:"струнные",inst_violin:"скрипка и струнные",inst_choir:"хор",mArea:"Область",mNoMore:"Все мастера этого направления уже в коллекции. Впиши любое имя или нажми «Пусть выберет ИИ».",notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
+Object.assign(T.ru,{searchPh:"Найти в коллекции…",searchNone:"Никого не нашлось.",listen:"Послушать фрагменты",play:"Слушать",pause:"Остановить",noAudio:"Этот браузер не умеет проигрывать звук.",listenNote:"Фрагменты сыграны прямо в браузере по нотам: это синтезатор, а не запись оркестра.",aiNotes:"Ноты подобрал ИИ-ассистент по памяти, возможны неточности.",musicBusy:"ИИ подбирает ноты самых известных тем…",musicBusySub:"Как только ноты будут готовы, синтезатор сразу их подготовит.",musicCopyright:"Музыка этого композитора ещё защищена авторским правом, поэтому фрагментов на сайте нет.",musicErr:"Не получилось подобрать ноты.",musicNone:"ИИ не нашёл фрагментов, которые можно сыграть.",inst_piano:"фортепиано",inst_organ:"орган",inst_oboe:"гобой и струнные",inst_strings:"струнные",inst_violin:"скрипка и струнные",inst_choir:"хор",mArea:"Область",mNoMore:"Все мастера этого направления уже в коллекции. Впиши любое имя или нажми «Пусть выберет ИИ».",notesSmaller:"Меньше",notesBigger:"Больше",chatTitle:"Спроси ИИ",chatIntro:n=>`Спроси что угодно о мастере «${n}»: про работы, эпоху, людей вокруг. Разговор сохраняется здесь, а удачный ответ можно добавить в заметки.`,
   chatPh:"Твой вопрос…",send:"Спросить",chatThinking:"ИИ отвечает…",toNotes:"В заметки",addedNotes:"Добавлено в заметки",inNotes:"В заметках ✓",
   clearChat:"Очистить разговор",clearAsk:"Удалить весь разговор?",yes:"Да, удалить",you:"Ты",chatNoAI:"Чат с ИИ работает в версии сайта на claude.ai. Здесь ИИ-ассистент недоступен.",
   chatQs:["С чего начать знакомство с этим мастером?","Почему этот мастер важен сегодня?","Расскажи подробнее о самой известной работе","Кто повлиял на этого мастера и на кого повлиял он?"],
@@ -935,7 +933,7 @@ Object.assign(T.ru,{searchPh:"Найти в коллекции…",searchNone:"�
   galNote:"Изображения — Wikimedia Commons, общественное достояние. Нажми на картину, чтобы открыть её на весь экран; стрелки ← → листают.",
   kahloNote:"Картины Фриды Кало ещё защищены авторским правом, поэтому здесь только список работ без изображений.",
   origin:"Как появилось",recognize:"Как узнать",keyWorks:"Ключевые работы",beforeAfter:"До и после",before:"До",after:"После",fact:"Интересно",portrait:"Портрет"});
-Object.assign(T.uk,{searchPh:"Знайти в колекції…",searchNone:"Нікого не знайдено.",listen:"Послухати фрагменти",play:"Слухати",pause:"Зупинити",full:"Повністю ↗",listenFull:"▶ Знайти запис",noAudio:"Цей браузер не вміє відтворювати звук.",listenNote:"Фрагменти зіграно просто в браузері за нотами: це синтезатор, а не запис оркестру. Справжній запис відкриє посилання «Повністю».",inst_piano:"фортепіано",inst_organ:"орган",inst_oboe:"гобой і струнні",inst_strings:"струнні",inst_violin:"скрипка і струнні",inst_choir:"хор",mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
+Object.assign(T.uk,{searchPh:"Знайти в колекції…",searchNone:"Нікого не знайдено.",listen:"Послухати фрагменти",play:"Слухати",pause:"Зупинити",noAudio:"Цей браузер не вміє відтворювати звук.",listenNote:"Фрагменти зіграно просто в браузері за нотами: це синтезатор, а не запис оркестру.",aiNotes:"Ноти підібрав ШІ-асистент з пам’яті, можливі неточності.",musicBusy:"ШІ підбирає ноти найвідоміших тем…",musicBusySub:"Щойно ноти будуть готові, синтезатор одразу їх підготує.",musicCopyright:"Музика цього композитора ще захищена авторським правом, тому фрагментів на сайті немає.",musicErr:"Не вдалося підібрати ноти.",musicNone:"ШІ не знайшов фрагментів, які можна зіграти.",inst_piano:"фортепіано",inst_organ:"орган",inst_oboe:"гобой і струнні",inst_strings:"струнні",inst_violin:"скрипка і струнні",inst_choir:"хор",mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
   chatPh:"Твоє запитання…",send:"Запитати",chatThinking:"ШІ відповідає…",toNotes:"У нотатки",addedNotes:"Додано в нотатки",inNotes:"У нотатках ✓",
   clearChat:"Очистити розмову",clearAsk:"Видалити всю розмову?",yes:"Так, видалити",you:"Ти",chatNoAI:"Чат із ШІ працює у версії сайту на claude.ai. Тут ШІ-асистент недоступний.",
   chatQs:["З чого почати знайомство з цим майстром?","Чому цей майстер важливий сьогодні?","Розкажи докладніше про найвідоміший твір","Хто вплинув на цього майстра і на кого вплинув він?"],
@@ -944,7 +942,7 @@ Object.assign(T.uk,{searchPh:"Знайти в колекції…",searchNone:"�
   galNote:"Зображення — Wikimedia Commons, суспільне надбання. Натисни на картину, щоб відкрити її на весь екран; стрілки ← → гортають.",
   kahloNote:"Картини Фріди Кало ще захищені авторським правом, тому тут лише список робіт без зображень.",
   origin:"Як з’явилося",recognize:"Як упізнати",keyWorks:"Ключові твори",beforeAfter:"До і після",before:"До",after:"Після",fact:"Цікаво",portrait:"Портрет"});
-Object.assign(T.en,{searchPh:"Search your collection…",searchNone:"No one found.",listen:"Listen to excerpts",play:"Play",pause:"Stop",full:"Full piece ↗",listenFull:"▶ Find a recording",noAudio:"This browser can’t play sound.",listenNote:"These excerpts are played right in your browser from the notes: it’s a synthesiser, not an orchestra recording. “Full piece” opens a real recording.",inst_piano:"piano",inst_organ:"organ",inst_oboe:"oboe and strings",inst_strings:"strings",inst_violin:"violin and strings",inst_choir:"choir",mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
+Object.assign(T.en,{searchPh:"Search your collection…",searchNone:"No one found.",listen:"Listen to excerpts",play:"Play",pause:"Stop",noAudio:"This browser can’t play sound.",listenNote:"These excerpts are played right in your browser from the notes: it’s a synthesiser, not an orchestra recording.",aiNotes:"The notes were written out by the AI assistant from memory and may contain mistakes.",musicBusy:"The AI is writing out the most famous themes…",musicBusySub:"As soon as the notes are ready, the synthesiser will prepare them.",musicCopyright:"This composer’s music is still under copyright, so there are no excerpts on the site.",musicErr:"Couldn’t write out the notes.",musicNone:"The AI found no excerpts that can be played.",inst_piano:"piano",inst_organ:"organ",inst_oboe:"oboe and strings",inst_strings:"strings",inst_violin:"violin and strings",inst_choir:"choir",mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
   chatPh:"Your question…",send:"Ask",chatThinking:"The AI is answering…",toNotes:"Add to notes",addedNotes:"Added to notes",inNotes:"In notes ✓",
   clearChat:"Clear conversation",clearAsk:"Delete the whole conversation?",yes:"Yes, delete",you:"You",chatNoAI:"The AI chat works in the claude.ai version of the site. The AI assistant isn’t available here.",
   chatQs:["Where should I start with this master?","Why does this master still matter today?","Tell me more about the most famous work","Who influenced this master, and whom did they influence?"],
@@ -1409,7 +1407,9 @@ async function buildPage(id,lang=LANG){
   const p=S.pages.find(x=>x.id===id); if(!p||!p.custom) return;
   const key=id+":"+lang; if(generating.has(key)) return;
   if(!sample){toast(t("tAIoff"));return}
-  generating.add(key); if(p.custom.err) delete p.custom.err[lang]; render(true);
+  generating.add(key); if(p.custom.err) delete p.custom.err[lang];
+  if(p.custom.disc==="music") buildMusic(id); // музыка подбирается одновременно со статьёй
+  render(true);
   try{
     const c=p.custom, anyName=Object.values(c.i18n||{})[0]?.name||c.seedName;
     const r=await aiPage(anyName,c.disc,lang);
@@ -1423,11 +1423,74 @@ async function buildPage(id,lang=LANG){
     if(!cu.term) cu.term=resolveTerm(r.movement_en,r.movement);
     if(cu.disc!==r.disc) cu.disc=r.disc;
     log("aiBuilt",{id,name:r.name}); save();
+    // годы жизни стали известны: музыку композиторов, умерших после ${PD_LIMIT}, не играем
+    const dy=deathYear(cu.years);
+    if(cu.disc==="music"&&dy&&dy>=PD_LIMIT){
+      if(P&&P.key==="c:"+id) stopTrack();
+      delete cu.tracks; cu.music="copyright"; save();
+    }else if(cu.disc==="music") buildMusic(id); // если область уточнилась только сейчас
     if(view!=="page"||current!==id) toast(t("tReady",r.name));
   }catch(e){
     const q=S.pages.find(x=>x.id===id); if(q){q.custom.err={...(q.custom.err||{}),[lang]:aiErr(e)};save()}
   }finally{generating.delete(key);render(true)}
 }
+/* ---------- ноты для композитора из коллекции ---------- */
+const musicBusy=new Set();
+const deathYear=y=>{const m=String(y||"").match(/(\d{4})\D*$/); return m?+m[1]:null};
+const PD_LIMIT=1955; // музыка композиторов, умерших раньше, — в общественном достоянии
+function sanitizeTracks(list){
+  if(!Array.isArray(list)) return [];
+  const out=[], tok=/^(_|[A-G][#b]?\d(\+[A-G][#b]?\d)*):\d*\.?\d+$/;
+  for(const tr of list.slice(0,3)){
+    if(!tr||!Array.isArray(tr.v)) continue;
+    const bpm=Math.max(40,Math.min(220,+tr.bpm||90)), v=[];
+    for(const x of tr.v.slice(0,4)){
+      if(typeof x?.s!=="string") continue;
+      const all=x.s.trim().split(/\s+/).filter(z=>z&&z!=="|"), ok=all.filter(z=>tok.test(z));
+      if(!all.length||ok.length/all.length<.9) continue;
+      const s=ok.join(" "), {notes,len}=parseSeq(s);
+      if(!notes.length||notes.length>1500||len*60/bpm>95) continue;
+      v.push({i:INSTR[x.i]?x.i:"piano",g:Math.max(.12,Math.min(.6,+x.g||.4)),s});
+    }
+    if(!v.length) continue;
+    const tt=tr.t&&typeof tr.t==="object"?tr.t:{ru:tr.t,uk:tr.t,en:tr.t};
+    const t3={ru:String(tt.ru||tt.uk||tt.en||""),uk:String(tt.uk||tt.ru||tt.en||""),en:String(tt.en||tt.ru||"")};
+    if(!t3.ru) continue;
+    out.push({t:t3,y:String(tr.y||""),inst:INSTR[tr.inst]?tr.inst:v[0].i,bpm,v,ai:true});
+  }
+  return out;
+}
+async function aiTracks(name){
+  const r=await sample.json(`Ты помогаешь учебному сайту о музыке. Композитор: «${name}».
+Нужны 2–3 узнаваемых фрагмента его самых известных произведений, чтобы их сыграл встроенный в сайт синтезатор.
+Важно: только если музыка композитора в общественном достоянии (он умер до ${PD_LIMIT} года). Иначе верни {"tracks":[]}.
+Нотная запись — строка токенов через пробел «Нота:длительность». Нота: буква A–G, при необходимости # или b, затем октава 1–7 (C4 — до первой октавы, A4 = 440 Гц). Длительность в долях: 1 — четверть, .5 — восьмая, .25 — шестнадцатая, 1.5, 2, 4. Пауза: «_:1». Аккорд: «C4+E4+G4:2». «|» — тактовая черта, необязательно.
+Каждый фрагмент — 8–16 тактов самой известной темы, как можно точнее по оригиналу (тональность, ритм, мелодия). Лучше короче, но точно. Голоса: мелодия обязательно; по желанию бас или аккорды отдельными голосами той же общей длины.
+Инструменты голосов: piano, organ, oboe, violin, strings, choir. g — громкость голоса от 0.2 до 0.5 (мелодия громче).
+Верни ТОЛЬКО JSON:
+{"tracks":[{"t":{"ru":"название по-русски","uk":"назва українською","en":"title in English"},"y":"год","inst":"основной инструмент","bpm":96,"v":[{"i":"violin","g":0.45,"s":"E5:1 D5:.5 C5:.5 | B4:2"},{"i":"strings","g":0.25,"s":"A3+C4+E4:2 | G3+B3+D4:2"}]}]}`,{modelTier:"default",cache:false});
+  return sanitizeTracks(r?.tracks);
+}
+async function buildMusic(id){
+  const p=S.pages.find(x=>x.id===id);
+  if(!p?.custom||p.custom.disc!=="music"||!sample||musicBusy.has(id)) return;
+  const tk=trackKey(p); if(tk){warmAll(tk);return}
+  if(p.custom.music==="copyright"||p.custom.music==="none") return;
+  const dy=deathYear(p.custom.years); if(dy&&dy>=PD_LIMIT){p.custom.music="copyright";save();render(true);return}
+  musicBusy.add(id); if(view==="page"&&current===id) render(true);
+  try{
+    const name=Object.values(p.custom.i18n||{})[0]?.name||p.custom.seedName;
+    const tracks=await aiTracks(name);
+    const q=S.pages.find(x=>x.id===id); if(!q) return;
+    const dy2=deathYear(q.custom.years);
+    if(dy2&&dy2>=PD_LIMIT) q.custom.music="copyright";
+    else if(tracks.length){q.custom.tracks=tracks; q.custom.music="done"; warmAll("c:"+id)}
+    else q.custom.music="none";
+    save();
+  }catch{const q=S.pages.find(x=>x.id===id); if(q){q.custom.music="error"; save()}}
+  finally{musicBusy.delete(id); render(true)}
+}
+
 async function moreFacts(id){
   const p=S.pages.find(x=>x.id===id); const i=info(p);
   moreBusy.add(id); render(true);
@@ -1492,6 +1555,17 @@ function applySearch(){
   const none=document.getElementById("qnone"); if(none) none.hidden=!(q&&cards.length&&!shown);
 }
 document.addEventListener("input",e=>{if(e.target.id==="qsearch"){qfilter=e.target.value;applySearch()}});
+
+/* фрагменты композитора: готовые, подбираются ИИ прямо сейчас, недоступны из-за авторского права или не получились */
+function musicBlock(p){
+  const tk=trackKey(p); if(tk) return tracksHTML(tk);
+  const c=p.custom; if(!c) return "";
+  const head=`<div class="listen"><h4 class="flabel">${t("listen")}</h4>`;
+  if(musicBusy.has(p.id)) return head+`<div class="track loadingrow"><span class="play loading" aria-hidden="true"></span><div class="tinfo"><b>${t("musicBusy")}</b><span>${t("musicBusySub")}</span></div></div></div>`;
+  if(c.music==="copyright") return head+`<p class="gal-note">${t("musicCopyright")}</p></div>`;
+  if(c.music==="error"||c.music==="none") return head+`<p class="gal-note">${t(c.music==="error"?"musicErr":"musicNone")}</p>${sample?`<button class="btn btn-line" type="button" data-action="music-retry" style="align-self:flex-start">${t("termRetry")}</button>`:""}</div>`;
+  return "";
+}
 
 function render(keepScroll){
   renderChrome();
@@ -1643,13 +1717,13 @@ function pageView(){
     const body=busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}
         ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
-    const tk=i.disc==="music"&&trackKey(p);
-    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${tk?`<div style="margin-top:22px">${tracksHTML(tk)}</div>`:""}</div></section>${notes}</div>`;
+    const mb=i.disc==="music"?musicBlock(p):"";
+    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${mb?`<div style="margin-top:22px">${mb}</div>`:""}</div></section>${notes}</div>`;
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"&&trackKey(p)?tracksHTML(trackKey(p)):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink((M[p.id]?.en?.name||i.name)+" "+tt)}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}
@@ -1788,7 +1862,8 @@ function trackKey(p){
   if(!p.custom) return null;
   const names=[p.custom.seedName,...Object.values(p.custom.i18n||{}).map(x=>x?.name)].filter(Boolean).map(norm);
   const c=CATALOG.find(c=>TRACK_BY_EN[c.en]&&[c.ru,c.uk,c.en].some(n=>names.includes(norm(n))));
-  return c?TRACK_BY_EN[c.en]:null;
+  if(c) return TRACK_BY_EN[c.en];
+  return p.custom.tracks?.length?"c:"+p.id:null;
 }
 
 /* =====================================================================
@@ -1820,7 +1895,11 @@ function parseSeq(str){
 const TAIL=1.4; // секунды на затухание после последней ноты
 const trackDur=tr=>Math.max(...tr.v.map(v=>parseSeq(v.s).len))*60/tr.bpm+TAIL;
 const fmtSec=x=>{x=Math.max(0,Math.floor(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
-const ytLink=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+// фрагменты: готовые (TRACKS) или подобранные ИИ для композитора из коллекции (ключ "c:<id страницы>")
+function tracksFor(key){
+  if(String(key).startsWith("c:")){const p=S.pages.find(x=>x.id===key.slice(2)); return p?.custom?.tracks?.length?p.custom.tracks:null}
+  return TRACKS[key]||null;
+}
 
 /* ---------- синтезатор ---------- */
 const INSTR={
@@ -1932,7 +2011,7 @@ function renderTrack(key,k){
   const id=key+":"+k;
   if(PCM.has(id)) return Promise.resolve(PCM.get(id));
   if(PENDING.has(id)) return PENDING.get(id);
-  const tr=TRACKS[key][k];
+  const tr=tracksFor(key)[k];
   const job={sr:32000,len:trackDur(tr),spb:60/tr.bpm,dyn:tr.dyn||null,instr:INSTR,
     voices:tr.v.map(v=>({i:v.i,g:v.g,st:v.st,notes:parseSeq(v.s).notes.map(n=>[n.f,n.at,n.dur])}))};
   const p=synth(job).then(r=>{PCM.set(id,r);PENDING.delete(id);return r});
@@ -1945,7 +2024,13 @@ function bufferFor(id){
   BUFS.set(id,b); return b;
 }
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:2000}):setTimeout(fn,400);
-function warmUp(key){ if(TRACKS[key]) idle(()=>renderTrack(key,0).catch(()=>{})) }
+function warmUp(key){ if(tracksFor(key)) idle(()=>renderTrack(key,0).catch(()=>{})) }
+// просчитать все фрагменты композитора по очереди в фоне — к нажатию ▶ всё уже готово
+function warmAll(key){
+  const list=tracksFor(key); if(!list) return;
+  let k=0; const next=()=>{ if(k>=list.length) return; renderTrack(key,k++).catch(()=>{}).then(()=>idle(next)) };
+  idle(next);
+}
 
 /* ---------- воспроизведение ---------- */
 let AC=null, OUT=null, P=null, RAF=0, DRAG=null;
@@ -1974,12 +2059,12 @@ async function playTrack(key,k,from=0){
   if(AC.state==="suspended") AC.resume();
   if(P&&P.key===key&&P.k===k&&!P.loading){ if(from){seek(from);if(!P.playing)resume()} else P.playing?pause():resume(); return }
   killSrc();
-  P={key,k,dur:trackDur(TRACKS[key][k]),offset:from,playing:false,loading:!PCM.has(key+":"+k)};
+  P={key,k,dur:trackDur(tracksFor(key)[k]),offset:from,playing:false,loading:!PCM.has(key+":"+k)};
   paintAll(); mediaSession();
   try{ await renderTrack(key,k) }catch{ P=null; paintAll(); toast(t("noAudio")); return }
   if(!P||P.key!==key||P.k!==k) return; // пока готовился звук, выбрали другой фрагмент
   P.loading=false; startAt(from);
-  if(k+1<TRACKS[key].length) idle(()=>renderTrack(key,k+1).catch(()=>{}));
+  if(k+1<tracksFor(key).length) idle(()=>renderTrack(key,k+1).catch(()=>{}));
 }
 function pause(){ if(!P||!P.playing) return; P.offset=pos(); killSrc(); P.playing=false; paintAll(); mediaSession() }
 function resume(){ if(!P||P.playing||P.loading) return; startAt(P.offset>=P.dur-.1?0:P.offset); mediaSession() }
@@ -1992,11 +2077,11 @@ function stepTrack(d){
   if(!P) return;
   const k=P.k+d;
   if(k<0){seek(0);return}
-  if(k>=TRACKS[P.key].length) return;
+  if(k>=tracksFor(P.key).length) return;
   playTrack(P.key,k);
 }
 function trackEnded(){
-  if(P.k+1<TRACKS[P.key].length) playTrack(P.key,P.k+1);
+  if(P.k+1<tracksFor(P.key).length) playTrack(P.key,P.k+1);
   else {killSrc(); P.playing=false; P.offset=P.dur; paintAll(); mediaSession()}
 }
 function stopTrack(){ killSrc(); P=null; paintAll(); mediaSession() }
@@ -2016,7 +2101,7 @@ function mediaSession(){
   const ms=navigator.mediaSession; if(!ms) return;
   try{
     if(!P){ms.metadata=null;ms.playbackState="none";return}
-    const tr=TRACKS[P.key][P.k];
+    const tr=tracksFor(P.key)[P.k];
     ms.metadata=new MediaMetadata({title:loc(tr.t),artist:composerName(P.key),album:"Folio"});
     ms.playbackState=P.playing?"playing":"paused";
     ms.setActionHandler("play",resume); ms.setActionHandler("pause",pause);
@@ -2035,22 +2120,22 @@ const ICO={
   close:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 function composerName(key){
+  if(String(key).startsWith("c:")){const p=S.pages.find(x=>x.id===key.slice(2)); return p?info(p).name:""}
   if(M[key]) return M[key][LANG].name;
   const c=CATALOG.find(c=>TRACK_BY_EN[c.en]===key); return c?c[LANG]:"";
 }
 const isCur=(key,k)=>P&&P.key===key&&P.k===k;
 function btnState(key,k){ return !isCur(key,k)?"play":P.loading?"loading":P.playing?"pause":"play" }
 function tracksHTML(key){
-  const list=TRACKS[key]; if(!list) return "";
+  const list=tracksFor(key); if(!list) return "";
   return `<div class="listen"><h4 class="flabel">${t("listen")}</h4>
     ${list.map((tr,k)=>{const d=trackDur(tr), cur=isCur(key,k), at=cur?pos():0;
       return `<div class="track ${cur?"on":""}" data-tk="${key}:${k}">
         <button class="play ${btnState(key,k)}" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${cur&&P.playing?t("pause"):t("play")}">${cur&&P.playing?ICO.pause:ICO.play}</button>
         <div class="tinfo"><b>${esc(loc(tr.t))}</b><span>${esc(loc(tr.y))} · ${t("inst_"+tr.inst)}</span>
           <input class="seek" type="range" min="0" max="${d.toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${k}" aria-label="${esc(t("seekLbl"))}: ${esc(loc(tr.t))}" style="--p:${(at/d*100).toFixed(2)}%"></div>
-        <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span>
-        <a class="yt" href="${ytLink(tr.q)}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}
-    <p class="gal-note">${t("listenNote")}</p></div>`;
+        <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span></div>`}).join("")}
+    <p class="gal-note">${t("listenNote")}${String(key).startsWith("c:")?" "+t("aiNotes"):""}</p></div>`;
 }
 function setRange(el,sec,dur){ if(el===DRAG) return; el.value=sec.toFixed(2); el.style.setProperty("--p",(sec/dur*100).toFixed(2)+"%") }
 function paintProgress(){
@@ -2066,7 +2151,7 @@ function paintProgress(){
 function paintAll(){
   // строки фрагментов на странице композитора
   document.querySelectorAll(".track[data-tk]").forEach(row=>{
-    const [key,k]=row.dataset.tk.split(":"), cur=isCur(key,+k), st=btnState(key,+k), b=row.querySelector(".play");
+    const tk=row.dataset.tk, cut=tk.lastIndexOf(":"), key=tk.slice(0,cut), k=tk.slice(cut+1), cur=isCur(key,+k), st=btnState(key,+k), b=row.querySelector(".play");
     row.classList.toggle("on",!!cur);
     if(b){b.className="play "+st; b.innerHTML=st==="pause"?ICO.pause:ICO.play; b.setAttribute("aria-label",st==="pause"?t("pause"):st==="loading"?t("preparing"):t("play"))}
     if(!cur){const r=row.querySelector(".seek"); if(r&&r!==DRAG){r.value=0;r.style.setProperty("--p","0%")} const c=row.querySelector(".cur"); if(c) c.textContent="0:00"}
@@ -2077,7 +2162,8 @@ function paintAll(){
 function renderMini(){
   const el=document.getElementById("mp"); if(!el) return;
   if(!P){el.hidden=true;el.innerHTML="";el.dataset.tk="";return}
-  const tr=TRACKS[P.key][P.k], n=TRACKS[P.key].length, id=P.key+":"+P.k, st=P.loading?"loading":P.playing?"pause":"play";
+  const list=tracksFor(P.key); if(!list){stopTrack();return}
+  const tr=list[P.k], n=list.length, id=P.key+":"+P.k, st=P.loading?"loading":P.playing?"pause":"play";
   const page=S.pages.find(p=>trackKey(p)===P.key);
   if(el.dataset.tk!==id||el.dataset.lang!==LANG){
     el.dataset.tk=id; el.dataset.lang=LANG; el.hidden=false;
@@ -2242,7 +2328,7 @@ document.addEventListener("pointerup",()=>{
 function addPage(id,viaAI){
   if(S.pages.some(p=>p.id===id)){current=id;view="page";render();return}
   S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:""});
-  log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
+  log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); if(TRACKS[id]) warmAll(id); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
 }
 function findLocal(name){
   const q=norm(name); if(!q) return null;
@@ -2257,6 +2343,7 @@ function addCustom(name,disc,viaAI,genre){
   const id="custom-"+Date.now();
   S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{}}});
   log(viaAI?"aiSuggest":"add",{id,name}); save();
+  { const tk=trackKey(S.pages.find(x=>x.id===id)); if(tk) warmAll(tk); } // готовые фрагменты начинают готовиться сразу
   current=id; view="page"; confirmRemove=false; render();
 }
 function setLang(l){
@@ -2321,6 +2408,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-action]"); if(!b) return;
   const a=b.dataset.action;
   if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
+  if(a==="music-retry"){const p=S.pages.find(x=>x.id===current);if(p?.custom){delete p.custom.music;buildMusic(p.id)}return}
   if(a==="mp-toggle"){if(P)P.playing?pause():resume();return}
   if(a==="mp-prev"){stepTrack(-1);return}
   if(a==="mp-next"){stepTrack(1);return}

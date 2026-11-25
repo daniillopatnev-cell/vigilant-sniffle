@@ -30,6 +30,17 @@ function applySearch(){
 }
 document.addEventListener("input",e=>{if(e.target.id==="qsearch"){qfilter=e.target.value;applySearch()}});
 
+/* фрагменты композитора: готовые, подбираются ИИ прямо сейчас, недоступны из-за авторского права или не получились */
+function musicBlock(p){
+  const tk=trackKey(p); if(tk) return tracksHTML(tk);
+  const c=p.custom; if(!c) return "";
+  const head=`<div class="listen"><h4 class="flabel">${t("listen")}</h4>`;
+  if(musicBusy.has(p.id)) return head+`<div class="track loadingrow"><span class="play loading" aria-hidden="true"></span><div class="tinfo"><b>${t("musicBusy")}</b><span>${t("musicBusySub")}</span></div></div></div>`;
+  if(c.music==="copyright") return head+`<p class="gal-note">${t("musicCopyright")}</p></div>`;
+  if(c.music==="error"||c.music==="none") return head+`<p class="gal-note">${t(c.music==="error"?"musicErr":"musicNone")}</p>${sample?`<button class="btn btn-line" type="button" data-action="music-retry" style="align-self:flex-start">${t("termRetry")}</button>`:""}</div>`;
+  return "";
+}
+
 function render(keepScroll){
   renderChrome();
   const app=document.getElementById("app"), y=scrollY;
@@ -180,13 +191,13 @@ function pageView(){
     const body=busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}
         ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
-    const tk=i.disc==="music"&&trackKey(p);
-    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${tk?`<div style="margin-top:22px">${tracksHTML(tk)}</div>`:""}</div></section>${notes}</div>`;
+    const mb=i.disc==="music"?musicBlock(p):"";
+    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${mb?`<div style="margin-top:22px">${mb}</div>`:""}</div></section>${notes}</div>`;
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"&&trackKey(p)?tracksHTML(trackKey(p)):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink((M[p.id]?.en?.name||i.name)+" "+tt)}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}<ol class="works">${i.works.map(w=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div></div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
     ${notes}

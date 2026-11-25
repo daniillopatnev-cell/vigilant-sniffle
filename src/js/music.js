@@ -27,7 +27,11 @@ function parseSeq(str){
 const TAIL=1.4; // секунды на затухание после последней ноты
 const trackDur=tr=>Math.max(...tr.v.map(v=>parseSeq(v.s).len))*60/tr.bpm+TAIL;
 const fmtSec=x=>{x=Math.max(0,Math.floor(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
-const ytLink=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+// фрагменты: готовые (TRACKS) или подобранные ИИ для композитора из коллекции (ключ "c:<id страницы>")
+function tracksFor(key){
+  if(String(key).startsWith("c:")){const p=S.pages.find(x=>x.id===key.slice(2)); return p?.custom?.tracks?.length?p.custom.tracks:null}
+  return TRACKS[key]||null;
+}
 
 /* ---------- синтезатор ---------- */
 const INSTR={
@@ -139,7 +143,7 @@ function renderTrack(key,k){
   const id=key+":"+k;
   if(PCM.has(id)) return Promise.resolve(PCM.get(id));
   if(PENDING.has(id)) return PENDING.get(id);
-  const tr=TRACKS[key][k];
+  const tr=tracksFor(key)[k];
   const job={sr:32000,len:trackDur(tr),spb:60/tr.bpm,dyn:tr.dyn||null,instr:INSTR,
     voices:tr.v.map(v=>({i:v.i,g:v.g,st:v.st,notes:parseSeq(v.s).notes.map(n=>[n.f,n.at,n.dur])}))};
   const p=synth(job).then(r=>{PCM.set(id,r);PENDING.delete(id);return r});
@@ -152,7 +156,13 @@ function bufferFor(id){
   BUFS.set(id,b); return b;
 }
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:2000}):setTimeout(fn,400);
-function warmUp(key){ if(TRACKS[key]) idle(()=>renderTrack(key,0).catch(()=>{})) }
+function warmUp(key){ if(tracksFor(key)) idle(()=>renderTrack(key,0).catch(()=>{})) }
+// просчитать все фрагменты композитора по очереди в фоне — к нажатию ▶ всё уже готово
+function warmAll(key){
+  const list=tracksFor(key); if(!list) return;
+  let k=0; const next=()=>{ if(k>=list.length) return; renderTrack(key,k++).catch(()=>{}).then(()=>idle(next)) };
+  idle(next);
+}
 
 /* ---------- воспроизведение ---------- */
 let AC=null, OUT=null, P=null, RAF=0, DRAG=null;
@@ -181,12 +191,12 @@ async function playTrack(key,k,from=0){
   if(AC.state==="suspended") AC.resume();
   if(P&&P.key===key&&P.k===k&&!P.loading){ if(from){seek(from);if(!P.playing)resume()} else P.playing?pause():resume(); return }
   killSrc();
-  P={key,k,dur:trackDur(TRACKS[key][k]),offset:from,playing:false,loading:!PCM.has(key+":"+k)};
+  P={key,k,dur:trackDur(tracksFor(key)[k]),offset:from,playing:false,loading:!PCM.has(key+":"+k)};
   paintAll(); mediaSession();
   try{ await renderTrack(key,k) }catch{ P=null; paintAll(); toast(t("noAudio")); return }
   if(!P||P.key!==key||P.k!==k) return; // пока готовился звук, выбрали другой фрагмент
   P.loading=false; startAt(from);
-  if(k+1<TRACKS[key].length) idle(()=>renderTrack(key,k+1).catch(()=>{}));
+  if(k+1<tracksFor(key).length) idle(()=>renderTrack(key,k+1).catch(()=>{}));
 }
 function pause(){ if(!P||!P.playing) return; P.offset=pos(); killSrc(); P.playing=false; paintAll(); mediaSession() }
 function resume(){ if(!P||P.playing||P.loading) return; startAt(P.offset>=P.dur-.1?0:P.offset); mediaSession() }
@@ -199,11 +209,11 @@ function stepTrack(d){
   if(!P) return;
   const k=P.k+d;
   if(k<0){seek(0);return}
-  if(k>=TRACKS[P.key].length) return;
+  if(k>=tracksFor(P.key).length) return;
   playTrack(P.key,k);
 }
 function trackEnded(){
-  if(P.k+1<TRACKS[P.key].length) playTrack(P.key,P.k+1);
+  if(P.k+1<tracksFor(P.key).length) playTrack(P.key,P.k+1);
   else {killSrc(); P.playing=false; P.offset=P.dur; paintAll(); mediaSession()}
 }
 function stopTrack(){ killSrc(); P=null; paintAll(); mediaSession() }
@@ -223,7 +233,7 @@ function mediaSession(){
   const ms=navigator.mediaSession; if(!ms) return;
   try{
     if(!P){ms.metadata=null;ms.playbackState="none";return}
-    const tr=TRACKS[P.key][P.k];
+    const tr=tracksFor(P.key)[P.k];
     ms.metadata=new MediaMetadata({title:loc(tr.t),artist:composerName(P.key),album:"Folio"});
     ms.playbackState=P.playing?"playing":"paused";
     ms.setActionHandler("play",resume); ms.setActionHandler("pause",pause);
@@ -242,22 +252,22 @@ const ICO={
   close:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 function composerName(key){
+  if(String(key).startsWith("c:")){const p=S.pages.find(x=>x.id===key.slice(2)); return p?info(p).name:""}
   if(M[key]) return M[key][LANG].name;
   const c=CATALOG.find(c=>TRACK_BY_EN[c.en]===key); return c?c[LANG]:"";
 }
 const isCur=(key,k)=>P&&P.key===key&&P.k===k;
 function btnState(key,k){ return !isCur(key,k)?"play":P.loading?"loading":P.playing?"pause":"play" }
 function tracksHTML(key){
-  const list=TRACKS[key]; if(!list) return "";
+  const list=tracksFor(key); if(!list) return "";
   return `<div class="listen"><h4 class="flabel">${t("listen")}</h4>
     ${list.map((tr,k)=>{const d=trackDur(tr), cur=isCur(key,k), at=cur?pos():0;
       return `<div class="track ${cur?"on":""}" data-tk="${key}:${k}">
         <button class="play ${btnState(key,k)}" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${cur&&P.playing?t("pause"):t("play")}">${cur&&P.playing?ICO.pause:ICO.play}</button>
         <div class="tinfo"><b>${esc(loc(tr.t))}</b><span>${esc(loc(tr.y))} · ${t("inst_"+tr.inst)}</span>
           <input class="seek" type="range" min="0" max="${d.toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${k}" aria-label="${esc(t("seekLbl"))}: ${esc(loc(tr.t))}" style="--p:${(at/d*100).toFixed(2)}%"></div>
-        <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span>
-        <a class="yt" href="${ytLink(tr.q)}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}
-    <p class="gal-note">${t("listenNote")}</p></div>`;
+        <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span></div>`}).join("")}
+    <p class="gal-note">${t("listenNote")}${String(key).startsWith("c:")?" "+t("aiNotes"):""}</p></div>`;
 }
 function setRange(el,sec,dur){ if(el===DRAG) return; el.value=sec.toFixed(2); el.style.setProperty("--p",(sec/dur*100).toFixed(2)+"%") }
 function paintProgress(){
@@ -273,7 +283,7 @@ function paintProgress(){
 function paintAll(){
   // строки фрагментов на странице композитора
   document.querySelectorAll(".track[data-tk]").forEach(row=>{
-    const [key,k]=row.dataset.tk.split(":"), cur=isCur(key,+k), st=btnState(key,+k), b=row.querySelector(".play");
+    const tk=row.dataset.tk, cut=tk.lastIndexOf(":"), key=tk.slice(0,cut), k=tk.slice(cut+1), cur=isCur(key,+k), st=btnState(key,+k), b=row.querySelector(".play");
     row.classList.toggle("on",!!cur);
     if(b){b.className="play "+st; b.innerHTML=st==="pause"?ICO.pause:ICO.play; b.setAttribute("aria-label",st==="pause"?t("pause"):st==="loading"?t("preparing"):t("play"))}
     if(!cur){const r=row.querySelector(".seek"); if(r&&r!==DRAG){r.value=0;r.style.setProperty("--p","0%")} const c=row.querySelector(".cur"); if(c) c.textContent="0:00"}
@@ -284,7 +294,8 @@ function paintAll(){
 function renderMini(){
   const el=document.getElementById("mp"); if(!el) return;
   if(!P){el.hidden=true;el.innerHTML="";el.dataset.tk="";return}
-  const tr=TRACKS[P.key][P.k], n=TRACKS[P.key].length, id=P.key+":"+P.k, st=P.loading?"loading":P.playing?"pause":"play";
+  const list=tracksFor(P.key); if(!list){stopTrack();return}
+  const tr=list[P.k], n=list.length, id=P.key+":"+P.k, st=P.loading?"loading":P.playing?"pause":"play";
   const page=S.pages.find(p=>trackKey(p)===P.key);
   if(el.dataset.tk!==id||el.dataset.lang!==LANG){
     el.dataset.tk=id; el.dataset.lang=LANG; el.hidden=false;
