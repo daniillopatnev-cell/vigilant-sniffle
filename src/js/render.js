@@ -61,11 +61,8 @@ function render(keepScroll){
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!isClaude&&!info(p).ready) buildFromWiki(p.id)}}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
   if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
-  // собрать материалы на выбранном языке, если их ещё нет
-  if(view==="page"&&sample&&isClaude){const p=S.pages.find(x=>x.id===current);
-    if(p?.custom&&!info(p).ready&&!generating.has(p.id+":"+LANG)&&!p.custom.err?.[LANG]) buildPage(p.id,LANG)}
 }
 
 function aiCard(){
@@ -199,7 +196,7 @@ function pageView(){
       <button type="button" data-action="notes-size" data-d="1" aria-label="${t("notesBigger")}" title="${t("notesBigger")}" ${noteH>=NOTE_SIZES[NOTE_SIZES.length-1]?"disabled":""}>+</button></div></div></div></section>`;
   if(!i.ready){
     const busy=generating.has(p.id+":"+LANG), err=p.custom.err?.[LANG];
-    const body=wikiBusy.has(p.id)?`<div class="draft busy">${t("wikiBusy")}</div>`:busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
+    const body=wikiBusy.has(p.id)?`<div class="draft busy">${t(isClaude?"buildBusy":"wikiBusy",i.name)}</div>`:busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
       :!isClaude?`<div class="draft">${esc(err||t("wikiBusy"))}
         <div class="btns"><button class="btn btn-ink" data-action="wiki-retry">${t("wikiRetry")}</button>${sample?`<button class="btn btn-line" data-action="build">${t("buildAI")}</button>`:""}</div></div>`
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}

@@ -67,7 +67,7 @@ function fillSugg(auto){
     if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
   const wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
   const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}"><span class="nm">${esc(M[k][LANG].name)}<span class="tag">${esc(genreName(M[k].term))}</span></span><span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
-    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t(isClaude?"catAI":"catWiki")}</span></button>`),
+    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catWiki")}</span></button>`),
     ...wl.map(({w,i})=>`<button type="button" role="option" data-action="pick-world" data-i="${i}"><span class="nm">${esc(w[LANG])}${w.g?`<span class="tag">${esc(genreName(w.g))}</span>`:""}</span><span>${t("disc_"+w.d)}${w.y?" · "+esc(w.y):""}</span></button>`)].slice(0,q?14:40);
   msugg.innerHTML=rows.length?rows.join(""):(q?"":`<p class="mhint" style="padding:8px 12px">${t("mNoMore")}</p>`);
 }

@@ -32,9 +32,20 @@ async function qByName(...names){
     WORLD_Q=new Map();
     const rows=await fetch("./data/world.json").then(r=>r.ok?r.json():[]).catch(()=>[]);
     for(const r of rows) for(const n of [r[2],r[3],r[4]]) if(n&&!WORLD_Q.has(norm(n))) WORLD_Q.set(norm(n),{q:r[0],d:r[1],img:r[7]||""});
+    // имена каталога, которых нет в мировой базе (создаёт tools/prebuild.mjs)
+    const cq=await fetch("./data/catalog-q.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
+    for(const c of CATALOG) if(cq[c.en]) for(const n of [c.en,c.ru,c.uk]) if(!WORLD_Q.has(norm(n))) WORLD_Q.set(norm(n),{q:cq[c.en],d:c.d,img:""});
   }
   for(const n of names){const hit=n&&WORLD_Q.get(norm(n)); if(hit) return hit}
   return null;
+}
+// заранее собранные страницы (tools/prebuild.mjs): data/pages/<язык>/<номер % 64>.json — мгновенно и без внешних сайтов
+const PACKS=new Map();
+async function packPage(q,lang){
+  if(!/^Q\d+$/.test(q||"")) return null;
+  const url=`./data/pages/${lang}/${Number(q.slice(1))%64}.json`;
+  if(!PACKS.has(url)) PACKS.set(url,fetch(url).then(r=>r.ok?r.json():{}).catch(()=>({})));
+  return (await PACKS.get(url))[q]||null;
 }
 async function fetchMaster({q,name,disc,lang}){
   if(SERVER){
@@ -62,7 +73,7 @@ function applyMaster(p,r,lang){
   const dy=deathYear(c.years); if(c.disc==="music"&&dy&&dy>=PD_LIMIT) c.music="copyright";
 }
 async function buildFromWiki(id,force){
-  if(isClaude||!window.fetch) return;
+  if(!window.fetch) return;
   const p=S.pages.find(x=>x.id===id), c=p?.custom, lang=LANG;
   if(!c||c.i18n?.[lang]?.bio||wikiBusy.has(id)||(!force&&wikiTried.has(id+":"+lang))) return;
   wikiBusy.add(id); wikiTried.add(id+":"+lang); if(view==="page"&&current===id) render(true);
@@ -70,7 +81,11 @@ async function buildFromWiki(id,force){
     // номер в Wikidata: уже известен, есть в мировой базе или в каталоге — иначе ищем по имени
     let q=c.wd?.q, disc=c.disc;
     if(!q){const cat=catalogOf(p); const hit=await qByName(cat?.en,c.seedName,...Object.values(c.i18n||{}).map(x=>x?.name)); if(hit){q=hit.q; if(!c.wd?.img&&hit.img) c.wd={q,img:hit.img}}}
-    const r=await fetchMaster({q,name:c.seedName,disc,lang});
+    // 1) готовая страница из заранее собранных; 2) на claude.ai внешние сайты закрыты — дальше пишет ИИ;
+    // 3) иначе собираем из Wikidata и Википедии (с сервером — из его общей базы)
+    let r=await packPage(q,lang);
+    if(!r&&isClaude){if(sample&&!generating.has(id+":"+lang)&&!c.err?.[lang]) setTimeout(()=>buildPage(id,lang)); return}
+    if(!r) r=await fetchMaster({q,name:c.seedName,disc,lang});
     const cur=S.pages.find(x=>x.id===id); if(!cur) return;
     if(!r){cur.custom.err={...(cur.custom.err||{}),[lang]:t("wikiNone",c.seedName)}; save(); return}
     applyMaster(cur,r,lang); save();
