@@ -4,6 +4,8 @@
   .portrait .frame{width:170px;height:214px;border-radius:50% / 46%;overflow:hidden;border:6px solid var(--card);box-shadow:0 0 0 1px var(--line),0 18px 36px -20px rgba(0,0,0,.55);background:var(--stripe-a)}
   .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
   .portrait figcaption{font-size:11px;color:var(--muted);text-align:center;line-height:1.35}
+  .portrait figcaption a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+  .portrait figcaption a:hover{color:var(--ink)}
   .mono{display:grid;place-items:center;width:100%;height:100%;font-family:var(--serif);font-size:56px;font-weight:600;color:var(--muted)}
   @media(max-width:640px){.mtop{grid-template-columns:minmax(0,1fr);gap:16px}.portrait{width:120px}.portrait .frame{width:120px;height:150px}}
   .avatar{position:absolute;right:14px;bottom:-22px;width:48px;height:48px;border-radius:50%;overflow:hidden;border:3px solid var(--card);box-shadow:0 4px 12px -4px rgba(0,0,0,.4);background:var(--stripe-a);z-index:3}

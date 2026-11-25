@@ -38,6 +38,7 @@
     "js/chat.js",
     "js/notes.js",
     "js/reader.js",
+    "js/world.js",
     "js/actions.js",
     "js/start.js"
   ]

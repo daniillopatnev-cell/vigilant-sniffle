@@ -50,7 +50,7 @@ function info(p){
   if(m){const L=m[LANG];return {name:L.name,disc:m.disc,country:L.country,years:m.years,term:m.term,movement:termName(m.term),bio:L.bio,works:L.works,facts:L.facts,ready:true}}
   const c=p.custom, L=c.i18n?.[LANG], any=L||Object.values(c.i18n||{})[0];
   return {name:L?.name||any?.name||c.seedName,disc:c.disc,country:L?.country||"",years:c.years||"",term:c.term||"",
-    movement:termName(c.term,L?.movement||any?.movement||""),bio:L?.bio,works:L?.works,facts:L?.facts,ready:!!L?.bio,coverT:L?.coverT||any?.coverT||""};
+    movement:termName(c.term,L?.movement||any?.movement||""),bio:L?.bio,works:L?.works,facts:L?.facts,ready:!!L?.bio,coverT:L?.coverT||any?.coverT||"",wiki:L?.wiki||null};
 }
 const hasContent=p=>!!M[p.id]||Object.values(p.custom?.i18n||{}).some(x=>x?.bio);
 const pct=p=>hasContent(p)?Math.round(Object.values(p.read).filter(Boolean).length/3*100):0;

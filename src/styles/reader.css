@@ -37,3 +37,13 @@
   .pc-tx i{font-size:12px;font-style:normal;color:var(--accent)}
   .chip.person{cursor:pointer;color:var(--ink)}
   .chip.person:hover{border-color:var(--accent);color:var(--accent)}
+  /* библиотека */
+  .libbar{margin:24px 0 8px}
+  .lib{list-style:none;display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:14px}
+  .lib li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+  .libn{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--accent);line-height:1}
+  .libmain{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .libtitle{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1;text-align:left}
+  .libtitle:hover{color:var(--accent)}
+  .libauthor{white-space:nowrap}
+  @media(max-width:640px){.lib li{grid-template-columns:36px minmax(0,1fr)}.libauthor{grid-column:2;justify-self:start}.libn{font-size:24px}}

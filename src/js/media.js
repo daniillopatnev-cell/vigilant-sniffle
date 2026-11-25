@@ -36,6 +36,7 @@ function photoOf(id){
   const p=S.pages.find(x=>x.id===id); if(!p?.custom) return null;
   const c=catalogOf(p), sl=c&&catSlug(c.en), cp=sl&&CAT_PORTRAITS[sl];
   if(cp){const src="./img/people/cat/"+sl+".webp"; if(!MISSING.has(src)) return {src,cap:cp.author?t("photoBy",cp.author):"Wikimedia Commons",lic:cp.license,link:fileLink(cp.file)}}
+  if(p.custom.wd?.img&&!isClaude){const src=commonsThumb(p.custom.wd.img); if(!MISSING.has(src)) return {src,cap:"Wikimedia Commons",link:fileLink(p.custom.wd.img)}}
   const ph=p.custom.photo;
   if(ph?.src&&!MISSING.has(ph.src)) return {src:ph.src,cap:ph.author?t("photoBy",ph.author):"Wikimedia Commons",lic:ph.license,link:ph.page};
   return null;
@@ -46,7 +47,7 @@ function portraitFig(id,i){
   const ph=photoOf(id);
   if(!ph) return `<figure class="portrait"><div class="frame"><span class="mono">${esc(initials(i.name))}</span></div></figure>`;
   return `<figure class="portrait"><div class="frame"><img src="${esc(ph.src)}" alt="${esc(t("portrait"))}: ${esc(i.name)}"${ph.pos?` style="object-position:${ph.pos}"`:""}></div>
-    <figcaption>${esc(ph.cap)}${ph.lic?` · ${esc(ph.lic)}`:""}${ph.link?` · <a href="${esc(ph.link)}" target="_blank" rel="noopener">Wikimedia</a>`:""}</figcaption></figure>`;
+    <figcaption>${ph.link?`<a href="${esc(ph.link)}" target="_blank" rel="noopener">${esc(ph.cap)}</a>`:esc(ph.cap)}${ph.lic?` · ${esc(ph.lic)}`:""}</figcaption></figure>`;
 }
 
 /* Вне claude.ai сайт сам ищет фото на Википедии (на claude.ai песочница не пускает картинки с других сайтов —

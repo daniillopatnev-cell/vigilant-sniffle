@@ -4,7 +4,7 @@
 function renderChrome(){
   document.documentElement.lang=LANG;
   document.getElementById("tagline").textContent=t("tagline");
-  document.getElementById("nav").innerHTML=[["home","navHome"],["history","navHistory"]].map(([v,k])=>
+  document.getElementById("nav").innerHTML=[["home","navHome"],["library","navLibrary"],["history","navHistory"]].map(([v,k])=>
     `<button data-action="nav" data-view="${v}" aria-current="${v===view||(view==="page"&&v==="home")}">${t(k)}</button>`).join("");
   const langs=document.getElementById("langs");
   langs.setAttribute("aria-label",t("langLabel"));
@@ -53,12 +53,13 @@ function render(keepScroll){
   const sel=ta?[ta.selectionStart,ta.selectionEnd]:null;
   if(view==="page") app.innerHTML=pageView();
   else if(view==="history") app.innerHTML=historyView();
+  else if(view==="library") app.innerHTML=libraryView();
   else app.innerHTML=homeView();
   scrollTo({top:keepScroll?y:0});
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom) findPhoto(p.id)}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){findPhoto(p.id); if(!sample&&!info(p).ready) buildFromWiki(p.id)}}
   if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
   // собрать материалы на выбранном языке, если их ещё нет
   if(view==="page"&&sample){const p=S.pages.find(x=>x.id===current);
@@ -186,27 +187,31 @@ function pageView(){
       ${confirmRemove?`<span class="confirm">${t("removeAsk")} <button class="btn btn-ink" data-action="remove-yes">${t("removeYes")}</button><button class="btn btn-line" data-action="remove-no">${t("cancel")}</button></span>`
         :`<button class="btn btn-line" data-action="remove">${t("remove")}</button>`}</div>
   </section>`;
-  const notes=`<section class="sec" aria-labelledby="s-notes"><div class="sec-label"><span class="num">${i.ready?"IV":"II"}</span><h3 id="s-notes">${t("notes")}</h3></div>
+  // номера разделов идут по порядку, раздел «Читать» есть только у писателей
+  const ROMAN=["I","II","III","IV","V","VI","VII"]; let secN=0; const num=()=>ROMAN[secN++];
+  const readSec=()=>{const body=textsHTML(p,i); return body?`<section class="sec" aria-labelledby="s-read"><div class="sec-label"><span class="num">${num()}</span><h3 id="s-read">${t("readSection")}</h3></div><div>${body}</div></section>`:""};
+  const notes=()=>`<section class="sec" aria-labelledby="s-notes"><div class="sec-label"><span class="num">${num()}</span><h3 id="s-notes">${t("notes")}</h3></div>
     <div><textarea class="notes" id="notes-${esc(p.id)}" data-action="notes" aria-labelledby="s-notes" placeholder="${esc(t("notesPh"))}" style="height:${noteH}px">${esc(p.notes||"")}</textarea>
     <div class="notes-bar"><p class="hint">${t("autosave")}</p><div class="sizer">
       <button type="button" data-action="notes-size" data-d="-1" aria-label="${t("notesSmaller")}" title="${t("notesSmaller")}" ${noteH<=NOTE_SIZES[0]?"disabled":""}>−</button>
       <button type="button" data-action="notes-size" data-d="1" aria-label="${t("notesBigger")}" title="${t("notesBigger")}" ${noteH>=NOTE_SIZES[NOTE_SIZES.length-1]?"disabled":""}>+</button></div></div></div></section>`;
   if(!i.ready){
     const busy=generating.has(p.id+":"+LANG), err=p.custom.err?.[LANG];
-    const body=busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
+    const body=wikiBusy.has(p.id)?`<div class="draft busy">${t("wikiBusy")}</div>`:busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}
         ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
     const mb=i.disc==="music"?musicBlock(p):"";
-    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">I</span><h3>${t("materials")}</h3></div><div>${body}${mb?`<div style="margin-top:22px">${mb}</div>`:""}</div></section>${notes}</div>`;
+    return head+`<div class="sections"><section class="sec"><div class="sec-label"><span class="num">${num()}</span><h3>${t("materials")}</h3></div><div>${body}${mb?`<div style="margin-top:22px">${mb}</div>`:""}</div></section>${readSec()}${notes()}</div>`;
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section("I",t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`)}
-    ${section("II",galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${textsHTML(p,i)}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
-    ${section("III",t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
+    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t("wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
+    ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${!i.works.length&&i.wiki?`<p class="gal-note">${t("worksWiki")} <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${readSec()}
+    ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
-    ${notes}
-    <section class="sec" aria-labelledby="s-chat"><div class="sec-label"><span class="num">V</span><h3 id="s-chat">${t("chatTitle")}</h3></div><div>${chatHTML(p,i)}</div></section></div>`;
+    ${notes()}
+    <section class="sec" aria-labelledby="s-chat"><div class="sec-label"><span class="num">${num()}</span><h3 id="s-chat">${t("chatTitle")}</h3></div><div>${chatHTML(p,i)}</div></section></div>`;
 }
 
 function historyView(){

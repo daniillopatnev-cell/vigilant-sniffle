@@ -11,13 +11,13 @@ function findLocal(name){
   for(const [id,m] of Object.entries(M)) for(const l of Object.keys(LANGS)){const n=m[l].name;if(norm(n)===q||n.toLowerCase().split(/\s+/).some(w=>norm(w)===q))return id}
   return null;
 }
-function addCustom(name,disc,viaAI,genre){
+function addCustom(name,disc,viaAI,genre,extra){
   name=name.trim();
   const local=findLocal(name); if(local){addPage(local,viaAI);return}
   const dup=S.pages.find(p=>p.custom&&Object.values(p.custom.i18n||{}).concat([{name:p.custom.seedName}]).some(x=>x?.name?.toLowerCase()===name.toLowerCase()));
   if(dup){current=dup.id;view="page";render();return}
   const id="custom-"+Date.now();
-  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{}}});
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{},...(extra||{})}});
   log(viaAI?"aiSuggest":"add",{id,name}); save();
   { const tk=trackKey(S.pages.find(x=>x.id===id)); if(tk) warmAll(tk); } // готовые фрагменты начинают готовиться сразу
   current=id; view="page"; confirmRemove=false; render();
@@ -65,8 +65,10 @@ function fillSugg(auto){
   const cat=CATALOG.map((c,i)=>({c,i})).filter(({c})=>fits(c.d,c.g)&&!ownedNames.has(norm(c[LANG]))&&[c.ru,c.uk,c.en].some(hit));
   if(auto&&q){const ds=new Set([...built.map(k=>M[k].disc),...cat.map(({c})=>c.d)]);
     if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
+  const wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
   const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}"><span class="nm">${esc(M[k][LANG].name)}<span class="tag">${esc(genreName(M[k].term))}</span></span><span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
-    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catAI")}</span></button>`)].slice(0,q?10:40);
+    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catAI")}</span></button>`),
+    ...wl.map(({w,i})=>`<button type="button" role="option" data-action="pick-world" data-i="${i}"><span class="nm">${esc(w[LANG])}${w.g?`<span class="tag">${esc(genreName(w.g))}</span>`:""}</span><span>${t("disc_"+w.d)}${w.y?" · "+esc(w.y):""}</span></button>`)].slice(0,q?14:40);
   msugg.innerHTML=rows.length?rows.join(""):(q?"":`<p class="mhint" style="padding:8px 12px">${t("mNoMore")}</p>`);
 }
 mname.addEventListener("input",()=>fillSugg(true));
@@ -76,8 +78,9 @@ document.getElementById("mform").addEventListener("submit",e=>{
   e.preventDefault();
   const name=mname.value.trim(); if(!name){mname.focus();return}
   modal.close();
-  const c=findLocal(name)?null:findCatalog(name);
-  addCustom(c?c[LANG]:name,c?c.d:modalDisc,false,c?.g);
+  const c=findLocal(name)?null:findCatalog(name), w=c||findLocal(name)?null:findWorld(name);
+  if(w) addCustom(w[LANG],w.d,false,w.g,{wd:{q:w.q,img:w.img},years:w.y});
+  else addCustom(c?c[LANG]:name,c?c.d:modalDisc,false,c?.g);
 });
 
 document.addEventListener("click",async e=>{
@@ -85,6 +88,7 @@ document.addEventListener("click",async e=>{
   const a=b.dataset.action;
   if(a==="play"){playTrack(b.dataset.key,+b.dataset.k);return}
   if(a==="read-open"){openReader(b.dataset.key,b.dataset.i);return}
+  if(a==="lib-lang"){libLang=b.dataset.l;render(true);return}
   if(a==="rd-close"){closeReader();return}
   if(a==="rd-step"){stepReader(+b.dataset.d);return}
   if(a==="rd-font"){fontReader(+b.dataset.d);return}
@@ -118,10 +122,11 @@ document.addEventListener("click",async e=>{
   else if(a==="filter"){filter=b.dataset.f;gfilter=null;render(true)}
   else if(a==="gfilter"){gfilter=b.dataset.g||null;render(true)}
   else if(a==="openpage"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render()}
-  else if(a==="open"){mname.value="";modalGenre=null;renderModalFilters();fillSugg(false);modal.showModal();mname.focus()}
+  else if(a==="open"){mname.value="";modalGenre=null;renderModalFilters();fillSugg(false);modal.showModal();mname.focus();loadWorld()}
   else if(a==="close"){modal.close()}
   else if(a==="pick"){modal.close();addPage(b.dataset.id)}
   else if(a==="pick-cat"){const c=CATALOG[+b.dataset.i];modal.close();addCustom(c[LANG],c.d,false,c.g)}
+  else if(a==="pick-world"){const w=WORLD[+b.dataset.i];modal.close();addCustom(w[LANG],w.d,false,w.g,{wd:{q:w.q,img:w.img},years:w.y})}
   else if(a==="ai-pick"){
     if(!sample){const s=suggestion();modal.close();if(s)addPage(s.id,true);else toast(t("tAllOwned"));return}
     b.disabled=true;b.textContent=t("mAIbusy");

@@ -18,8 +18,8 @@ ${scope}
   if(!r||!r.name) throw {userMessage:t("tNoPick")};
   return {name:String(r.name),disc:["art","lit","music"].includes(r.disc)?r.disc:(disc||"art"),why:String(r.why||""),lang:LANG};
 }
-async function aiPage(name,disc,lang){
-  const r=await sample.json(`Составь учебную страницу о мастере (${T.ru["disc_"+disc]}): «${name}».
+async function aiPage(name,disc,lang,qid){
+  const r=await sample.json(`Составь учебную страницу о мастере (${T.ru["disc_"+disc]}): «${name}»${qid?` (Wikidata ${qid})`:""}.
 Пиши ${LN[lang]}, простым живым языком, только достоверные факты, без выдумок. Если имя неоднозначно, выбери самого известного мастера с таким именем в этой области. Если такого мастера нет вовсе, верни {"error":"коротко почему"}.
 Верни ТОЛЬКО JSON:
 {"name":"полное имя","disc":"art|lit|music","country":"страна","years":"годы жизни, например 1840–1926","movement":"направление или стиль","movement_en":"то же направление по-английски",
@@ -48,7 +48,7 @@ async function buildPage(id,lang=LANG){
   render(true);
   try{
     const c=p.custom, anyName=Object.values(c.i18n||{})[0]?.name||c.seedName;
-    const r=await aiPage(anyName,c.disc,lang);
+    const r=await aiPage(anyName,c.disc,lang,c.wd?.q);
     const q=S.pages.find(x=>x.id===id); if(!q) return;
     const cu=q.custom;
     cu.i18n=cu.i18n||{};
