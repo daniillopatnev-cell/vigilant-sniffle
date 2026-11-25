@@ -2,9 +2,9 @@
    МИРОВАЯ БАЗА: тысячи мастеров из Wikidata (data/world.json, создаёт tools/fetch_world.py)
    и страницы из Википедии там, где нет ИИ (локально, GitHub Pages, Cloudflare).
    ===================================================================== */
-Object.assign(T.ru,{worldMeta:"из Wikidata",wikiSrc:"Источник: Википедия, CC BY-SA 4.0",wikiMore:"Подробнее в Википедии ↗",wikiLangNote:l=>`Статья только на ${({en:"английском",uk:"украинском",ru:"русском"})[l]||l} языке.`,wikiBusy:"Загружаю статью из Википедии…",worksWiki:"Список произведений соберёт ИИ-ассистент на claude.ai. А пока — статья в Википедии."});
-Object.assign(T.uk,{worldMeta:"з Wikidata",wikiSrc:"Джерело: Вікіпедія, CC BY-SA 4.0",wikiMore:"Докладніше у Вікіпедії ↗",wikiLangNote:l=>`Стаття лише ${({en:"англійською",uk:"українською",ru:"російською"})[l]||l} мовою.`,wikiBusy:"Завантажую статтю з Вікіпедії…",worksWiki:"Список творів збере ШІ-асистент на claude.ai. А поки — стаття у Вікіпедії."});
-Object.assign(T.en,{worldMeta:"from Wikidata",wikiSrc:"Source: Wikipedia, CC BY-SA 4.0",wikiMore:"More on Wikipedia ↗",wikiLangNote:l=>`The article is only available in ${({en:"English",uk:"Ukrainian",ru:"Russian"})[l]||l}.`,wikiBusy:"Loading the Wikipedia article…",worksWiki:"The AI assistant on claude.ai will compile the list of works. Meanwhile, here is the Wikipedia article."});
+Object.assign(T.ru,{worldMeta:"из Wikidata",wikiSrc:"Источник: Википедия, CC BY-SA 4.0",wikiMore:"Подробнее в Википедии ↗",wikiLangNote:l=>`Статья только на ${({en:"английском",uk:"украинском",ru:"русском"})[l]||l} языке.`,wikiBusy:"Собираю страницу из Википедии и Wikidata…",worksWiki:"Список произведений — в статье Википедии.",wikiNone:n=>`В Википедии и Wikidata не нашлось мастера «${n}». Проверь написание имени.`,wikiFail:"Не удалось загрузить данные из Википедии. Проверь интернет и попробуй ещё раз.",wikiLimit:"Сегодня с этого адреса собрано очень много новых страниц — попробуй завтра (уже собранные открываются как обычно).",wikiRetry:"Попробовать ещё раз",buildAI:"Написать с ИИ",srcData:"Источники: Wikidata (произведения, факты) и Википедия (биография)",catWiki:"Википедия + Wikidata",galNoteWd:"Изображения — Wikimedia Commons. Нажми на работу, чтобы открыть её на весь экран; лицензия указана на странице файла.",musicAI:"Подобрать фрагменты с ИИ",mHintWiki:"Можно вписать любое имя: биография, произведения и факты соберутся из Википедии и Wikidata.",bOffline2:"Коллекция хранится в этом браузере. Страницы собираются из Википедии и Wikidata."});
+Object.assign(T.uk,{worldMeta:"з Wikidata",wikiSrc:"Джерело: Вікіпедія, CC BY-SA 4.0",wikiMore:"Докладніше у Вікіпедії ↗",wikiLangNote:l=>`Стаття лише ${({en:"англійською",uk:"українською",ru:"російською"})[l]||l} мовою.`,wikiBusy:"Збираю сторінку з Вікіпедії та Wikidata…",worksWiki:"Список творів — у статті Вікіпедії.",wikiNone:n=>`У Вікіпедії та Wikidata не знайшлося майстра «${n}». Перевір написання імені.`,wikiFail:"Не вдалося завантажити дані з Вікіпедії. Перевір інтернет і спробуй ще раз.",wikiLimit:"Сьогодні з цієї адреси зібрано дуже багато нових сторінок — спробуй завтра (уже зібрані відкриваються як зазвичай).",wikiRetry:"Спробувати ще раз",buildAI:"Написати з ШІ",srcData:"Джерела: Wikidata (твори, факти) і Вікіпедія (біографія)",catWiki:"Вікіпедія + Wikidata",galNoteWd:"Зображення — Wikimedia Commons. Натисни на роботу, щоб відкрити її на весь екран; ліцензію вказано на сторінці файлу.",musicAI:"Підібрати фрагменти з ШІ",mHintWiki:"Можна вписати будь-яке ім’я: біографія, твори й факти зберуться з Вікіпедії та Wikidata.",bOffline2:"Колекція зберігається в цьому браузері. Сторінки збираються з Вікіпедії та Wikidata."});
+Object.assign(T.en,{worldMeta:"from Wikidata",wikiSrc:"Source: Wikipedia, CC BY-SA 4.0",wikiMore:"More on Wikipedia ↗",wikiLangNote:l=>`The article is only available in ${({en:"English",uk:"Ukrainian",ru:"Russian"})[l]||l}.`,wikiBusy:"Building the page from Wikipedia and Wikidata…",worksWiki:"The list of works is in the Wikipedia article.",wikiNone:n=>`Couldn’t find “${n}” on Wikipedia or Wikidata. Check the spelling.`,wikiFail:"Couldn’t load data from Wikipedia. Check your connection and try again.",wikiLimit:"Lots of new pages were built from this address today — try again tomorrow (pages already built open as usual).",wikiRetry:"Try again",buildAI:"Write with AI",srcData:"Sources: Wikidata (works, facts) and Wikipedia (biography)",catWiki:"Wikipedia + Wikidata",galNoteWd:"Images from Wikimedia Commons. Click a work to open it full screen; the licence is on the file page.",musicAI:"Pick excerpts with AI",mHintWiki:"Type any name: the biography, works and facts will be gathered from Wikipedia and Wikidata.",bOffline2:"Your collection is stored in this browser. Pages are built from Wikipedia and Wikidata."});
 
 let WORLD=null, worldJob=null;
 function loadWorld(){
@@ -19,37 +19,64 @@ function loadWorld(){
   return worldJob;
 }
 function findWorld(q){q=norm(q); if(!q||!WORLD) return null; return WORLD.find(w=>[w.ru,w.uk,w.en].some(n=>norm(n)===q))||null}
-const commonsThumb=(file,w=420)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
+const commonsThumb=(file,w=500)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
 
-/* страница из Википедии — когда нет ИИ */
+/* страница из настоящих источников (Wikidata + Википедия) — основной способ везде, кроме claude.ai.
+   С нашим сервером страница берётся из его базы (собрана один раз — дальше мгновенно у всех);
+   без сервера (GitHub Pages, локально) браузер собирает её сам тем же кодом (src/lib/wikibuild.js). */
 const wikiBusy=new Set(), wikiTried=new Set();
-async function buildFromWiki(id){
-  if(sample||!window.fetch) return;
-  const p=S.pages.find(x=>x.id===id), c=p?.custom;
-  if(!c||c.i18n?.[LANG]?.bio||wikiBusy.has(id)||wikiTried.has(id+":"+LANG)) return;
-  wikiBusy.add(id); wikiTried.add(id+":"+LANG); if(view==="page"&&current===id) render(true);
+let WORLD_Q=null;   // любое имя из мировой базы (ru/uk/en) -> номер в Wikidata
+async function qByName(...names){
+  await loadWorld();
+  if(!WORLD_Q){
+    WORLD_Q=new Map();
+    const rows=await fetch("./data/world.json").then(r=>r.ok?r.json():[]).catch(()=>[]);
+    for(const r of rows) for(const n of [r[2],r[3],r[4]]) if(n&&!WORLD_Q.has(norm(n))) WORLD_Q.set(norm(n),{q:r[0],d:r[1],img:r[7]||""});
+  }
+  for(const n of names){const hit=n&&WORLD_Q.get(norm(n)); if(hit) return hit}
+  return null;
+}
+async function fetchMaster({q,name,disc,lang}){
+  if(SERVER){
+    const qs=new URLSearchParams({lang}); if(q) qs.set("q",q); else qs.set("name",name); if(disc) qs.set("d",disc);
+    const r=await fetch("/api/master?"+qs);
+    if(r.status===404) return null;
+    if(!r.ok){let j=null;try{j=await r.json()}catch{} throw {code:j?.error||"http"}}
+    return (await r.json()).data;
+  }
+  if(!q){const hit=await wbResolve({name,lang}); if(!hit) return null; q=hit.q; disc=disc||hit.d}
+  return wbBuild({q,lang,disc});
+}
+function applyMaster(p,r,lang){
+  const c=p.custom;
+  c.i18n=c.i18n||{};
+  c.i18n[lang]={name:r.name,country:r.country,movement:r.movement,coverT:r.coverT,bio:r.bio,works:r.works,facts:r.facts,wiki:r.wiki,src:"wiki"};
+  c.wd={...(c.wd||{}),q:r.q,img:c.wd?.img||r.image||""};
+  if(r.disc) c.disc=r.disc;
+  if(!c.years) c.years=r.years;
+  if(!c.coverY) c.coverY=r.coverY;
+  if(!c.palette) c.palette=DEFAULT_PAL;
+  if(!c.term&&(r.movementEn||r.movement)) c.term=resolveTerm(r.movementEn,r.movement);
+  if(c.err) delete c.err[lang];
+  // музыка композиторов, умерших после ${PD_LIMIT}, ещё под авторским правом
+  const dy=deathYear(c.years); if(c.disc==="music"&&dy&&dy>=PD_LIMIT) c.music="copyright";
+}
+async function buildFromWiki(id,force){
+  if(isClaude||!window.fetch) return;
+  const p=S.pages.find(x=>x.id===id), c=p?.custom, lang=LANG;
+  if(!c||c.i18n?.[lang]?.bio||wikiBusy.has(id)||(!force&&wikiTried.has(id+":"+lang))) return;
+  wikiBusy.add(id); wikiTried.add(id+":"+lang); if(view==="page"&&current===id) render(true);
   try{
-    // точное название статьи на нужном языке — через Wikidata, иначе по имени
-    let links={};
-    if(c.wd?.q){
-      const j=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${c.wd.q}&props=sitelinks&sitefilter=${LANG}wiki|enwiki|ukwiki|ruwiki&format=json&origin=*`).then(r=>r.json()).catch(()=>null);
-      for(const [k,v] of Object.entries(j?.entities?.[c.wd.q]?.sitelinks||{})) links[k.replace("wiki","")]=v.title;
-    }
-    // если Wikidata не ответила — ищем статью просто по имени (на своём языке и на английском)
-    const w=c.wd?.q&&WORLD?.find(x=>x.q===c.wd.q);
-    const tries=[[LANG,links[LANG]||w?.[LANG]||c.seedName],["en",links.en||w?.en],["uk",links.uk],["ru",links.ru]].filter(x=>x[1]);
-    let found=null;
-    for(const [l,title] of tries){
-      const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(String(title).replace(/ /g,"_"))}?redirect=true`).then(x=>x.ok?x.json():null).catch(()=>null);
-      if(r?.type==="standard"&&r.extract){found={l,r};break}
-    }
-    if(found){
-      const {l,r}=found, paras=String(r.extract).split(/\n+/).filter(Boolean);
-      c.i18n=c.i18n||{};
-      c.i18n[LANG]={name:l===LANG?(r.titles?.normalized||r.title):(c.i18n?.[LANG]?.name||(c.wd&&WORLD?.find(w=>w.q===c.wd.q)?.[LANG])||r.title),
-        country:"",movement:"",coverT:"",bio:paras,works:[],facts:[],wiki:{url:r.content_urls?.desktop?.page||"",lang:l}};
-      if(!c.photo&&!c.wd?.img&&r.thumbnail?.source?.includes("/wikipedia/commons/")) c.photo={src:r.thumbnail.source,license:"",author:"",page:r.content_urls?.desktop?.page||""};
-      save();
-    }
+    // номер в Wikidata: уже известен, есть в мировой базе или в каталоге — иначе ищем по имени
+    let q=c.wd?.q, disc=c.disc;
+    if(!q){const cat=catalogOf(p); const hit=await qByName(cat?.en,c.seedName,...Object.values(c.i18n||{}).map(x=>x?.name)); if(hit){q=hit.q; if(!c.wd?.img&&hit.img) c.wd={q,img:hit.img}}}
+    const r=await fetchMaster({q,name:c.seedName,disc,lang});
+    const cur=S.pages.find(x=>x.id===id); if(!cur) return;
+    if(!r){cur.custom.err={...(cur.custom.err||{}),[lang]:t("wikiNone",c.seedName)}; save(); return}
+    applyMaster(cur,r,lang); save();
+    if(view!=="page"||current!==id) toast(t("tReady",r.name));
+  }catch(e){
+    const cur=S.pages.find(x=>x.id===id);
+    if(cur){cur.custom.err={...(cur.custom.err||{}),[lang]:t(e?.code==="limit_build"?"wikiLimit":"wikiFail")}; save()}
   }finally{wikiBusy.delete(id); if(view==="page"&&current===id) render(true)}
 }

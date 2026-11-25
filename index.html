@@ -1315,7 +1315,7 @@ function info(p){
   if(m){const L=m[LANG];return {name:L.name,disc:m.disc,country:L.country,years:m.years,term:m.term,movement:termName(m.term),bio:L.bio,works:L.works,facts:L.facts,ready:true}}
   const c=p.custom, L=c.i18n?.[LANG], any=L||Object.values(c.i18n||{})[0];
   return {name:L?.name||any?.name||c.seedName,disc:c.disc,country:L?.country||"",years:c.years||"",term:c.term||"",
-    movement:termName(c.term,L?.movement||any?.movement||""),bio:L?.bio,works:L?.works,facts:L?.facts,ready:!!L?.bio,coverT:L?.coverT||any?.coverT||"",wiki:L?.wiki||null};
+    movement:termName(c.term,L?.movement||any?.movement||""),bio:L?.bio,works:L?.works,facts:L?.facts,ready:!!L?.bio,coverT:L?.coverT||any?.coverT||"",wiki:L?.wiki||null,src:L?.src||""};
 }
 const hasContent=p=>!!M[p.id]||Object.values(p.custom?.i18n||{}).some(x=>x?.bio);
 const pct=p=>hasContent(p)?Math.round(Object.values(p.read).filter(Boolean).length/3*100):0;
@@ -1417,7 +1417,15 @@ async function findPhoto(id){
 const canHover=matchMedia("(hover:hover)").matches;
 const imgKey=src=>src.split("/").pop().replace(".webp","");
 const MISSING=new Set();
-const galItems=id=>(GALLERY[id]||[]).filter(w=>!MISSING.has(w.img));
+const galItems=id=>(GALLERY[id]||customGallery(id)).filter(w=>!MISSING.has(w.img));
+// у художников, собранных из Wikidata, — картины с Commons (вне claude.ai)
+function customGallery(id){
+  if(isClaude) return [];
+  const p=S.pages.find(x=>x.id===id), L=p?.custom?.i18n?.[LANG];
+  if(!L||p.custom.disc!=="art"||L.src!=="wiki") return [];
+  const g=(L.works||[]).filter(w=>w.img).map(w=>({img:commonsThumb(w.img,960),t:w.t,y:w.y,n:w.n,file:w.img}));
+  return g.length>=3?g:[];
+}
 let missTimer=null;
 document.addEventListener("error",e=>{
   const im=e.target; if(im?.tagName!=="IMG") return;
@@ -1437,7 +1445,7 @@ function galleryHTML(id){
         <figcaption><span class="y">${esc(loc(w.y))}</span><span class="t">${esc(loc(w.t))}</span>${w.pl?`<span class="pl">${esc(loc(w.pl))}</span>`:""}<span class="n">${esc(loc(w.n))}</span></figcaption></figure>`).join("")}
     </div>
     <div class="thumbs">${g.map((w,k)=>`<button data-action="gal-go" data-k="${k}" aria-current="${k===0}" aria-label="${esc(loc(w.t))}"><img src="${w.img}" alt="" loading="lazy"></button>`).join("")}</div>
-    <p class="gal-note">${t("galNote")}</p></div>`;
+    <p class="gal-note">${t(GALLERY[id]?"galNote":"galNoteWd")}</p></div>`;
 }
 function galIndex(){const tr=document.getElementById("galTrack");if(!tr)return 0;const sl=tr.querySelector(".slide");if(!sl)return 0;return Math.round(tr.scrollLeft/(sl.offsetWidth+14))}
 function galGo(k){
@@ -1695,7 +1703,7 @@ function renderChrome(){
   const set=(id,k)=>document.getElementById(id).textContent=t(k);
   set("m-eyebrow","mEyebrow");set("mtitle","mTitle");set("m-label","mLabel");set("m-cancel","cancel");set("m-create","mCreate");set("m-ai","mAI");
   document.getElementById("mname").placeholder=t("mPh");
-  document.getElementById("mhint").textContent=t(sample?"mHint":"mHintNoAI");
+  document.getElementById("mhint").textContent=t(isClaude?(sample?"mHint":"mHintNoAI"):"mHintWiki");
   document.getElementById("acctSlot").innerHTML=acctButton();
   renderModalFilters();
 }
@@ -1725,6 +1733,7 @@ function musicBlock(p){
   const head=`<div class="listen"><h4 class="flabel">${t("listen")}</h4>`;
   if(musicBusy.has(p.id)) return head+`<div class="track loadingrow"><span class="play loading" aria-hidden="true"></span><div class="tinfo"><b>${t("musicBusy")}</b><span>${t("musicBusySub")}</span></div></div></div>`;
   if(c.music==="copyright") return head+`<p class="gal-note">${t("musicCopyright")}</p></div>`;
+  if(!c.music&&!c.tracks&&sample&&!isClaude&&info(p).ready) return head+`<button class="btn btn-line" type="button" data-action="music-retry" style="align-self:flex-start">${t("musicAI")}</button></div>`;
   if(c.music==="error"||c.music==="none") return head+`<p class="gal-note">${t(c.music==="error"?"musicErr":"musicNone")}</p>${sample?`<button class="btn btn-line" type="button" data-action="music-retry" style="align-self:flex-start">${t("termRetry")}</button>`:""}</div>`;
   return "";
 }
@@ -1742,10 +1751,10 @@ function render(keepScroll){
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){findPhoto(p.id); if(!sample&&!info(p).ready) buildFromWiki(p.id)}}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!isClaude&&!info(p).ready) buildFromWiki(p.id)}}
   if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
   // собрать материалы на выбранном языке, если их ещё нет
-  if(view==="page"&&sample){const p=S.pages.find(x=>x.id===current);
+  if(view==="page"&&sample&&isClaude){const p=S.pages.find(x=>x.id===current);
     if(p?.custom&&!info(p).ready&&!generating.has(p.id+":"+LANG)&&!p.custom.err?.[LANG]) buildPage(p.id,LANG)}
 }
 
@@ -1881,6 +1890,8 @@ function pageView(){
   if(!i.ready){
     const busy=generating.has(p.id+":"+LANG), err=p.custom.err?.[LANG];
     const body=wikiBusy.has(p.id)?`<div class="draft busy">${t("wikiBusy")}</div>`:busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
+      :!isClaude?`<div class="draft">${esc(err||t("wikiBusy"))}
+        <div class="btns"><button class="btn btn-ink" data-action="wiki-retry">${t("wikiRetry")}</button>${sample?`<button class="btn btn-line" data-action="build">${t("buildAI")}</button>`:""}</div></div>`
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}
         ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
     const mb=i.disc==="music"?musicBlock(p):"";
@@ -1888,7 +1899,7 @@ function pageView(){
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t("wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
+    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
     ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${!i.works.length&&i.wiki?`<p class="gal-note">${t("worksWiki")} <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
@@ -3043,12 +3054,190 @@ document.addEventListener("pointerover",e=>{
 document.addEventListener("pointerout",e=>{if(e.target.closest?.(".chip.person")&&!e.relatedTarget?.closest?.(".chip.person"))hidePersonCard()});
 document.addEventListener("scroll",hidePersonCard,true);
 /* =====================================================================
+   СБОРКА СТРАНИЦЫ МАСТЕРА ИЗ НАСТОЯЩИХ ИСТОЧНИКОВ: Wikidata + Википедия
+   Один и тот же код работает на сервере (Cloudflare, server/worker.js — результат сохраняется
+   в базе и дальше отдаётся всем мгновенно) и в браузере (GitHub Pages, локальный просмотр).
+   В браузерную сборку файл попадает без слов export (их убирает tools/build.mjs).
+   ===================================================================== */
+const WB_SPARQL = "https://query.wikidata.org/sparql";
+const WB_LANGS = { ru: "ru,uk,en", uk: "uk,ru,en", en: "en,ru,uk" };
+// профессии -> область сайта (для поиска по имени, когда область неизвестна)
+const WB_OCC = { Q1028181: "art", Q11569986: "art", Q1281618: "art", Q483501: "art", Q36180: "lit", Q49757: "lit", Q6625963: "lit", Q214917: "lit", Q36834: "music" };
+const WB_TEXT = {
+  ru: { born: (p, y) => `Место рождения — ${p}${y ? `, ${y}` : ""}.`, died: (p, y) => `Место смерти — ${p}${y ? `, ${y}` : ""}.`,
+    teacher: "Учителя", student: "Ученики", influenced: "Повлияли на творчество", award: "Награды", edu: "Учёба", genre: "Жанры", instrument: "Инструменты", bc: "до н. э." },
+  uk: { born: (p, y) => `Місце народження — ${p}${y ? `, ${y}` : ""}.`, died: (p, y) => `Місце смерті — ${p}${y ? `, ${y}` : ""}.`,
+    teacher: "Учителі", student: "Учні", influenced: "Вплинули на творчість", award: "Нагороди", edu: "Навчання", genre: "Жанри", instrument: "Інструменти", bc: "до н. е." },
+  en: { born: (p, y) => `Born in ${p}${y ? ` in ${y}` : ""}.`, died: (p, y) => `Died in ${p}${y ? ` in ${y}` : ""}.`,
+    teacher: "Teachers", student: "Students", influenced: "Influenced by", award: "Awards", edu: "Education", genre: "Genres", instrument: "Instruments", bc: "BC" },
+};
+
+// временные сбои Wikimedia (429, 5xx) — повторяем дважды с паузой
+async function wbJSON(fetchFn, url, ua) {
+  for (let i = 0; ; i++) {
+    const r = await fetchFn(url, { headers: { accept: "application/json", ...(ua ? { "user-agent": ua } : {}) } });
+    if (r.ok) return r.json();
+    if (i >= 2 || !(r.status === 429 || r.status >= 500)) throw new Error("HTTP " + r.status + " " + url.slice(0, 60));
+    await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
+  }
+}
+function wbSparql(fetchFn, query, ua) {
+  return wbJSON(fetchFn, WB_SPARQL + "?format=json&query=" + encodeURIComponent(query), ua).then((j) => j.results.bindings);
+}
+const wbQ = (v) => (v || "").split("/").pop();
+const wbIsQ = (s) => /^Q\d+$/.test(s || "");
+function wbYear(iso, lang) {
+  if (!iso) return "";
+  const m = String(iso).match(/^([+-]?)0*(\d+)-/);
+  if (!m) return "";
+  return m[1] === "-" ? `${m[2]} ${WB_TEXT[lang].bc}` : m[2];
+}
+
+/* Найти человека по имени: поиск Wikidata + проверка, что это художник, писатель или композитор */
+async function wbResolve({ name, lang = "en", fetchFn = fetch, ua }) {
+  const s = await wbJSON(fetchFn, `https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&type=item&limit=12&language=${lang}&uselang=${lang}&search=${encodeURIComponent(name)}`, ua);
+  const ids = (s.search || []).map((x) => x.id).filter(wbIsQ);
+  if (!ids.length) return null;
+  const rows = await wbSparql(fetchFn, `SELECT ?p ?occ ?sl WHERE { VALUES ?p { ${ids.map((i) => "wd:" + i).join(" ")} }
+    ?p wdt:P31 wd:Q5; wikibase:sitelinks ?sl. OPTIONAL { ?p wdt:P106 ?occ } }`, ua);
+  const best = {};
+  for (const r of rows) {
+    const q = wbQ(r.p.value), d = WB_OCC[wbQ(r.occ?.value)];
+    best[q] = best[q] || { q, sl: +r.sl.value, d: null };
+    if (d && !best[q].d) best[q].d = d;
+  }
+  // первый в выдаче поиска с творческой профессией; иначе самый известный человек
+  const ranked = ids.map((i) => best[i]).filter(Boolean);
+  return ranked.find((x) => x.d) || ranked.sort((a, b) => b.sl - a.sl)[0] || null;
+}
+
+/* Собрать страницу мастера q на языке lang. Возвращает данные или null, если о человеке ничего нет */
+async function wbBuild({ q, lang = "en", disc, fetchFn = fetch, ua }) {
+  if (!wbIsQ(q) || !WB_TEXT[lang]) throw new Error("bad args");
+  const L = WB_LANGS[lang], T = WB_TEXT[lang];
+  const person = `SELECT ?k ?v ?vLabel ?vDescription ?vEn ?sl ?d ?title ?site WHERE {
+    {
+      { BIND("self" AS ?k) BIND(wd:${q} AS ?v) }
+      UNION { VALUES (?k ?prop) { ("birthPlace" wdt:P19) ("deathPlace" wdt:P20) ("country" wdt:P27) ("movement" wdt:P135)
+          ("teacher" wdt:P1066) ("student" wdt:P802) ("influenced" wdt:P737) ("award" wdt:P166) ("edu" wdt:P69)
+          ("genre" wdt:P136) ("instrument" wdt:P1303) ("occ" wdt:P106) } wd:${q} ?prop ?v. }
+      OPTIONAL { ?v wikibase:sitelinks ?sl }
+      OPTIONAL { ?v rdfs:label ?vEn FILTER(lang(?vEn) = "en") }
+    }
+    UNION { BIND("image" AS ?k) wd:${q} wdt:P18 ?v }
+    UNION { BIND("born" AS ?k) wd:${q} wdt:P569 ?d }
+    UNION { BIND("died" AS ?k) wd:${q} wdt:P570 ?d }
+    UNION { BIND("article" AS ?k) ?art schema:about wd:${q}; schema:isPartOf ?site; schema:name ?title.
+            FILTER(?site IN (<https://ru.wikipedia.org/>, <https://uk.wikipedia.org/>, <https://en.wikipedia.org/>)) }
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "${L}". }
+  }`;
+  const works = `SELECT ?w ?wLabel ?wDescription ?sl ?img ?d WHERE {
+    { ?w wdt:P170 wd:${q} } UNION { ?w wdt:P50 wd:${q} } UNION { ?w wdt:P86 wd:${q} } UNION { wd:${q} wdt:P800 ?w }
+    MINUS { ?w wdt:P31 wd:Q3331189 }
+    ?w wikibase:sitelinks ?sl.
+    OPTIONAL { ?w wdt:P18 ?img }
+    OPTIONAL { ?w wdt:P571|wdt:P577|wdt:P1191 ?d }
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "${L}". }
+  } ORDER BY DESC(?sl) LIMIT 80`;
+  const [pr, wr] = await Promise.all([wbSparql(fetchFn, person, ua), wbSparql(fetchFn, works, ua).catch(() => [])]);
+  if (!pr.length) return null;
+
+  // --- человек
+  const by = {}, add = (k, x) => (by[k] = by[k] || []).push(x);
+  let self = null, born = "", died = "", image = "";
+  const titles = {};
+  for (const r of pr) {
+    const k = r.k.value;
+    if (k === "self") self = { name: r.vLabel?.value, desc: r.vDescription?.value || "", en: r.vEn?.value || "" };
+    else if (k === "born") born = born || r.d?.value;
+    else if (k === "died") died = died || r.d?.value;
+    else if (k === "image") image = image || decodeURIComponent(wbQ(r.v.value));
+    else if (k === "article") titles[r.site.value.match(/\/\/(\w+)\./)[1]] = r.title.value;
+    else if (r.vLabel && !wbIsQ(r.vLabel.value)) {
+      const q2 = wbQ(r.v.value);
+      if (!(by[k] || []).some((x) => x.q === q2)) add(k, { q: q2, label: r.vLabel.value, en: r.vEn?.value || "", sl: +(r.sl?.value || 0) });
+    }
+  }
+  if (!self?.name || wbIsQ(self.name)) return null;
+  for (const k in by) by[k].sort((a, b) => b.sl - a.sl);
+  const top = (k, n) => (by[k] || []).slice(0, n).map((x) => x.label);
+  if (!disc) disc = (by.occ || []).map((x) => WB_OCC[x.q]).find(Boolean) || "art";
+
+  // --- биография из Википедии: на своём языке, иначе по-английски
+  let bio = [], wiki = null;
+  // статья на своём языке (или английская, если своей нет) не загрузилась из-за сбоя — не подменяем её другой:
+  // страница не сохранится в базе, и через минуту можно попробовать снова
+  const main = titles[lang] ? lang : titles.en ? "en" : null;
+  for (const l of [...new Set([lang, "en", ...Object.keys(titles)])]) {
+    const title = titles[l];
+    if (!title) continue;
+    try {
+      const get = async (intro) => {
+        const j = await wbJSON(fetchFn, `https://${l}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts${intro ? "&exintro=1" : ""}&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`, ua);
+        const ex = Object.values(j.query?.pages || {})[0]?.extract || "";
+        // абзацы текста; заголовки разделов («== Детство ==») и короткие строки пропускаем
+        return ex.split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s));
+      };
+      let paras = await get(true);
+      // вступление совсем короткое — берём начало всей статьи
+      if (paras.join(" ").length < 700) { const full = await get(false).catch(() => []); if (full.join(" ").length > paras.join(" ").length) paras = full }
+      if (paras.length) {
+        let total = 0;
+        bio = paras.filter((s) => (total += s.length) < 2600 || total === s.length).slice(0, 5);
+        wiki = { url: `https://${l}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`, lang: l };
+        break;
+      }
+    } catch (e) {
+      if (l === main) throw e;
+    }
+  }
+  if (!bio.length && self.desc) bio = [self.desc[0].toUpperCase() + self.desc.slice(1) + "."];
+
+  // --- произведения: самые известные (по числу статей в Википедиях), показываем по годам
+  const seen = new Map();
+  for (const r of wr) {
+    const id = wbQ(r.w.value), label = r.wLabel?.value;
+    if (!label || wbIsQ(label)) continue;
+    const y = wbYear(r.d?.value, lang);
+    const cur = seen.get(id);
+    if (!cur) seen.set(id, { id, t: label, n: r.wDescription?.value || "", sl: +r.sl.value, y, img: r.img ? decodeURIComponent(wbQ(r.img.value)) : "" });
+    else if (y && (!cur.y || +y < +cur.y)) cur.y = y;
+  }
+  const best = [...seen.values()].sort((a, b) => b.sl - a.sl).slice(0, 12);
+  const cover = best[0];
+  const workList = best.slice().sort((a, b) => (+a.y || 9999) - (+b.y || 9999))
+    .map((w) => ({ y: w.y, t: w.t, n: w.n ? w.n[0].toUpperCase() + w.n.slice(1) : "", img: disc === "art" ? w.img : "" }));
+
+  // --- факты из Wikidata
+  const facts = [];
+  const place = (k) => (by[k] || [])[0]?.label;
+  if (place("birthPlace")) facts.push(T.born(place("birthPlace"), wbYear(born, lang)));
+  if (place("deathPlace")) facts.push(T.died(place("deathPlace"), wbYear(died, lang)));
+  for (const [k, n] of [["teacher", 4], ["student", 4], ["influenced", 4], ["award", 3], ["edu", 2], ["genre", 4], ["instrument", 3]]) {
+    const list = top(k, n);
+    if (list.length) facts.push(`${T[k]}: ${list.join(", ")}.`);
+  }
+
+  const by0 = wbYear(born, lang), dy0 = wbYear(died, lang);
+  const mov = (by.movement || [])[0];
+  return {
+    q, lang, disc,
+    name: self.name, enName: self.en || self.name, desc: self.desc,
+    years: by0 || dy0 ? `${by0}–${dy0}` : "",
+    country: (by.country || [])[0]?.label || "",
+    movement: mov?.label || "", movementEn: mov?.en || "",
+    bio, works: workList, facts: facts.slice(0, 6),
+    image, coverT: cover?.t || "", coverY: cover?.y || "",
+    wiki, source: "wikidata", built: Date.now(),
+  };
+}
+/* =====================================================================
    МИРОВАЯ БАЗА: тысячи мастеров из Wikidata (data/world.json, создаёт tools/fetch_world.py)
    и страницы из Википедии там, где нет ИИ (локально, GitHub Pages, Cloudflare).
    ===================================================================== */
-Object.assign(T.ru,{worldMeta:"из Wikidata",wikiSrc:"Источник: Википедия, CC BY-SA 4.0",wikiMore:"Подробнее в Википедии ↗",wikiLangNote:l=>`Статья только на ${({en:"английском",uk:"украинском",ru:"русском"})[l]||l} языке.`,wikiBusy:"Загружаю статью из Википедии…",worksWiki:"Список произведений соберёт ИИ-ассистент на claude.ai. А пока — статья в Википедии."});
-Object.assign(T.uk,{worldMeta:"з Wikidata",wikiSrc:"Джерело: Вікіпедія, CC BY-SA 4.0",wikiMore:"Докладніше у Вікіпедії ↗",wikiLangNote:l=>`Стаття лише ${({en:"англійською",uk:"українською",ru:"російською"})[l]||l} мовою.`,wikiBusy:"Завантажую статтю з Вікіпедії…",worksWiki:"Список творів збере ШІ-асистент на claude.ai. А поки — стаття у Вікіпедії."});
-Object.assign(T.en,{worldMeta:"from Wikidata",wikiSrc:"Source: Wikipedia, CC BY-SA 4.0",wikiMore:"More on Wikipedia ↗",wikiLangNote:l=>`The article is only available in ${({en:"English",uk:"Ukrainian",ru:"Russian"})[l]||l}.`,wikiBusy:"Loading the Wikipedia article…",worksWiki:"The AI assistant on claude.ai will compile the list of works. Meanwhile, here is the Wikipedia article."});
+Object.assign(T.ru,{worldMeta:"из Wikidata",wikiSrc:"Источник: Википедия, CC BY-SA 4.0",wikiMore:"Подробнее в Википедии ↗",wikiLangNote:l=>`Статья только на ${({en:"английском",uk:"украинском",ru:"русском"})[l]||l} языке.`,wikiBusy:"Собираю страницу из Википедии и Wikidata…",worksWiki:"Список произведений — в статье Википедии.",wikiNone:n=>`В Википедии и Wikidata не нашлось мастера «${n}». Проверь написание имени.`,wikiFail:"Не удалось загрузить данные из Википедии. Проверь интернет и попробуй ещё раз.",wikiLimit:"Сегодня с этого адреса собрано очень много новых страниц — попробуй завтра (уже собранные открываются как обычно).",wikiRetry:"Попробовать ещё раз",buildAI:"Написать с ИИ",srcData:"Источники: Wikidata (произведения, факты) и Википедия (биография)",catWiki:"Википедия + Wikidata",galNoteWd:"Изображения — Wikimedia Commons. Нажми на работу, чтобы открыть её на весь экран; лицензия указана на странице файла.",musicAI:"Подобрать фрагменты с ИИ",mHintWiki:"Можно вписать любое имя: биография, произведения и факты соберутся из Википедии и Wikidata.",bOffline2:"Коллекция хранится в этом браузере. Страницы собираются из Википедии и Wikidata."});
+Object.assign(T.uk,{worldMeta:"з Wikidata",wikiSrc:"Джерело: Вікіпедія, CC BY-SA 4.0",wikiMore:"Докладніше у Вікіпедії ↗",wikiLangNote:l=>`Стаття лише ${({en:"англійською",uk:"українською",ru:"російською"})[l]||l} мовою.`,wikiBusy:"Збираю сторінку з Вікіпедії та Wikidata…",worksWiki:"Список творів — у статті Вікіпедії.",wikiNone:n=>`У Вікіпедії та Wikidata не знайшлося майстра «${n}». Перевір написання імені.`,wikiFail:"Не вдалося завантажити дані з Вікіпедії. Перевір інтернет і спробуй ще раз.",wikiLimit:"Сьогодні з цієї адреси зібрано дуже багато нових сторінок — спробуй завтра (уже зібрані відкриваються як зазвичай).",wikiRetry:"Спробувати ще раз",buildAI:"Написати з ШІ",srcData:"Джерела: Wikidata (твори, факти) і Вікіпедія (біографія)",catWiki:"Вікіпедія + Wikidata",galNoteWd:"Зображення — Wikimedia Commons. Натисни на роботу, щоб відкрити її на весь екран; ліцензію вказано на сторінці файлу.",musicAI:"Підібрати фрагменти з ШІ",mHintWiki:"Можна вписати будь-яке ім’я: біографія, твори й факти зберуться з Вікіпедії та Wikidata.",bOffline2:"Колекція зберігається в цьому браузері. Сторінки збираються з Вікіпедії та Wikidata."});
+Object.assign(T.en,{worldMeta:"from Wikidata",wikiSrc:"Source: Wikipedia, CC BY-SA 4.0",wikiMore:"More on Wikipedia ↗",wikiLangNote:l=>`The article is only available in ${({en:"English",uk:"Ukrainian",ru:"Russian"})[l]||l}.`,wikiBusy:"Building the page from Wikipedia and Wikidata…",worksWiki:"The list of works is in the Wikipedia article.",wikiNone:n=>`Couldn’t find “${n}” on Wikipedia or Wikidata. Check the spelling.`,wikiFail:"Couldn’t load data from Wikipedia. Check your connection and try again.",wikiLimit:"Lots of new pages were built from this address today — try again tomorrow (pages already built open as usual).",wikiRetry:"Try again",buildAI:"Write with AI",srcData:"Sources: Wikidata (works, facts) and Wikipedia (biography)",catWiki:"Wikipedia + Wikidata",galNoteWd:"Images from Wikimedia Commons. Click a work to open it full screen; the licence is on the file page.",musicAI:"Pick excerpts with AI",mHintWiki:"Type any name: the biography, works and facts will be gathered from Wikipedia and Wikidata.",bOffline2:"Your collection is stored in this browser. Pages are built from Wikipedia and Wikidata."});
 
 let WORLD=null, worldJob=null;
 function loadWorld(){
@@ -3063,38 +3252,65 @@ function loadWorld(){
   return worldJob;
 }
 function findWorld(q){q=norm(q); if(!q||!WORLD) return null; return WORLD.find(w=>[w.ru,w.uk,w.en].some(n=>norm(n)===q))||null}
-const commonsThumb=(file,w=420)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
+const commonsThumb=(file,w=500)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
 
-/* страница из Википедии — когда нет ИИ */
+/* страница из настоящих источников (Wikidata + Википедия) — основной способ везде, кроме claude.ai.
+   С нашим сервером страница берётся из его базы (собрана один раз — дальше мгновенно у всех);
+   без сервера (GitHub Pages, локально) браузер собирает её сам тем же кодом (src/lib/wikibuild.js). */
 const wikiBusy=new Set(), wikiTried=new Set();
-async function buildFromWiki(id){
-  if(sample||!window.fetch) return;
-  const p=S.pages.find(x=>x.id===id), c=p?.custom;
-  if(!c||c.i18n?.[LANG]?.bio||wikiBusy.has(id)||wikiTried.has(id+":"+LANG)) return;
-  wikiBusy.add(id); wikiTried.add(id+":"+LANG); if(view==="page"&&current===id) render(true);
+let WORLD_Q=null;   // любое имя из мировой базы (ru/uk/en) -> номер в Wikidata
+async function qByName(...names){
+  await loadWorld();
+  if(!WORLD_Q){
+    WORLD_Q=new Map();
+    const rows=await fetch("./data/world.json").then(r=>r.ok?r.json():[]).catch(()=>[]);
+    for(const r of rows) for(const n of [r[2],r[3],r[4]]) if(n&&!WORLD_Q.has(norm(n))) WORLD_Q.set(norm(n),{q:r[0],d:r[1],img:r[7]||""});
+  }
+  for(const n of names){const hit=n&&WORLD_Q.get(norm(n)); if(hit) return hit}
+  return null;
+}
+async function fetchMaster({q,name,disc,lang}){
+  if(SERVER){
+    const qs=new URLSearchParams({lang}); if(q) qs.set("q",q); else qs.set("name",name); if(disc) qs.set("d",disc);
+    const r=await fetch("/api/master?"+qs);
+    if(r.status===404) return null;
+    if(!r.ok){let j=null;try{j=await r.json()}catch{} throw {code:j?.error||"http"}}
+    return (await r.json()).data;
+  }
+  if(!q){const hit=await wbResolve({name,lang}); if(!hit) return null; q=hit.q; disc=disc||hit.d}
+  return wbBuild({q,lang,disc});
+}
+function applyMaster(p,r,lang){
+  const c=p.custom;
+  c.i18n=c.i18n||{};
+  c.i18n[lang]={name:r.name,country:r.country,movement:r.movement,coverT:r.coverT,bio:r.bio,works:r.works,facts:r.facts,wiki:r.wiki,src:"wiki"};
+  c.wd={...(c.wd||{}),q:r.q,img:c.wd?.img||r.image||""};
+  if(r.disc) c.disc=r.disc;
+  if(!c.years) c.years=r.years;
+  if(!c.coverY) c.coverY=r.coverY;
+  if(!c.palette) c.palette=DEFAULT_PAL;
+  if(!c.term&&(r.movementEn||r.movement)) c.term=resolveTerm(r.movementEn,r.movement);
+  if(c.err) delete c.err[lang];
+  // музыка композиторов, умерших после ${PD_LIMIT}, ещё под авторским правом
+  const dy=deathYear(c.years); if(c.disc==="music"&&dy&&dy>=PD_LIMIT) c.music="copyright";
+}
+async function buildFromWiki(id,force){
+  if(isClaude||!window.fetch) return;
+  const p=S.pages.find(x=>x.id===id), c=p?.custom, lang=LANG;
+  if(!c||c.i18n?.[lang]?.bio||wikiBusy.has(id)||(!force&&wikiTried.has(id+":"+lang))) return;
+  wikiBusy.add(id); wikiTried.add(id+":"+lang); if(view==="page"&&current===id) render(true);
   try{
-    // точное название статьи на нужном языке — через Wikidata, иначе по имени
-    let links={};
-    if(c.wd?.q){
-      const j=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${c.wd.q}&props=sitelinks&sitefilter=${LANG}wiki|enwiki|ukwiki|ruwiki&format=json&origin=*`).then(r=>r.json()).catch(()=>null);
-      for(const [k,v] of Object.entries(j?.entities?.[c.wd.q]?.sitelinks||{})) links[k.replace("wiki","")]=v.title;
-    }
-    // если Wikidata не ответила — ищем статью просто по имени (на своём языке и на английском)
-    const w=c.wd?.q&&WORLD?.find(x=>x.q===c.wd.q);
-    const tries=[[LANG,links[LANG]||w?.[LANG]||c.seedName],["en",links.en||w?.en],["uk",links.uk],["ru",links.ru]].filter(x=>x[1]);
-    let found=null;
-    for(const [l,title] of tries){
-      const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(String(title).replace(/ /g,"_"))}?redirect=true`).then(x=>x.ok?x.json():null).catch(()=>null);
-      if(r?.type==="standard"&&r.extract){found={l,r};break}
-    }
-    if(found){
-      const {l,r}=found, paras=String(r.extract).split(/\n+/).filter(Boolean);
-      c.i18n=c.i18n||{};
-      c.i18n[LANG]={name:l===LANG?(r.titles?.normalized||r.title):(c.i18n?.[LANG]?.name||(c.wd&&WORLD?.find(w=>w.q===c.wd.q)?.[LANG])||r.title),
-        country:"",movement:"",coverT:"",bio:paras,works:[],facts:[],wiki:{url:r.content_urls?.desktop?.page||"",lang:l}};
-      if(!c.photo&&!c.wd?.img&&r.thumbnail?.source?.includes("/wikipedia/commons/")) c.photo={src:r.thumbnail.source,license:"",author:"",page:r.content_urls?.desktop?.page||""};
-      save();
-    }
+    // номер в Wikidata: уже известен, есть в мировой базе или в каталоге — иначе ищем по имени
+    let q=c.wd?.q, disc=c.disc;
+    if(!q){const cat=catalogOf(p); const hit=await qByName(cat?.en,c.seedName,...Object.values(c.i18n||{}).map(x=>x?.name)); if(hit){q=hit.q; if(!c.wd?.img&&hit.img) c.wd={q,img:hit.img}}}
+    const r=await fetchMaster({q,name:c.seedName,disc,lang});
+    const cur=S.pages.find(x=>x.id===id); if(!cur) return;
+    if(!r){cur.custom.err={...(cur.custom.err||{}),[lang]:t("wikiNone",c.seedName)}; save(); return}
+    applyMaster(cur,r,lang); save();
+    if(view!=="page"||current!==id) toast(t("tReady",r.name));
+  }catch(e){
+    const cur=S.pages.find(x=>x.id===id);
+    if(cur){cur.custom.err={...(cur.custom.err||{}),[lang]:t(e?.code==="limit_build"?"wikiLimit":"wikiFail")}; save()}
   }finally{wikiBusy.delete(id); if(view==="page"&&current===id) render(true)}
 }
 /* =====================================================================
@@ -3366,7 +3582,7 @@ function fillSugg(auto){
     if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
   const wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
   const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}"><span class="nm">${esc(M[k][LANG].name)}<span class="tag">${esc(genreName(M[k].term))}</span></span><span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
-    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catAI")}</span></button>`),
+    ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t(isClaude?"catAI":"catWiki")}</span></button>`),
     ...wl.map(({w,i})=>`<button type="button" role="option" data-action="pick-world" data-i="${i}"><span class="nm">${esc(w[LANG])}${w.g?`<span class="tag">${esc(genreName(w.g))}</span>`:""}</span><span>${t("disc_"+w.d)}${w.y?" · "+esc(w.y):""}</span></button>`)].slice(0,q?14:40);
   msugg.innerHTML=rows.length?rows.join(""):(q?"":`<p class="mhint" style="padding:8px 12px">${t("mNoMore")}</p>`);
 }
@@ -3391,6 +3607,7 @@ document.addEventListener("click",async e=>{
   if(a==="rd-close"){closeReader();return}
   if(a==="rd-step"){stepReader(+b.dataset.d);return}
   if(a==="rd-font"){fontReader(+b.dataset.d);return}
+  if(a==="wiki-retry"){const p=S.pages.find(x=>x.id===current);if(p?.custom){delete p.custom.err?.[LANG];buildFromWiki(p.id,true)}return}
   if(a==="music-retry"){const p=S.pages.find(x=>x.id===current);if(p?.custom){delete p.custom.music;buildMusic(p.id)}return}
   if(a==="mp-toggle"){if(P)P.playing?pause():resume();return}
   if(a==="mp-prev"){stepTrack(-1);return}
@@ -3498,7 +3715,7 @@ render();
     }catch{clearTimeout(slow);dbDoc=null;starter();bannerKey="bCloudOff"}
   }else{
     starter();save();
-    bannerKey=isClaude?"bNoLogin":"bOffline";
+    bannerKey=isClaude?"bNoLogin":"bOffline2";
   }
   render(true);
 })();

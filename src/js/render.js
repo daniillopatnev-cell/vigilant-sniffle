@@ -13,7 +13,7 @@ function renderChrome(){
   const set=(id,k)=>document.getElementById(id).textContent=t(k);
   set("m-eyebrow","mEyebrow");set("mtitle","mTitle");set("m-label","mLabel");set("m-cancel","cancel");set("m-create","mCreate");set("m-ai","mAI");
   document.getElementById("mname").placeholder=t("mPh");
-  document.getElementById("mhint").textContent=t(sample?"mHint":"mHintNoAI");
+  document.getElementById("mhint").textContent=t(isClaude?(sample?"mHint":"mHintNoAI"):"mHintWiki");
   document.getElementById("acctSlot").innerHTML=acctButton();
   renderModalFilters();
 }
@@ -43,6 +43,7 @@ function musicBlock(p){
   const head=`<div class="listen"><h4 class="flabel">${t("listen")}</h4>`;
   if(musicBusy.has(p.id)) return head+`<div class="track loadingrow"><span class="play loading" aria-hidden="true"></span><div class="tinfo"><b>${t("musicBusy")}</b><span>${t("musicBusySub")}</span></div></div></div>`;
   if(c.music==="copyright") return head+`<p class="gal-note">${t("musicCopyright")}</p></div>`;
+  if(!c.music&&!c.tracks&&sample&&!isClaude&&info(p).ready) return head+`<button class="btn btn-line" type="button" data-action="music-retry" style="align-self:flex-start">${t("musicAI")}</button></div>`;
   if(c.music==="error"||c.music==="none") return head+`<p class="gal-note">${t(c.music==="error"?"musicErr":"musicNone")}</p>${sample?`<button class="btn btn-line" type="button" data-action="music-retry" style="align-self:flex-start">${t("termRetry")}</button>`:""}</div>`;
   return "";
 }
@@ -60,10 +61,10 @@ function render(keepScroll){
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){findPhoto(p.id); if(!sample&&!info(p).ready) buildFromWiki(p.id)}}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!isClaude&&!info(p).ready) buildFromWiki(p.id)}}
   if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
   // собрать материалы на выбранном языке, если их ещё нет
-  if(view==="page"&&sample){const p=S.pages.find(x=>x.id===current);
+  if(view==="page"&&sample&&isClaude){const p=S.pages.find(x=>x.id===current);
     if(p?.custom&&!info(p).ready&&!generating.has(p.id+":"+LANG)&&!p.custom.err?.[LANG]) buildPage(p.id,LANG)}
 }
 
@@ -199,6 +200,8 @@ function pageView(){
   if(!i.ready){
     const busy=generating.has(p.id+":"+LANG), err=p.custom.err?.[LANG];
     const body=wikiBusy.has(p.id)?`<div class="draft busy">${t("wikiBusy")}</div>`:busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
+      :!isClaude?`<div class="draft">${esc(err||t("wikiBusy"))}
+        <div class="btns"><button class="btn btn-ink" data-action="wiki-retry">${t("wikiRetry")}</button>${sample?`<button class="btn btn-line" data-action="build">${t("buildAI")}</button>`:""}</div></div>`
       :`<div class="draft">${esc(err||t("notBuilt",i.name))}
         ${sample?`<button class="btn btn-ink" data-action="build">${t("buildBtn")}</button>`:`<span>${t("noAIhere")}</span>`}</div>`;
     const mb=i.disc==="music"?musicBlock(p):"";
@@ -206,7 +209,7 @@ function pageView(){
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t("wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
+    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
     ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${!i.works.length&&i.wiki?`<p class="gal-note">${t("worksWiki")} <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>

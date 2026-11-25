@@ -30,7 +30,7 @@ render();
     }catch{clearTimeout(slow);dbDoc=null;starter();bannerKey="bCloudOff"}
   }else{
     starter();save();
-    bannerKey=isClaude?"bNoLogin":"bOffline";
+    bannerKey=isClaude?"bNoLogin":"bOffline2";
   }
   render(true);
 })();

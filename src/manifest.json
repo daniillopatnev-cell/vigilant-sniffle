@@ -38,6 +38,7 @@
     "js/chat.js",
     "js/notes.js",
     "js/reader.js",
+    "lib/wikibuild.js",
     "js/world.js",
     "js/server.js",
     "js/actions.js",

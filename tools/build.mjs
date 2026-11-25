@@ -16,7 +16,8 @@ const src = (p) => readFileSync(join(root, "src", p), "utf8");
 export function build() {
   const manifest = JSON.parse(src("manifest.json"));
   const styles = manifest.styles.map(src).join("");
-  const scripts = manifest.scripts.map(src).join("");
+  // общие с сервером модули (src/lib) написаны как ES-модули — в странице слово export не нужно
+  const scripts = manifest.scripts.map((p) => (p.startsWith("lib/") ? src(p).replace(/^export /gm, "") : src(p))).join("");
   const page = src("index.html")
     .replace("<style>\n<!-- @styles -->\n</style>\n", () => `<style>\n${styles}</style>\n`)
     .replace("<!-- @scripts -->\n", () => `<script>\n${scripts}</script>\n`);

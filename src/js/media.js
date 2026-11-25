@@ -87,7 +87,15 @@ async function findPhoto(id){
 const canHover=matchMedia("(hover:hover)").matches;
 const imgKey=src=>src.split("/").pop().replace(".webp","");
 const MISSING=new Set();
-const galItems=id=>(GALLERY[id]||[]).filter(w=>!MISSING.has(w.img));
+const galItems=id=>(GALLERY[id]||customGallery(id)).filter(w=>!MISSING.has(w.img));
+// у художников, собранных из Wikidata, — картины с Commons (вне claude.ai)
+function customGallery(id){
+  if(isClaude) return [];
+  const p=S.pages.find(x=>x.id===id), L=p?.custom?.i18n?.[LANG];
+  if(!L||p.custom.disc!=="art"||L.src!=="wiki") return [];
+  const g=(L.works||[]).filter(w=>w.img).map(w=>({img:commonsThumb(w.img,960),t:w.t,y:w.y,n:w.n,file:w.img}));
+  return g.length>=3?g:[];
+}
 let missTimer=null;
 document.addEventListener("error",e=>{
   const im=e.target; if(im?.tagName!=="IMG") return;
@@ -107,7 +115,7 @@ function galleryHTML(id){
         <figcaption><span class="y">${esc(loc(w.y))}</span><span class="t">${esc(loc(w.t))}</span>${w.pl?`<span class="pl">${esc(loc(w.pl))}</span>`:""}<span class="n">${esc(loc(w.n))}</span></figcaption></figure>`).join("")}
     </div>
     <div class="thumbs">${g.map((w,k)=>`<button data-action="gal-go" data-k="${k}" aria-current="${k===0}" aria-label="${esc(loc(w.t))}"><img src="${w.img}" alt="" loading="lazy"></button>`).join("")}</div>
-    <p class="gal-note">${t("galNote")}</p></div>`;
+    <p class="gal-note">${t(GALLERY[id]?"galNote":"galNoteWd")}</p></div>`;
 }
 function galIndex(){const tr=document.getElementById("galTrack");if(!tr)return 0;const sl=tr.querySelector(".slide");if(!sl)return 0;return Math.round(tr.scrollLeft/(sl.offsetWidth+14))}
 function galGo(k){

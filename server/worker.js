@@ -3,6 +3,8 @@
    - раздаёт сам сайт (папка dist/site, её собирает npm run site);
    - /api/register, /api/login, /api/logout, /api/me — аккаунты;
    - /api/data — коллекция, нотатки и чаты пользователя;
+   - /api/master — страница мастера из Wikidata и Википедии: собирается один раз и хранится в общей базе
+     (без входа и без лимитов на чтение — изучать можно сколько угодно);
    - /api/ai — запросы к Claude (ключ хранится только здесь, в секрете ANTHROPIC_API_KEY).
 
    Пароль не приходит на сервер: браузер растягивает его (PBKDF2, 310 000 повторов) и присылает
@@ -10,6 +12,7 @@
    а сервер укладывается в лимиты бесплатного тарифа Cloudflare.
    ===================================================================== */
 import Anthropic from "@anthropic-ai/sdk";
+import { wbBuild, wbResolve } from "../src/lib/wikibuild.js";
 
 const COOKIE = "folio_sid";
 const SESSION_DAYS = 60;
@@ -17,6 +20,8 @@ const MAX_DOC = 1_500_000;          // байт; в D1 строка может �
 const MAX_PROMPT = 120_000;          // символов во всех сообщениях одного запроса к ИИ
 const LOGIN_WINDOW = 15 * 60_000;    // окно для подсчёта неудачных входов
 const LOGIN_TRIES = 10;
+const MASTER_TTL = 60 * 86_400_000;  // страницы мастеров обновляются из источников раз в 60 дней
+const NAME_TTL = 7 * 86_400_000;
 // модели, у которых есть резервная модель на сервере Anthropic (если основная откажется отвечать)
 const FALLBACK_MODELS = /^claude-(opus-5|opus-5-5|sonnet-5-5|fable-5)/;
 
@@ -48,6 +53,7 @@ async function route(req, env, ctx, url) {
     const user = await currentUser(req, env);
     return json({ user: user ? { email: user.email } : null, invite: !!env.INVITE_CODE, ai: !!env.ANTHROPIC_API_KEY });
   }
+  if (p === "/api/master" && m === "GET") return master(req, env, ctx, url);
   if (p === "/api/register" && m === "POST") return register(req, env);
   if (p === "/api/login" && m === "POST") return login(req, env, ctx);
   if (p === "/api/logout" && m === "POST") return logout(req, env);
@@ -136,6 +142,58 @@ async function putData(req, env, user) {
   await env.DB.prepare("INSERT INTO docs(user_id,data,updated) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data, updated=excluded.updated")
     .bind(user.id, text, updated).run();
   return json({ updated });
+}
+
+/* ---------- страницы мастеров: общая база ---------- */
+async function master(req, env, ctx, url) {
+  const lang = url.searchParams.get("lang"), d = url.searchParams.get("d");
+  if (!["ru", "uk", "en"].includes(lang)) return json({ error: "lang" }, 400);
+  const disc = ["art", "lit", "music"].includes(d) ? d : undefined;
+  const ua = `FolioStudySite/1.0 (${url.origin}; educational, non-commercial)`;
+  // только для локальной проверки: DEV_FETCH_RELAY в .dev.vars пускает запросы к Wikimedia через посредника
+  const fetchFn = env.DEV_FETCH_RELAY ? (u, o) => fetch(env.DEV_FETCH_RELAY + "/" + u, o) : fetch;
+  const day = new Date().toISOString().slice(0, 10), ip = req.headers.get("cf-connecting-ip") || "local";
+  // новые сборки ходят в Wikimedia — их число с одного адреса ограничено; готовые страницы отдаются без ограничений
+  const allowBuild = async () => (await bump(env, "ip:" + ip, day)) <= Number(env.BUILD_DAILY_LIMIT || 500);
+
+  let q = url.searchParams.get("q");
+  if (q && !/^Q\d{1,12}$/.test(q)) return json({ error: "q" }, 400);
+  if (!q) {
+    const name = String(url.searchParams.get("name") || "").trim().slice(0, 120);
+    if (!name) return json({ error: "name" }, 400);
+    const k = lang + ":" + name.toLowerCase();
+    const hit = await env.DB.prepare("SELECT q,disc,updated FROM names WHERE k=?").bind(k).first();
+    if (hit && Date.now() - hit.updated < NAME_TTL) {
+      if (!hit.q) return json({ error: "not_found" }, 404);
+      q = hit.q;
+    } else {
+      if (!(await allowBuild())) return json({ error: "limit_build" }, 429);
+      const r = await wbResolve({ name, lang, ua, fetchFn });
+      await env.DB.prepare("INSERT INTO names(k,q,disc,updated) VALUES(?,?,?,?) ON CONFLICT(k) DO UPDATE SET q=excluded.q, disc=excluded.disc, updated=excluded.updated")
+        .bind(k, r?.q || null, r?.d || null, Date.now()).run();
+      if (!r) return json({ error: "not_found" }, 404);
+      q = r.q;
+    }
+  }
+
+  const row = await env.DB.prepare("SELECT data,updated FROM masters WHERE q=? AND lang=?").bind(q, lang).first();
+  const build = async () => {
+    const data = await wbBuild({ q, lang, disc, ua, fetchFn });
+    if (data) await env.DB.prepare("INSERT INTO masters(q,lang,data,updated) VALUES(?,?,?,?) ON CONFLICT(q,lang) DO UPDATE SET data=excluded.data, updated=excluded.updated")
+      .bind(q, lang, JSON.stringify(data), Date.now()).run();
+    return data;
+  };
+  const cached = (data, h = {}) => json({ data }, 200, { "cache-control": "public, max-age=3600", ...h });
+  if (row) {
+    // устарела — отдаём сохранённую сразу, а свежую собираем в фоне
+    if (Date.now() - row.updated > MASTER_TTL) ctx.waitUntil(build().catch(() => {}));
+    return cached(JSON.parse(row.data), { "x-folio-cache": "hit" });
+  }
+  if (!(await allowBuild())) return json({ error: "limit_build" }, 429);
+  let data;
+  try { data = await build() } catch (e) { console.error("wikibuild", q, e.message); return json({ error: "source" }, 502) }
+  if (!data) return json({ error: "not_found" }, 404);
+  return cached(data, { "x-folio-cache": "miss" });
 }
 
 /* ---------- ИИ ---------- */
