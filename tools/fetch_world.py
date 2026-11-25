@@ -117,7 +117,8 @@ OTHER_WORDS = ["architect", "physicist", "scientist", "philosopher", "politician
                "priest", "monk", "reformer", "king", "queen", "emperor", "president", "businessman", "businesswoman",
                "film director", "filmmaker", "director", "photographer", "designer", "chemist", "physician", "economist", "historian",
                "minister", "prime minister", "diplomat", "general", "pope", "saint", "sociologist", "inventor", "engineer",
-               "footballer", "athlete", "comedian", "television", "youtuber", "model", "rapper", "dj", "guitarist", "drummer"]
+               "footballer", "athlete", "comedian", "television", "youtuber", "model", "rapper", "dj", "guitarist", "drummer",
+               "martial artist", "recording artist", "make-up artist", "tattoo artist", "dancer", "choreographer", "neuroscientist"]
 
 
 def disc_from(desc):
