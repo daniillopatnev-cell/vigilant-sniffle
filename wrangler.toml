@@ -1,0 +1,23 @@
+# Настройки Cloudflare для Folio. Первый запуск: npm run setup (см. DEPLOY.md)
+name = "folio"
+main = "server/worker.js"
+compatibility_date = "2025-09-01"
+
+# сам сайт: index.html, картинки, записи и мировая база (папку собирает npm run site)
+[assets]
+directory = "dist/site"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# база данных: аккаунты и коллекции. database_id подставляет npm run setup
+[[d1_databases]]
+binding = "DB"
+database_name = "folio"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "server/migrations"
+
+[vars]
+AI_MODEL = "claude-opus-5-5"      # модель Claude для страниц, чата и советов
+AI_DAILY_LIMIT = "100"            # запросов к ИИ на одного человека в день
+AI_GLOBAL_DAILY_LIMIT = "1000"    # запросов к ИИ на весь сайт в день
+# INVITE_CODE задаётся секретом (npm run invite), если регистрация должна быть только по коду

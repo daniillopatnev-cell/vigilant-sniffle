@@ -13,7 +13,10 @@ render();
 (async()=>{
   // Вне claude.ai (например, на GitHub Pages) ИИ и облака нет: сайт работает на localStorage.
   const use=n=>isClaude?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-  const [db,smp,user]=await Promise.all([use("db"),use("sample"),use("user")]);
+  const [db,smp,user]=await Promise.all([use("db"),use("sample"),use("user"),serverInit()]);
+  // свой сервер (Cloudflare): вошёл — коллекция и ИИ из аккаунта; не вошёл — предлагаем войти
+  if(ACCOUNT){await connectAccount();return}
+  if(SERVER){starter();save();bannerKey="bSignIn";render(true);return}
   sample=smp;
   const uid=user?await user.id():null;
   if(db&&uid){

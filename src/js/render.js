@@ -13,7 +13,8 @@ function renderChrome(){
   const set=(id,k)=>document.getElementById(id).textContent=t(k);
   set("m-eyebrow","mEyebrow");set("mtitle","mTitle");set("m-label","mLabel");set("m-cancel","cancel");set("m-create","mCreate");set("m-ai","mAI");
   document.getElementById("mname").placeholder=t("mPh");
-  document.getElementById("mhint").textContent=t(isClaude?"mHint":"mHintNoAI");
+  document.getElementById("mhint").textContent=t(sample?"mHint":"mHintNoAI");
+  document.getElementById("acctSlot").innerHTML=acctButton();
   renderModalFilters();
 }
 

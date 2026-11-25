@@ -7,9 +7,22 @@
   "scripts": {
     "dev": "node tools/serve.mjs",
     "build": "node tools/build.mjs",
-    "check": "node tools/build.mjs --check"
+    "check": "node tools/build.mjs --check",
+    "site": "node tools/site.mjs",
+    "server": "node tools/site.mjs && wrangler d1 migrations apply folio --local && wrangler dev",
+    "setup": "node tools/setup.mjs",
+    "deploy": "node tools/site.mjs && wrangler deploy",
+    "db:remote": "wrangler d1 migrations apply folio --remote",
+    "invite": "wrangler secret put INVITE_CODE",
+    "logs": "wrangler tail"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
   }
 }

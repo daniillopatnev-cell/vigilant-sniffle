@@ -11,6 +11,13 @@
   .langs{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px}
   .langs button{padding:5px 9px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
   .langs button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .acct{padding:7px 14px;border-radius:999px;border:1px solid var(--ink);font-size:14px;font-weight:500;color:var(--ink)}
+  .acct:hover{background:var(--ink);color:var(--paper)}
+  .acct.in{width:34px;height:34px;padding:0;display:grid;place-items:center;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .acct-err{color:var(--accent);font-size:14px;min-height:1em}
+  .acct-err:empty{display:none}
+  .linkish{align-self:flex-start;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .linkish:hover{color:var(--ink)}
   .theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
   .theme:hover{color:var(--ink);border-color:var(--ink)}
   .theme svg{width:17px;height:17px}
