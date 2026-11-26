@@ -80,7 +80,13 @@ export async function wbBuild({ q, lang = "en", disc, fetchFn = fetch, ua }) {
 
 /* Собрать страницу сразу на нескольких языках: два запроса к Wikidata на все языки + статьи Википедии.
    Возвращает { pages: {ru,uk,en}, errors } (языки, где статья не загрузилась, — в errors) или null */
-export async function wbBuildAll({ q, langs = WB_ALL, disc, fetchFn = fetch, ua }) {
+// абзацы текста статьи: заголовки разделов («== Детство ==») и короткие строки пропускаем
+export function wbParas(extract) {
+  return String(extract || "").split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s));
+}
+
+// article(l, title) — необязательный источник текста статьи (для массовой сборки, где статьи скачаны заранее пачками)
+export async function wbBuildAll({ q, langs = WB_ALL, disc, fetchFn = fetch, ua, article: articleFn }) {
   if (!wbIsQ(q) || !langs.every((l) => WB_TEXT[l])) throw new Error("bad args");
   const person = `SELECT ?k ?v ?sl ?d ?title ?site ?l_ru ?l_uk ?l_en ?l_mul ?d_ru ?d_uk ?d_en WHERE {
     {
@@ -141,17 +147,18 @@ export async function wbBuildAll({ q, langs = WB_ALL, disc, fetchFn = fetch, ua 
 
   // --- статьи Википедии (каждая загружается один раз, даже если нужна нескольким языкам)
   const extracts = {};
-  const article = (l) => extracts[l] = extracts[l] || (async () => {
-    const title = titles[l];
+  const fromWiki = async (l, title) => {
     const get = async (extra) => {
       const j = await wbJSON(fetchFn, `https://${l}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts${extra}&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`, ua);
-      const ex = Object.values(j.query?.pages || {})[0]?.extract || "";
-      // абзацы текста; заголовки разделов («== Детство ==») и короткие строки пропускаем
-      return ex.split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s));
+      return wbParas(Object.values(j.query?.pages || {})[0]?.extract);
     };
     let paras = await get("&exintro=1");
     // вступление совсем короткое — берём первые 10 предложений всей статьи
     if (paras.join(" ").length < 700) { const more = await get("&exsentences=10").catch(() => []); if (more.join(" ").length > paras.join(" ").length) paras = more }
+    return paras;
+  };
+  const article = (l) => extracts[l] = extracts[l] || (async () => {
+    const paras = await (articleFn || fromWiki)(l, titles[l]);
     let total = 0;
     return paras.filter((s) => (total += s.length) < 2600 || total === s.length).slice(0, 5);
   })();

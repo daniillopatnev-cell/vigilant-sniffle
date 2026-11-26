@@ -3132,7 +3132,13 @@ async function wbBuild({ q, lang = "en", disc, fetchFn = fetch, ua }) {
 
 /* Собрать страницу сразу на нескольких языках: два запроса к Wikidata на все языки + статьи Википедии.
    Возвращает { pages: {ru,uk,en}, errors } (языки, где статья не загрузилась, — в errors) или null */
-async function wbBuildAll({ q, langs = WB_ALL, disc, fetchFn = fetch, ua }) {
+// абзацы текста статьи: заголовки разделов («== Детство ==») и короткие строки пропускаем
+function wbParas(extract) {
+  return String(extract || "").split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s));
+}
+
+// article(l, title) — необязательный источник текста статьи (для массовой сборки, где статьи скачаны заранее пачками)
+async function wbBuildAll({ q, langs = WB_ALL, disc, fetchFn = fetch, ua, article: articleFn }) {
   if (!wbIsQ(q) || !langs.every((l) => WB_TEXT[l])) throw new Error("bad args");
   const person = `SELECT ?k ?v ?sl ?d ?title ?site ?l_ru ?l_uk ?l_en ?l_mul ?d_ru ?d_uk ?d_en WHERE {
     {
@@ -3193,17 +3199,18 @@ async function wbBuildAll({ q, langs = WB_ALL, disc, fetchFn = fetch, ua }) {
 
   // --- статьи Википедии (каждая загружается один раз, даже если нужна нескольким языкам)
   const extracts = {};
-  const article = (l) => extracts[l] = extracts[l] || (async () => {
-    const title = titles[l];
+  const fromWiki = async (l, title) => {
     const get = async (extra) => {
       const j = await wbJSON(fetchFn, `https://${l}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts${extra}&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`, ua);
-      const ex = Object.values(j.query?.pages || {})[0]?.extract || "";
-      // абзацы текста; заголовки разделов («== Детство ==») и короткие строки пропускаем
-      return ex.split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s));
+      return wbParas(Object.values(j.query?.pages || {})[0]?.extract);
     };
     let paras = await get("&exintro=1");
     // вступление совсем короткое — берём первые 10 предложений всей статьи
     if (paras.join(" ").length < 700) { const more = await get("&exsentences=10").catch(() => []); if (more.join(" ").length > paras.join(" ").length) paras = more }
+    return paras;
+  };
+  const article = (l) => extracts[l] = extracts[l] || (async () => {
+    const paras = await (articleFn || fromWiki)(l, titles[l]);
     let total = 0;
     return paras.filter((s) => (total += s.length) < 2600 || total === s.length).slice(0, 5);
   })();
@@ -3336,6 +3343,15 @@ function applyMaster(p,r,lang){
   // музыка композиторов, умерших после ${PD_LIMIT}, ещё под авторским правом
   const dy=deathYear(c.years); if(c.disc==="music"&&dy&&dy>=PD_LIMIT) c.music="copyright";
 }
+async function moreBio(id,q,disc,lang){
+  try{
+    const r=await fetchMaster({q,disc,lang});
+    const p=S.pages.find(x=>x.id===id), L=p?.custom?.i18n?.[lang];
+    if(!r||!L||r.bio.join(" ").length<=L.bio.join(" ").length) return;
+    L.bio=r.bio; L.wiki=r.wiki||L.wiki; save();
+    if(view==="page"&&current===id&&LANG===lang) render(true);
+  }catch{}
+}
 async function buildFromWiki(id,force){
   if(!window.fetch) return;
   const p=S.pages.find(x=>x.id===id), c=p?.custom, lang=LANG;
@@ -3349,8 +3365,11 @@ async function buildFromWiki(id,force){
     // 3) иначе собираем из Wikidata и Википедии (с сервером — из его общей базы)
     let r=await packPage(q,lang);
     if(!r&&isClaude){if(sample&&!generating.has(id+":"+lang)&&!c.err?.[lang]) setTimeout(()=>buildPage(id,lang)); return}
+    const fromPack=!!r;
     if(!r) r=await fetchMaster({q,name:c.seedName,disc,lang});
     const cur=S.pages.find(x=>x.id===id); if(!cur) return;
+    // в готовой странице короткое вступление — показываем сразу, а полный текст догружаем в фоне
+    if(fromPack&&r.more&&!isClaude) setTimeout(()=>moreBio(id,q||r.q,disc,lang),50);
     if(!r){cur.custom.err={...(cur.custom.err||{}),[lang]:t("wikiNone",c.seedName)}; save(); return}
     applyMaster(cur,r,lang); save();
     if(view!=="page"||current!==id) toast(t("tReady",r.name));

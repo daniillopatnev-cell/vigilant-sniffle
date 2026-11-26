@@ -12,10 +12,13 @@ import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, rmS
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { wbBuildAll, wbResolve } from "../src/lib/wikibuild.js";
+import { wbBuildAll, wbResolve, wbParas } from "../src/lib/wikibuild.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE = join(root, "tools", ".cache", "pages.jsonl");
+const TITLES = join(root, "tools", ".cache", "titles.json");
+const BIOS = (l) => join(root, "tools", ".cache", `bios-${l}.json`);
+const readJSON = (f, d) => { try { return JSON.parse(readFileSync(f, "utf8")) } catch { return d } };
 const LANGS = ["ru", "uk", "en"];
 const SHARDS = 64;
 const UA = "FolioStudySite/1.0 (educational, non-commercial; batch prebuild, polite: 1 request at a time per worker)";
@@ -71,13 +74,67 @@ function pack(done) {
       if (!p) continue;
       // в файл — только то, что показывает страница
       const { q, disc, name, years, country, movement, movementEn, bio, works, facts, image, coverT, coverY, wiki } = p;
-      shards[shardOf(q)][q] = { q, disc, name, years, country, movement, movementEn, bio, works, facts, image, coverT, coverY, wiki, src: "wiki" };
+      // короткое вступление: сайт покажет страницу сразу, а полный текст догрузит сам (more)
+      const more = wiki && bio.join(" ").length < 700 ? 1 : undefined;
+      shards[shardOf(q)][q] = { q, disc, name, years, country, movement, movementEn, bio, works, facts, image, coverT, coverY, wiki, src: "wiki", more };
       n++;
     }
     mkdirSync(join(out, lang), { recursive: true });
     shards.forEach((s, i) => writeFileSync(join(out, lang, i + ".json"), JSON.stringify(s)));
   }
   console.log(`Разложено: ${n} страниц -> data/pages/<язык>/<0..${SHARDS - 1}>.json`);
+}
+
+/* Этап 1: названия статей Википедии (ru/uk/en) для всех мастеров — большими запросами к Wikidata */
+async function fetchTitles(qs) {
+  const titles = readJSON(TITLES, {});
+  const need = qs.filter((q) => !titles[q]);
+  for (let k = 0; k < need.length; k += 250) {
+    const part = need.slice(k, k + 250);
+    const query = `SELECT ?p ?site ?title WHERE { VALUES ?p { ${part.map((q) => "wd:" + q).join(" ")} }
+      ?art schema:about ?p; schema:isPartOf ?site; schema:name ?title.
+      FILTER(?site IN (<https://ru.wikipedia.org/>, <https://uk.wikipedia.org/>, <https://en.wikipedia.org/>)) }`;
+    const r = await politeFetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(query), { headers: { "user-agent": UA, accept: "application/json" } });
+    if (!r.ok) { console.log("  названия: ошибка", r.status); continue }
+    for (const q of part) titles[q] = titles[q] || {};
+    for (const b of (await r.json()).results.bindings) titles[b.p.value.split("/").pop()][b.site.value.match(/\/\/(\w+)\./)[1]] = b.title.value;
+    writeFileSync(TITLES, JSON.stringify(titles));
+    console.log(`  названия статей: ${Math.min(k + 250, need.length)}/${need.length}`);
+  }
+}
+
+/* Этап 2: вступления статей — пачками по 20 за запрос, с паузами, которые просит Википедия */
+async function fetchBios() {
+  const titles = readJSON(TITLES, {});
+  for (const l of LANGS) {
+    const bios = readJSON(BIOS(l), {});
+    const need = [...new Set(Object.values(titles).map((t) => t[l]).filter((t) => t && !(t in bios)))];
+    if (!need.length) continue;
+    console.log(`  статьи ${l}: нужно ${need.length}`);
+    for (let k = 0; k < need.length; k += 20) {
+      const part = need.slice(k, k + 20);
+      const url = `https://${l}.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&exintro=1&explaintext=1&exlimit=20&redirects=1&titles=${encodeURIComponent(part.join("|"))}`;
+      const r = await politeFetch(url, { headers: { "user-agent": UA, accept: "application/json" } });
+      if (!r.ok) { console.log(`  статьи ${l}: ошибка ${r.status}`); continue }
+      const j = await r.json();
+      // запрошенное название -> итоговое (после нормализации и перенаправлений)
+      const to = new Map();
+      for (const x of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) to.set(x.from, x.to);
+      const final = (t) => { let x = t; for (let i = 0; i < 3 && to.has(x); i++) x = to.get(x); return x };
+      const byTitle = new Map(Object.values(j.query?.pages || {}).map((p) => [p.title, p.extract]));
+      for (const t of part) { const ex = byTitle.get(final(t)); if (ex !== undefined) bios[t] = wbParas(ex) }
+      writeFileSync(BIOS(l), JSON.stringify(bios));
+      if ((k / 20) % 10 === 0) console.log(`  статьи ${l}: ${Math.min(k + 20, need.length)}/${need.length}`);
+      await sleep(Number(process.env.WIKI_GAP || 3000));
+    }
+  }
+}
+// для этапа 3: текст статьи из скачанного; если его нет — обычный запрос
+let BIO_CACHE = null;
+async function cachedArticle(l, title) {
+  BIO_CACHE = BIO_CACHE || Object.fromEntries(LANGS.map((x) => [x, readJSON(BIOS(x), {})]));
+  if (title in BIO_CACHE[l]) return BIO_CACHE[l][title];
+  throw new Error("статья не скачана: " + l + " " + title);
 }
 
 async function main() {
@@ -102,6 +159,8 @@ async function main() {
   }
   writeFileSync(qmapPath, JSON.stringify(qmap, null, 0) + "\n");
 
+  await fetchTitles([...todo.keys()]);
+  await fetchBios();
   // несколько проходов: что не собралось из-за сбоев, пробуем ещё раз
   for (let pass = 1; pass <= Number(process.env.PASSES || 4); pass++) {
     const left = await run(todo, done, pass);
@@ -121,7 +180,7 @@ async function run(todo, done, pass) {
       const [q, d] = queue[i++];
       const need = LANGS.filter((l) => !done.get(q)?.pages[l]);
       try {
-        const r = await wbBuildAll({ q, langs: need, disc: d, ua: UA, fetchFn: politeFetch });
+        const r = await wbBuildAll({ q, langs: need, disc: d, ua: UA, fetchFn: politeFetch, article: cachedArticle });
         if (r === null) appendFileSync(CACHE, JSON.stringify({ q, d, none: true, pages: {} }) + "\n");
         else {
           appendFileSync(CACHE, JSON.stringify({ q, d, pages: r.pages }) + "\n");

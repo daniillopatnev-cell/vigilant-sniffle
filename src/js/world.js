@@ -72,6 +72,15 @@ function applyMaster(p,r,lang){
   // музыка композиторов, умерших после ${PD_LIMIT}, ещё под авторским правом
   const dy=deathYear(c.years); if(c.disc==="music"&&dy&&dy>=PD_LIMIT) c.music="copyright";
 }
+async function moreBio(id,q,disc,lang){
+  try{
+    const r=await fetchMaster({q,disc,lang});
+    const p=S.pages.find(x=>x.id===id), L=p?.custom?.i18n?.[lang];
+    if(!r||!L||r.bio.join(" ").length<=L.bio.join(" ").length) return;
+    L.bio=r.bio; L.wiki=r.wiki||L.wiki; save();
+    if(view==="page"&&current===id&&LANG===lang) render(true);
+  }catch{}
+}
 async function buildFromWiki(id,force){
   if(!window.fetch) return;
   const p=S.pages.find(x=>x.id===id), c=p?.custom, lang=LANG;
@@ -85,8 +94,11 @@ async function buildFromWiki(id,force){
     // 3) иначе собираем из Wikidata и Википедии (с сервером — из его общей базы)
     let r=await packPage(q,lang);
     if(!r&&isClaude){if(sample&&!generating.has(id+":"+lang)&&!c.err?.[lang]) setTimeout(()=>buildPage(id,lang)); return}
+    const fromPack=!!r;
     if(!r) r=await fetchMaster({q,name:c.seedName,disc,lang});
     const cur=S.pages.find(x=>x.id===id); if(!cur) return;
+    // в готовой странице короткое вступление — показываем сразу, а полный текст догружаем в фоне
+    if(fromPack&&r.more&&!isClaude) setTimeout(()=>moreBio(id,q||r.q,disc,lang),50);
     if(!r){cur.custom.err={...(cur.custom.err||{}),[lang]:t("wikiNone",c.seedName)}; save(); return}
     applyMaster(cur,r,lang); save();
     if(view!=="page"||current!==id) toast(t("tReady",r.name));
