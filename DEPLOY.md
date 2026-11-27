@@ -83,12 +83,24 @@ npm run invite
 
 **Заменить ключ Claude:** `npx wrangler secret put ANTHROPIC_API_KEY`.
 
-## Свой домен и Google
+## Поиск Google
+
+При сборке (`npm run deploy`) кроме приложения создаются **страницы для поисковиков** — 7284 обычные HTML-страницы:
+у каждого мастера на русском, украинском и английском (`/ru/m/leonardo-da-vinci/`) — биография, работы, факты,
+похожие мастера и кнопка «Изучать в Folio», а также каталоги (`/ru/`, `/uk/art/` …), `sitemap.xml` и `robots.txt`.
+Генератор — `tools/seo.mjs`; посмотреть локально: `node tools/seo.mjs` → `dist/seo-preview`.
+
+1. После первой публикации впиши адрес сайта в `wrangler.toml`: `SITE_URL = "https://folio.<имя>.workers.dev"` (без `/` в конце) и выполни `npm run deploy` — появится карта сайта.
+2. https://search.google.com/search-console → «Добавить ресурс» → «Префикс URL» → адрес сайта.
+3. Подтверждение «HTML-тег»: скопируй из тега значение `content="…"` в `wrangler.toml` → `GOOGLE_SITE_VERIFICATION = "…"`, выполни `npm run deploy`, нажми «Подтвердить».
+4. В Search Console → «Файлы Sitemap» → впиши `sitemap.xml` → «Отправить».
+
+Первые страницы обычно появляются в поиске через несколько дней, остальные — постепенно, в течение нескольких недель.
+
+## Свой домен
 
 - **Домен** (например, `folio-atlas.com`): купить можно прямо в Cloudflare (Domain Registration). Потом: dash.cloudflare.com →
   Workers & Pages → `folio` → Settings → Domains & Routes → Add → Custom domain.
-- **Google**: https://search.google.com/search-console → «Добавить ресурс» → адрес сайта → подтвердить.
-  Обычно сайт появляется в поиске через несколько дней.
 
 ## Полезное
 

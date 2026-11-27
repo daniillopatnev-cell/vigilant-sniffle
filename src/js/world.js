@@ -66,7 +66,7 @@ async function fetchMaster({q,name,disc,lang}){
 function applyMaster(p,r,lang){
   const c=p.custom;
   c.i18n=c.i18n||{};
-  c.i18n[lang]={name:r.name,country:r.country,movement:r.movement,coverT:r.coverT,bio:r.bio,works:r.works,facts:r.facts,wiki:r.wiki,src:"wiki"};
+  c.i18n[lang]={name:humanOrder(r.name),country:r.country,movement:r.movement,coverT:r.coverT,bio:r.bio,works:r.works,facts:r.facts,wiki:r.wiki,src:"wiki"};
   c.wd={...(c.wd||{}),q:r.q,img:c.wd?.img||r.image||""};
   if(r.disc) c.disc=r.disc;
   if(!c.years) c.years=r.years;
