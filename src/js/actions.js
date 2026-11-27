@@ -71,10 +71,11 @@ function editDist(a,b,max){
 // насколько имя похоже на запрос: 0 — почти точно; Infinity — не похоже
 function fuzzyScore(query,names){
   const qs=skel(query); if(!qs.length) return Infinity;
-  const qq=qs.join(" "), max=qq.length<5?1:qq.length<9?2:3;
+  const qq=qs.join(" "), max=qq.length<5?1:qq.length<9?2:3, first=new Set([qq[0],qq[1]]);
   let best=Infinity;
   for(const n of names){ const ws=skel(n);
-    for(let i=0;i<ws.length;i++){ const w=ws.slice(i,i+qs.length).join(" ");
+    for(let i=0;i<ws.length;i++){ if(!first.has(ws[i][0])&&!first.has(ws[i][1])) continue;   // быстрый отсев: другое начало слова
+      const w=ws.slice(i,i+qs.length).join(" ");
       best=Math.min(best,editDist(qq,w,max),editDist(qq,w.slice(0,qq.length),max)+0.5)}}
   return best<=max?best:Infinity;
 }
@@ -94,7 +95,7 @@ function fillSugg(auto){
   const cat=CATALOG.map((c,i)=>({c,i})).filter(({c})=>fits(c.d,c.g)&&!ownedNames.has(norm(c[LANG]))&&[c.ru,c.uk,c.en].some(hit));
   if(auto&&q){const ds=new Set([...built.map(k=>M[k].disc),...cat.map(({c})=>c.d)]);
     if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
-  let wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
+  let wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&(!q||w.nn.some(n=>n.includes(q)))&&!ownedNames.has(w.nn[["ru","uk","en"].indexOf(LANG)])):[];
   // точных совпадений мало — добавляем похожие (опечатки, другое написание)
   if(q&&raw.length>=3&&built.length+cat.length+wl.length<4){
     const seenB=new Set(built), seenC=new Set(cat.map(x=>x.i)), seenW=new Set(wl.map(x=>x.i)), fz=[];

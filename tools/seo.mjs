@@ -22,7 +22,7 @@ const L = {
     src: "Источники: биография — Википедия (CC BY-SA 4.0), произведения и факты — Wikidata (CC0), изображения — Wikimedia Commons.",
     article: "Статья в Википедии", portrait: "Портрет", app: "Открыть Folio", all: (d) => `Все ${d} по алфавиту`, more: "все →",
     hubTitle: "Каталог мастеров: художники, писатели и композиторы", hubH1: "Каталог мастеров",
-    hubIntro: "Folio — личный атлас мастеров: изучай по одному художнику, писателю или композитору за раз. Здесь собраны страницы более 2400 мастеров — с биографией, главными работами и фактами из Википедии и Wikidata.",
+    hubIntro: (n) => `Folio — личный атлас мастеров: изучай по одному художнику, писателю или композитору за раз. Здесь собраны страницы ${n.toLocaleString("ru")} мастеров — с биографией, главными работами и фактами из Википедии и Wikidata.`,
     discTitle: (d, n) => `${d}: ${n} мастеров — биографии и работы`, foot: "Folio — личный атлас мастеров. Учись по одному мастеру за раз.", langName: "Русский" },
   uk: { locale: "uk_UA", disc: { art: "Живопис", lit: "Література", music: "Музика" }, who: { art: "художники", lit: "письменники", music: "композитори" },
     title: (n) => `${n} — біографія, твори, факти`, bio: "Біографія", works: { art: "Головні роботи", lit: "Головні твори", music: "Головні твори" },
@@ -31,7 +31,7 @@ const L = {
     src: "Джерела: біографія — Вікіпедія (CC BY-SA 4.0), твори та факти — Wikidata (CC0), зображення — Wikimedia Commons.",
     article: "Стаття у Вікіпедії", portrait: "Портрет", app: "Відкрити Folio", all: (d) => `Усі ${d} за абеткою`, more: "усі →",
     hubTitle: "Каталог майстрів: художники, письменники й композитори", hubH1: "Каталог майстрів",
-    hubIntro: "Folio — особистий атлас майстрів: вивчай по одному художнику, письменнику чи композитору за раз. Тут зібрано сторінки понад 2400 майстрів — з біографією, головними роботами й фактами з Вікіпедії та Wikidata.",
+    hubIntro: (n) => `Folio — особистий атлас майстрів: вивчай по одному художнику, письменнику чи композитору за раз. Тут зібрано сторінки ${n.toLocaleString("uk")} майстрів — з біографією, головними роботами й фактами з Вікіпедії та Wikidata.`,
     discTitle: (d, n) => `${d}: ${n} майстрів — біографії та роботи`, foot: "Folio — особистий атлас майстрів. Вчися по одному майстру за раз.", langName: "Українська" },
   en: { locale: "en_US", disc: { art: "Painting", lit: "Literature", music: "Music" }, who: { art: "painters", lit: "writers", music: "composers" },
     title: (n) => `${n} — biography, works and facts`, bio: "Biography", works: { art: "Major works", lit: "Major works", music: "Major compositions" },
@@ -40,7 +40,7 @@ const L = {
     src: "Sources: biography — Wikipedia (CC BY-SA 4.0), works and facts — Wikidata (CC0), images — Wikimedia Commons.",
     article: "Wikipedia article", portrait: "Portrait", app: "Open Folio", all: (d) => `All ${d} A–Z`, more: "all →",
     hubTitle: "Catalogue of masters: painters, writers and composers", hubH1: "Catalogue of masters",
-    hubIntro: "Folio is a personal atlas of the masters: study one painter, writer or composer at a time. Here are pages for more than 2,400 masters, with biographies, major works and facts from Wikipedia and Wikidata.",
+    hubIntro: (n) => `Folio is a personal atlas of the masters: study one painter, writer or composer at a time. Here are pages for ${n.toLocaleString("en")} masters, with biographies, major works and facts from Wikipedia and Wikidata.`,
     discTitle: (d, n) => `${d}: ${n} masters — biographies and works`, foot: "Folio is a personal atlas of the masters. Learn one master at a time.", langName: "English" },
 };
 
@@ -181,11 +181,11 @@ ${rel.length ? `<section><h2>${gname ? T.related(gname) : T.relatedDisc(T.disc[m
   const coll = (l) => new Intl.Collator(l);
   for (const l of LANGS) {
     const T = L[l], alt = (p) => [...LANGS.map((x) => [x, p.replace(`/${l}/`, `/${x}/`)]), ["x-default", p.replace(`/${l}/`, "/en/")]];
-    const hubBody = `<h1>${T.hubH1}</h1><p class="lead">${T.hubIntro}</p><p class="cta"><a class="btn" href="/?lang=${l}">${T.app} →</a></p>
+    const hubBody = `<h1>${T.hubH1}</h1><p class="lead">${T.hubIntro(all.length)}</p><p class="cta"><a class="btn" href="/?lang=${l}">${T.app} →</a></p>
 ${DISCS.map((d) => `<section><h2><a href="/${l}/${d}/">${T.disc[d]}</a></h2><ul class="rel">${byDisc[d].filter((m) => m.pages[l]?.bio?.length).slice(0, 48)
   .map((m) => `<li><a href="${url(m, l)}">${esc(m.pages[l].name)}</a> <span>${esc(m.pages[l].years || "")}</span></li>`).join("")}</ul>
 <p><a href="/${l}/${d}/">${T.all(T.who[d])} ${T.more}</a></p></section>`).join("")}`;
-    write(`/${l}/`, page({ l, title: T.hubTitle, desc: T.hubIntro, path: `/${l}/`, alternates: alt(`/${l}/`), body: hubBody }));
+    write(`/${l}/`, page({ l, title: T.hubTitle, desc: T.hubIntro(all.length), path: `/${l}/`, alternates: alt(`/${l}/`), body: hubBody }));
     urls.push(`/${l}/`);
     for (const d of DISCS) {
       const list = byDisc[d].filter((m) => m.pages[l]?.bio?.length).sort((a, b) => coll(l).compare(a.pages[l].name, b.pages[l].name));

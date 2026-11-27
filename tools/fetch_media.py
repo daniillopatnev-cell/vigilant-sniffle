@@ -24,6 +24,9 @@ OUT = os.path.join(ROOT, "media")
 UA = "FolioStudySite/1.0 (educational, non-commercial; image cache, polite)"
 P_SHARDS, A_SHARDS = 64, 128
 WORKS_PER_PAINTER = 6
+# claude.ai хранит не больше 256 МБ на версию, поэтому картины в пакетах — у самых известных художников
+# (порядок data/world.json — по известности); у остальных на своём сайте галерея грузится прямо с Commons
+WORK_PAINTERS = int(os.environ.get("WORK_PAINTERS", 900))
 PORTRAIT_BOX, WORK_BOX = (240, 300), (480, 600)   # уменьшаем до этих размеров (ширина, высота)
 lock = threading.Lock()
 calm = [0.0]
@@ -105,10 +108,13 @@ def wanted():
     jobs, pages = [], {}
     for f in glob.glob(os.path.join(ROOT, "data", "pages", "en", "*.json")):
         pages.update(json.load(open(f, encoding="utf-8")))
+    world = json.load(open(os.path.join(ROOT, "data", "world.json"), encoding="utf-8"))
+    top = {r[0] for r in [r for r in world if r[1] == "art"][:WORK_PAINTERS]}
     for q, p in pages.items():
         if p.get("image"):
             jobs.append(("p", q, p["image"]))
-        if p.get("disc") == "art":
+        works_cached = any(os.path.exists(cache_path("a", w["img"])) for w in p.get("works", []) if w.get("img"))
+        if p.get("disc") == "art" and (q in top or works_cached):
             works = [w for w in p.get("works", []) if w.get("img")]
             works.sort(key=lambda w: w["t"] != p.get("coverT"))   # обложка — первой
             for w in works[:WORKS_PER_PAINTER]:

@@ -63,7 +63,17 @@ function catalog() {
   return ctx.out.map((c) => ({ d: c.d, en: c.en, ru: c.ru, uk: c.uk }));
 }
 
+// кто сейчас в базе: мировая база + каталог (по уже найденным номерам) — в пакеты попадают только они
+function current() {
+  const world = JSON.parse(readFileSync(join(root, "data", "world.json"), "utf8"));
+  const qmapPath = join(root, "data", "catalog-q.json");
+  const qmap = existsSync(qmapPath) ? JSON.parse(readFileSync(qmapPath, "utf8")) : {};
+  return new Set([...world.map((r) => r[0]), ...Object.values(qmap)]);
+}
+
 function pack(done) {
+  const keep = current();
+  done = new Map([...done].filter(([q]) => keep.has(q)));
   const out = join(root, "data", "pages");
   rmSync(out, { recursive: true, force: true });
   let n = 0;

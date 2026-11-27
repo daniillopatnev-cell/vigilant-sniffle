@@ -118,7 +118,10 @@ OTHER_WORDS = ["architect", "physicist", "scientist", "philosopher", "politician
                "film director", "filmmaker", "director", "photographer", "designer", "chemist", "physician", "economist", "historian",
                "minister", "prime minister", "diplomat", "general", "pope", "saint", "sociologist", "inventor", "engineer",
                "footballer", "athlete", "comedian", "television", "youtuber", "model", "rapper", "dj", "guitarist", "drummer",
-               "martial artist", "recording artist", "make-up artist", "tattoo artist", "dancer", "choreographer", "neuroscientist"]
+               "martial artist", "recording artist", "make-up artist", "tattoo artist", "dancer", "choreographer", "neuroscientist",
+               "archaeologist", "lawyer", "jurist", "prosecutor", "judge", "entrepreneur", "founder", "explorer", "geographer",
+               "anthropologist", "linguist", "lexicographer", "orientalist", "egyptologist", "art historian", "art critic",
+               "musicologist", "conductor", "pianist", "violinist", "cellist", "organist", "harpsichordist", "jazz"]
 
 
 def disc_from(desc):
@@ -151,7 +154,55 @@ def genre(movs):
     return ""
 
 
+def ukrainian(n):
+    """Украинские мастера: граждане Украины или УССР либо родившиеся на территории нынешней Украины,
+    со статьёй в украинской Википедии (и ещё хотя бы в 5). Два отдельных запроса — один общий слишком медленный."""
+    occ = " ".join("wd:" + o for disc in OCCUPATIONS.values() for o in disc)
+    found = {}
+    for where in ("VALUES ?c { wd:Q212 wd:Q133356 } ?p wdt:P27 ?c.", "?p wdt:P19 ?place. ?place wdt:P17 wd:Q212."):
+        rows = sparql(f"""SELECT DISTINCT ?p ?sl WHERE {{
+          VALUES ?occ {{ {occ} }}
+          ?p wdt:P106 ?occ; wdt:P31 wd:Q5. {where}
+          ?art schema:about ?p; schema:isPartOf <https://uk.wikipedia.org/>.
+          ?p wikibase:sitelinks ?sl. FILTER(?sl >= 6)
+        }} ORDER BY DESC(?sl) LIMIT {n}""")
+        for r in rows:
+            found[r["p"]["value"].rsplit("/", 1)[1]] = int(r["sl"]["value"])
+        time.sleep(2)
+    return sorted(found.items(), key=lambda x: -x[1])
+
+
+def append_ukrainian(n):
+    """Дополнить готовый data/world.json украинскими мастерами, которых в нём ещё нет."""
+    path = os.path.join(ROOT, "data", "world.json")
+    world = json.load(open(path, encoding="utf-8"))
+    have = {r[0] for r in world}
+    cand = [q for q, _ in ukrainian(n) if q not in have]
+    print(f"Украинских кандидатов: {len(cand)}")
+    added = {"art": [], "lit": [], "music": []}
+    for k in range(0, len(cand), 150):
+        chunk = cand[k:k + 150]
+        info = details(chunk)
+        for q in chunk:
+            it = info.get(q, {})
+            disc = disc_from(it.get("desc"))
+            if disc in (None, "other") or not it.get("en") or it["en"].startswith("Q"):
+                continue
+            years = f'{it.get("b", "")}–{it.get("d", "")}' if it.get("b") or it.get("d") else ""
+            added[disc].append([q, disc, it["en"], human_order(it.get("ru", "")), human_order(it.get("uk", "")), years, genre(it["movs"]), it.get("img", "")])
+        time.sleep(1)
+    # новые — в конец своей области (порядок внутри области — по известности)
+    out = []
+    for disc in ("art", "lit", "music"):
+        out += [r for r in world if r[1] == disc] + added[disc]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in out) + "\n]\n")
+    print("Добавлено:", {d: len(v) for d, v in added.items()}, "всего", len(out))
+
+
 def main():
+    if "--append-ua" in sys.argv:
+        return append_ukrainian(int(sys.argv[sys.argv.index("--append-ua") + 1]))
     want = {"art": 900, "lit": 1000, "music": 600}
     for i, a in enumerate(sys.argv):
         if a in ("--art", "--lit", "--music"):
