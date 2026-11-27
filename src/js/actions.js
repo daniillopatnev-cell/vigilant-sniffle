@@ -49,6 +49,35 @@ function renderModalFilters(){
   document.getElementById("mgenre").innerHTML=[`<button type="button" class="chip sm" data-g="" aria-pressed="${!modalGenre}">${t("all")}</button>`,
     ...modalGenres(modalDisc).map(g=>`<button type="button" class="chip sm" data-g="${g}" aria-pressed="${g===modalGenre}">${esc(genreName(g))}</button>`)].join("");
 }
+/* нечёткий поиск: имя на любом из языков -> общий латинский «скелет» (транслитерация, похожие звуки слиты),
+   сравнение с допуском на опечатки. «Хемінгуей» ~ «Хемінгвей», «Басё» ~ «Басьо», «Вивальди» ~ «Vivaldi» */
+const TR={а:"a",б:"b",в:"v",г:"g",ґ:"g",д:"d",е:"e",є:"e",ё:"e",ж:"zh",з:"z",и:"i",і:"i",ї:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sh",ъ:"",ы:"i",ь:"",э:"e",ю:"iu",я:"ia","'":"","’":"","ʼ":""};
+const SKEL=new Map();
+function skel(s){
+  const k=String(s||""); if(SKEL.has(k)) return SKEL.get(k);
+  let x=k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/./g,c=>TR[c]??c);
+  x=x.replace(/kh/g,"h").replace(/ph/g,"f").replace(/x/g,"ks").replace(/q/g,"k").replace(/c(?=[eiy])/g,"s").replace(/c/g,"k")
+     .replace(/[yj]/g,"i").replace(/[uw]/g,"v").replace(/[^a-z ]/g," ").replace(/(.)\1+/g,"$1").trim();
+  const out=x.split(/\s+/).filter(Boolean); SKEL.set(k,out); return out;
+}
+function editDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  let prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const cur=[i];let best=i;
+    for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));best=Math.min(best,cur[j])}
+    if(best>max) return max+1; prev=cur}
+  return prev[b.length];
+}
+// насколько имя похоже на запрос: 0 — почти точно; Infinity — не похоже
+function fuzzyScore(query,names){
+  const qs=skel(query); if(!qs.length) return Infinity;
+  const qq=qs.join(" "), max=qq.length<5?1:qq.length<9?2:3;
+  let best=Infinity;
+  for(const n of names){ const ws=skel(n);
+    for(let i=0;i<ws.length;i++){ const w=ws.slice(i,i+qs.length).join(" ");
+      best=Math.min(best,editDist(qq,w,max),editDist(qq,w.slice(0,qq.length),max)+0.5)}}
+  return best<=max?best:Infinity;
+}
 function fillSugg(auto){
   const raw=mname.value.trim(), q=norm(raw);
   // если имя узнано — сразу выбрать его область
@@ -65,7 +94,15 @@ function fillSugg(auto){
   const cat=CATALOG.map((c,i)=>({c,i})).filter(({c})=>fits(c.d,c.g)&&!ownedNames.has(norm(c[LANG]))&&[c.ru,c.uk,c.en].some(hit));
   if(auto&&q){const ds=new Set([...built.map(k=>M[k].disc),...cat.map(({c})=>c.d)]);
     if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
-  const wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
+  let wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
+  // точных совпадений мало — добавляем похожие (опечатки, другое написание)
+  if(q&&raw.length>=3&&built.length+cat.length+wl.length<4){
+    const seenB=new Set(built), seenC=new Set(cat.map(x=>x.i)), seenW=new Set(wl.map(x=>x.i)), fz=[];
+    for(const k of Object.keys(M)) if(!owned.has(k)&&!seenB.has(k)){const s=fuzzyScore(raw,Object.keys(LANGS).map(l=>M[k][l].name)); if(s<Infinity) fz.push({s,b:k})}
+    CATALOG.forEach((c,i)=>{if(!seenC.has(i)&&!ownedNames.has(norm(c[LANG]))){const s=fuzzyScore(raw,[c.ru,c.uk,c.en]); if(s<Infinity) fz.push({s,c,i})}});
+    (WORLD||[]).forEach((w,i)=>{if(!seenW.has(i)&&!ownedNames.has(norm(w[LANG]))){const s=fuzzyScore(raw,[w.ru,w.uk,w.en]); if(s<Infinity) fz.push({s,w,i})}});
+    fz.sort((a,b)=>a.s-b.s).slice(0,8).forEach(x=>{if(x.b) built.push(x.b); else if(x.c) cat.push({c:x.c,i:x.i}); else wl.push({w:x.w,i:x.i})});
+  }
   const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}"><span class="nm">${esc(M[k][LANG].name)}<span class="tag">${esc(genreName(M[k].term))}</span></span><span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
     ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catWiki")}</span></button>`),
     ...wl.map(({w,i})=>`<button type="button" role="option" data-action="pick-world" data-i="${i}"><span class="nm">${esc(w[LANG])}${w.g?`<span class="tag">${esc(genreName(w.g))}</span>`:""}</span><span>${t("disc_"+w.d)}${w.y?" · "+esc(w.y):""}</span></button>`)].slice(0,q?14:40);

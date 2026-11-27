@@ -34,6 +34,10 @@ function catalogOf(p){
 }
 const fileLink=f=>COMMONS+"File:"+encodeURIComponent(String(f).replace(/ /g,"_"));
 
+/* картины из открытой коллекции Art Institute of Chicago (CC0) — для художников, у которых в Wikidata мало изображений */
+let MUSEUM={};
+fetch("./data/museum.json").then(r=>r.ok?r.json():{}).then(j=>{MUSEUM=j||{}; if(view==="page") render(true)}).catch(()=>{});
+
 /* ---------- картинки из пакетов media/p|a/<n>.wasm (создаёт tools/fetch_media.py) ----------
    Портреты всех мастеров и главные картины художников лежат по нескольку в одном файле: так они
    работают везде, и на claude.ai (там чужие картинки не показываются, а файлов можно не больше 511).
@@ -144,6 +148,10 @@ function customGallery(id){
   // своя копия из пакета (везде), иначе — с Commons (кроме claude.ai); для полного экрана вне claude.ai — крупная версия
   const g=(L.works||[]).filter(w=>w.img).map(w=>{const own=mediaURL("a",q,w.img);
     return {img:own||(isClaude?null:commonsThumb(w.img,960)),big:isClaude?null:commonsThumb(w.img,1280),t:w.t,y:w.y,n:w.n,file:w.img}}).filter(w=>w.img);
+  for(const m of MUSEUM[q]||[]){
+    const own=mediaURL("a",q,m.id), iiif=`https://www.artic.edu/iiif/2/${encodeURIComponent(m.img)}/full/843,/0/default.jpg`;
+    if(own||!isClaude) g.push({img:own||iiif,big:isClaude?null:iiif,t:m.t,y:m.y,n:t("aicCredit"),link:m.link});
+  }
   return g.length>=2?g:[];
 }
 let missTimer=null;
@@ -225,7 +233,8 @@ function renderLB(){
       <span class="m">${esc(who)}${w.y?" · "+esc(loc(w.y)):""}${w.pl?" · "+esc(loc(w.pl)):""}</span>
       <span class="m">${esc(loc(w.n))}</span>
       ${cr?`<span class="m">${t("source")}: <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${t("pd")}</span>`:""}
-      ${w.file?`<span class="m">${t("source")}: <a href="${esc(fileLink(w.file))}" target="_blank" rel="noopener">Wikimedia Commons</a></span>`:""}</div>`;
+      ${w.file?`<span class="m">${t("source")}: <a href="${esc(fileLink(w.file))}" target="_blank" rel="noopener">Wikimedia Commons</a></span>`:""}
+      ${w.link?`<span class="m">${t("source")}: <a href="${esc(w.link)}" target="_blank" rel="noopener">Art Institute of Chicago</a> · CC0</span>`:""}</div>`;
 }
 function lbOpen(id,k){LB={id,k:+k,zoom:false};renderLB();document.querySelector("#lb [data-action=lb-close]")?.focus()}
 function lbStep(d){if(!LB)return;const n=galItems(LB.id).length;LB.k=(LB.k+d+n)%n;LB.zoom=false;renderLB()}

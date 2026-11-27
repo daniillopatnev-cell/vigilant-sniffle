@@ -11,13 +11,18 @@ function loadWorld(){
   if(WORLD) return Promise.resolve(WORLD);
   if(worldJob) return worldJob;
   worldJob=fetch("./data/world.json").then(r=>r.ok?r.json():[]).catch(()=>[]).then(rows=>{
-    const known=new Set([...Object.keys(M).map(k=>norm(M[k].en.name)),...CATALOG.map(c=>norm(c.en))]);
-    WORLD=rows.filter(r=>r&&r[2]&&!known.has(norm(r[2]))).map(r=>({q:r[0],d:r[1],en:r[2],ru:r[3]||r[2],uk:r[4]||r[3]||r[2],y:r[5]||"",g:r[6]||"",img:r[7]||""}));
+    // мастера стартовой подборки и каталога в мировой базе не повторяем, даже если имя записано иначе (Dostoyevsky/Dostoevsky)
+    const key=n=>skel(n).join(" ");
+    const known=new Set([...Object.keys(M).flatMap(k=>Object.keys(LANGS).map(l=>M[k][l].name)),...CATALOG.flatMap(c=>[c.ru,c.uk,c.en])].flatMap(n=>[norm(n),key(n)]));
+    WORLD=rows.filter(r=>r&&r[2]).map(r=>({q:r[0],d:r[1],en:r[2],ru:humanOrder(r[3]||r[2]),uk:humanOrder(r[4]||r[3]||r[2]),y:r[5]||"",g:r[6]||"",img:r[7]||""}))
+      .filter(w=>![w.en,w.ru,w.uk].some(n=>known.has(norm(n))||known.has(key(n))));
     if(document.getElementById("modal")?.open) fillSugg(false);
     return WORLD;
   });
   return worldJob;
 }
+// «Чайковський Петро Ілліч» -> «Петро Чайковський» (подпись «фамилия имя отчество»)
+function humanOrder(n){const w=String(n).split(/\s+/); return w.length===3&&/(вич|вна|ович|івна|ївна|іч|ич|ична)$/.test(w[2])?w[1]+" "+w[0]:n}
 function findWorld(q){q=norm(q); if(!q||!WORLD) return null; return WORLD.find(w=>[w.ru,w.uk,w.en].some(n=>norm(n)===q))||null}
 const commonsThumb=(file,w=500)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
 

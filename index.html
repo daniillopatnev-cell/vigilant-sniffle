@@ -217,6 +217,7 @@
   .draft{background:var(--card);border:1px dashed var(--muted);border-radius:14px;padding:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
   .draft.busy{animation:breathe 1.6s ease-in-out infinite}
 
+  .more-works{margin:26px 0 4px}
   /* history */
   .timeline{list-style:none;border-left:1px solid var(--ink);margin:28px 0 64px 8px}
   .timeline li{position:relative;padding:0 0 26px 24px}
@@ -1049,7 +1050,7 @@ Object.assign(T.ru,{photoBy:a=>`Фото: ${a}`,searchPh:"Найти в колл
   evChat:n=>`Вопрос ИИ о мастере: ${n}`,notesFrom:"Из разговора с ИИ",catAI:"собрать с ИИ",gallery:"Галерея картин",galCount:(a,b)=>`${a} из ${b}`,prev:"Предыдущая",next:"Следующая",zoomHint:"Наведи, чтобы приблизить",zoomTap:"Нажми, чтобы открыть",
   open:"Открыть на весь экран",lbZoom:"Приблизить",lbClose:"Закрыть",source:"Источник",pd:"общественное достояние",
   galNote:"Изображения — Wikimedia Commons, общественное достояние. Нажми на картину, чтобы открыть её на весь экран; стрелки ← → листают.",
-  kahloNote:"Картины Фриды Кало ещё защищены авторским правом, поэтому здесь только список работ без изображений.",
+  kahloNote:"Картины Фриды Кало ещё защищены авторским правом, поэтому изображений здесь нет. Посмотреть их можно по ссылкам «Посмотреть» — в коллекциях музеев на Google Arts & Culture.",viewWork:"Посмотреть ↗",moreWorks:"Другие работы",noImagesNote:"Изображений этих работ нет в открытом доступе (обычно из-за авторского права). Ссылка «Посмотреть» ведёт к ним в коллекциях музеев на Google Arts & Culture.",aicCredit:"Art Institute of Chicago · общественное достояние",
   origin:"Как появилось",recognize:"Как узнать",keyWorks:"Ключевые работы",beforeAfter:"До и после",before:"До",after:"После",fact:"Интересно",portrait:"Портрет"});
 Object.assign(T.uk,{photoBy:a=>`Фото: ${a}`,searchPh:"Знайти в колекції…",searchNone:"Нікого не знайдено.",listen:"Послухати фрагменти",play:"Слухати",pause:"Зупинити",noAudio:"Цей браузер не вміє відтворювати звук.",full:"Повністю ↗",listenFull:"▶ Знайти запис",listenNote:"Фрагменти зіграно просто в браузері за нотами: це синтезатор, а не запис оркестру. Справжній запис можна знайти за посиланням «Повністю».",aiNotes:"Ноти підібрав ШІ-асистент з пам’яті, можливі неточності.",musicBusy:"ШІ підбирає ноти найвідоміших тем…",musicBusySub:"Щойно ноти будуть готові, синтезатор одразу їх підготує.",musicCopyright:"Музика цього композитора ще захищена авторським правом, тому фрагментів на сайті немає.",musicErr:"Не вдалося підібрати ноти.",musicNone:"ШІ не знайшов фрагментів, які можна зіграти.",inst_piano:"фортепіано",inst_organ:"орган",inst_oboe:"гобой і струнні",inst_strings:"струнні",inst_violin:"скрипка і струнні",inst_choir:"хор",mArea:"Галузь",mNoMore:"Усі майстри цього напряму вже в колекції. Впиши будь-яке ім’я або натисни «Нехай обере ШІ».",notesSmaller:"Менше",notesBigger:"Більше",chatTitle:"Запитай ШІ",chatIntro:n=>`Запитай будь-що про майстра «${n}»: про твори, добу, людей довкола. Розмова зберігається тут, а вдалу відповідь можна додати в нотатки.`,
   chatPh:"Твоє запитання…",send:"Запитати",chatThinking:"ШІ відповідає…",toNotes:"У нотатки",addedNotes:"Додано в нотатки",inNotes:"У нотатках ✓",
@@ -1058,7 +1059,7 @@ Object.assign(T.uk,{photoBy:a=>`Фото: ${a}`,searchPh:"Знайти в кол
   evChat:n=>`Запитання ШІ про майстра: ${n}`,notesFrom:"З розмови з ШІ",catAI:"зібрати з ШІ",gallery:"Галерея картин",galCount:(a,b)=>`${a} з ${b}`,prev:"Попередня",next:"Наступна",zoomHint:"Наведи, щоб наблизити",zoomTap:"Натисни, щоб відкрити",
   open:"Відкрити на весь екран",lbZoom:"Наблизити",lbClose:"Закрити",source:"Джерело",pd:"суспільне надбання",
   galNote:"Зображення — Wikimedia Commons, суспільне надбання. Натисни на картину, щоб відкрити її на весь екран; стрілки ← → гортають.",
-  kahloNote:"Картини Фріди Кало ще захищені авторським правом, тому тут лише список робіт без зображень.",
+  kahloNote:"Картини Фріди Кало ще захищені авторським правом, тому зображень тут немає. Переглянути їх можна за посиланнями «Переглянути» — у колекціях музеїв на Google Arts & Culture.",viewWork:"Переглянути ↗",moreWorks:"Інші роботи",noImagesNote:"Зображень цих робіт немає у відкритому доступі (зазвичай через авторське право). Посилання «Переглянути» веде до них у колекціях музеїв на Google Arts & Culture.",aicCredit:"Art Institute of Chicago · суспільне надбання",
   origin:"Як з’явилося",recognize:"Як упізнати",keyWorks:"Ключові твори",beforeAfter:"До і після",before:"До",after:"Після",fact:"Цікаво",portrait:"Портрет"});
 Object.assign(T.en,{photoBy:a=>`Photo: ${a}`,searchPh:"Search your collection…",searchNone:"No one found.",listen:"Listen to excerpts",play:"Play",pause:"Stop",noAudio:"This browser can’t play sound.",full:"Full piece ↗",listenFull:"▶ Find a recording",listenNote:"These excerpts are played right in your browser from the notes: it’s a synthesiser, not an orchestra recording. “Full piece” finds a real recording.",aiNotes:"The notes were written out by the AI assistant from memory and may contain mistakes.",musicBusy:"The AI is writing out the most famous themes…",musicBusySub:"As soon as the notes are ready, the synthesiser will prepare them.",musicCopyright:"This composer’s music is still under copyright, so there are no excerpts on the site.",musicErr:"Couldn’t write out the notes.",musicNone:"The AI found no excerpts that can be played.",inst_piano:"piano",inst_organ:"organ",inst_oboe:"oboe and strings",inst_strings:"strings",inst_violin:"violin and strings",inst_choir:"choir",mArea:"Field",mNoMore:"Every master of this movement is already in your collection. Type any name or press “Let the AI choose”.",notesSmaller:"Smaller",notesBigger:"Larger",chatTitle:"Ask the AI",chatIntro:n=>`Ask anything about ${n}: the works, the era, the people around them. The conversation is saved here, and you can add a good answer to your notes.`,
   chatPh:"Your question…",send:"Ask",chatThinking:"The AI is answering…",toNotes:"Add to notes",addedNotes:"Added to notes",inNotes:"In notes ✓",
@@ -1067,7 +1068,7 @@ Object.assign(T.en,{photoBy:a=>`Photo: ${a}`,searchPh:"Search your collection…
   evChat:n=>`Asked the AI about ${n}`,notesFrom:"From the AI conversation",catAI:"compile with AI",gallery:"Gallery",galCount:(a,b)=>`${a} of ${b}`,prev:"Previous",next:"Next",zoomHint:"Hover to zoom",zoomTap:"Tap to open",
   open:"Open full screen",lbZoom:"Zoom",lbClose:"Close",source:"Source",pd:"public domain",
   galNote:"Images from Wikimedia Commons, public domain. Click a painting to open it full screen; use ← → to browse.",
-  kahloNote:"Frida Kahlo’s paintings are still under copyright, so only the list of works is shown here, without images.",
+  kahloNote:"Frida Kahlo’s paintings are still under copyright, so no images are shown here. Use the “View” links to see them in museum collections on Google Arts & Culture.",viewWork:"View ↗",moreWorks:"Other works",noImagesNote:"Images of these works aren’t openly licensed (usually because of copyright). The “View” link takes you to them in museum collections on Google Arts & Culture.",aicCredit:"Art Institute of Chicago · public domain",
   origin:"How it began",recognize:"How to recognise it",keyWorks:"Key works",beforeAfter:"Before and after",before:"Before",after:"After",fact:"Did you know?",portrait:"Portrait"});
 
 /* ---------- портреты (Wikimedia Commons, общественное достояние) ---------- */
@@ -1377,6 +1378,10 @@ function catalogOf(p){
 }
 const fileLink=f=>COMMONS+"File:"+encodeURIComponent(String(f).replace(/ /g,"_"));
 
+/* картины из открытой коллекции Art Institute of Chicago (CC0) — для художников, у которых в Wikidata мало изображений */
+let MUSEUM={};
+fetch("./data/museum.json").then(r=>r.ok?r.json():{}).then(j=>{MUSEUM=j||{}; if(view==="page") render(true)}).catch(()=>{});
+
 /* ---------- картинки из пакетов media/p|a/<n>.wasm (создаёт tools/fetch_media.py) ----------
    Портреты всех мастеров и главные картины художников лежат по нескольку в одном файле: так они
    работают везде, и на claude.ai (там чужие картинки не показываются, а файлов можно не больше 511).
@@ -1487,6 +1492,10 @@ function customGallery(id){
   // своя копия из пакета (везде), иначе — с Commons (кроме claude.ai); для полного экрана вне claude.ai — крупная версия
   const g=(L.works||[]).filter(w=>w.img).map(w=>{const own=mediaURL("a",q,w.img);
     return {img:own||(isClaude?null:commonsThumb(w.img,960)),big:isClaude?null:commonsThumb(w.img,1280),t:w.t,y:w.y,n:w.n,file:w.img}}).filter(w=>w.img);
+  for(const m of MUSEUM[q]||[]){
+    const own=mediaURL("a",q,m.id), iiif=`https://www.artic.edu/iiif/2/${encodeURIComponent(m.img)}/full/843,/0/default.jpg`;
+    if(own||!isClaude) g.push({img:own||iiif,big:isClaude?null:iiif,t:m.t,y:m.y,n:t("aicCredit"),link:m.link});
+  }
   return g.length>=2?g:[];
 }
 let missTimer=null;
@@ -1568,7 +1577,8 @@ function renderLB(){
       <span class="m">${esc(who)}${w.y?" · "+esc(loc(w.y)):""}${w.pl?" · "+esc(loc(w.pl)):""}</span>
       <span class="m">${esc(loc(w.n))}</span>
       ${cr?`<span class="m">${t("source")}: <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${t("pd")}</span>`:""}
-      ${w.file?`<span class="m">${t("source")}: <a href="${esc(fileLink(w.file))}" target="_blank" rel="noopener">Wikimedia Commons</a></span>`:""}</div>`;
+      ${w.file?`<span class="m">${t("source")}: <a href="${esc(fileLink(w.file))}" target="_blank" rel="noopener">Wikimedia Commons</a></span>`:""}
+      ${w.link?`<span class="m">${t("source")}: <a href="${esc(w.link)}" target="_blank" rel="noopener">Art Institute of Chicago</a> · CC0</span>`:""}</div>`;
 }
 function lbOpen(id,k){LB={id,k:+k,zoom:false};renderLB();document.querySelector("#lb [data-action=lb-close]")?.focus()}
 function lbStep(d){if(!LB)return;const n=galItems(LB.id).length;LB.k=(LB.k+d+n)%n;LB.zoom=false;renderLB()}
@@ -1791,6 +1801,21 @@ function workQuery(p,i,k,tt){
   const en=M[p.id]?.en||p.custom?.i18n?.en, who=en?.name||catalogOf(p)?.en||i.name;
   const w=en?.works?.[k]; return who+" "+(w?wk(w)[1]:tt);
 }
+// работы мастера: галерея (если есть картинки), под ней — остальные работы списком; у работы без картинки — «Посмотреть»
+const artLink=q=>"https://artsandculture.google.com/search?q="+encodeURIComponent(q);
+function worksBody(p,i){
+  const g=galItems(p.id), shown=new Set(g.map(w=>w.file).filter(Boolean));
+  const all=i.works.map((w,k)=>({w,k}));
+  const list=items=>`<ol class="works">${items.map(({w,k})=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${
+    i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`
+    :i.disc==="art"?`<a class="yt inline" href="${artLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("viewWork")}</a>`:""}</div></li>`}).join("")}</ol>`;
+  if(g.length){
+    const rest=GALLERY[p.id]?[]:all.filter(({w})=>!(w&&!Array.isArray(w)&&shown.has(w.img)));
+    return galleryHTML(p.id)+(rest.length?`<h4 class="flabel more-works">${t("moreWorks")}</h4>${list(rest)}`:"");
+  }
+  const note=i.disc==="art"&&i.works.length?`<p class="gal-note" style="margin-top:12px">${t(p.id==="kahlo"?"kahloNote":"noImagesNote")}</p>`:"";
+  return `${i.disc==="music"?musicBlock(p):""}${!i.works.length&&i.wiki?`<p class="gal-note">${t("worksWiki")} <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}${list(all)}${note}`;
+}
 function musicBlock(p){
   const tk=trackKey(p); if(tk) return tracksHTML(tk);
   const c=p.custom; if(!c) return "";
@@ -1961,7 +1986,7 @@ function pageView(){
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
-    ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${!i.works.length&&i.wiki?`<p class="gal-note">${t("worksWiki")} <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,worksBody(p,i))}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}
@@ -3348,13 +3373,18 @@ function loadWorld(){
   if(WORLD) return Promise.resolve(WORLD);
   if(worldJob) return worldJob;
   worldJob=fetch("./data/world.json").then(r=>r.ok?r.json():[]).catch(()=>[]).then(rows=>{
-    const known=new Set([...Object.keys(M).map(k=>norm(M[k].en.name)),...CATALOG.map(c=>norm(c.en))]);
-    WORLD=rows.filter(r=>r&&r[2]&&!known.has(norm(r[2]))).map(r=>({q:r[0],d:r[1],en:r[2],ru:r[3]||r[2],uk:r[4]||r[3]||r[2],y:r[5]||"",g:r[6]||"",img:r[7]||""}));
+    // мастера стартовой подборки и каталога в мировой базе не повторяем, даже если имя записано иначе (Dostoyevsky/Dostoevsky)
+    const key=n=>skel(n).join(" ");
+    const known=new Set([...Object.keys(M).flatMap(k=>Object.keys(LANGS).map(l=>M[k][l].name)),...CATALOG.flatMap(c=>[c.ru,c.uk,c.en])].flatMap(n=>[norm(n),key(n)]));
+    WORLD=rows.filter(r=>r&&r[2]).map(r=>({q:r[0],d:r[1],en:r[2],ru:humanOrder(r[3]||r[2]),uk:humanOrder(r[4]||r[3]||r[2]),y:r[5]||"",g:r[6]||"",img:r[7]||""}))
+      .filter(w=>![w.en,w.ru,w.uk].some(n=>known.has(norm(n))||known.has(key(n))));
     if(document.getElementById("modal")?.open) fillSugg(false);
     return WORLD;
   });
   return worldJob;
 }
+// «Чайковський Петро Ілліч» -> «Петро Чайковський» (подпись «фамилия имя отчество»)
+function humanOrder(n){const w=String(n).split(/\s+/); return w.length===3&&/(вич|вна|ович|івна|ївна|іч|ич|ична)$/.test(w[2])?w[1]+" "+w[0]:n}
 function findWorld(q){q=norm(q); if(!q||!WORLD) return null; return WORLD.find(w=>[w.ru,w.uk,w.en].some(n=>norm(n)===q))||null}
 const commonsThumb=(file,w=500)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
 
@@ -3695,6 +3725,35 @@ function renderModalFilters(){
   document.getElementById("mgenre").innerHTML=[`<button type="button" class="chip sm" data-g="" aria-pressed="${!modalGenre}">${t("all")}</button>`,
     ...modalGenres(modalDisc).map(g=>`<button type="button" class="chip sm" data-g="${g}" aria-pressed="${g===modalGenre}">${esc(genreName(g))}</button>`)].join("");
 }
+/* нечёткий поиск: имя на любом из языков -> общий латинский «скелет» (транслитерация, похожие звуки слиты),
+   сравнение с допуском на опечатки. «Хемінгуей» ~ «Хемінгвей», «Басё» ~ «Басьо», «Вивальди» ~ «Vivaldi» */
+const TR={а:"a",б:"b",в:"v",г:"g",ґ:"g",д:"d",е:"e",є:"e",ё:"e",ж:"zh",з:"z",и:"i",і:"i",ї:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sh",ъ:"",ы:"i",ь:"",э:"e",ю:"iu",я:"ia","'":"","’":"","ʼ":""};
+const SKEL=new Map();
+function skel(s){
+  const k=String(s||""); if(SKEL.has(k)) return SKEL.get(k);
+  let x=k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/./g,c=>TR[c]??c);
+  x=x.replace(/kh/g,"h").replace(/ph/g,"f").replace(/x/g,"ks").replace(/q/g,"k").replace(/c(?=[eiy])/g,"s").replace(/c/g,"k")
+     .replace(/[yj]/g,"i").replace(/[uw]/g,"v").replace(/[^a-z ]/g," ").replace(/(.)\1+/g,"$1").trim();
+  const out=x.split(/\s+/).filter(Boolean); SKEL.set(k,out); return out;
+}
+function editDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  let prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const cur=[i];let best=i;
+    for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));best=Math.min(best,cur[j])}
+    if(best>max) return max+1; prev=cur}
+  return prev[b.length];
+}
+// насколько имя похоже на запрос: 0 — почти точно; Infinity — не похоже
+function fuzzyScore(query,names){
+  const qs=skel(query); if(!qs.length) return Infinity;
+  const qq=qs.join(" "), max=qq.length<5?1:qq.length<9?2:3;
+  let best=Infinity;
+  for(const n of names){ const ws=skel(n);
+    for(let i=0;i<ws.length;i++){ const w=ws.slice(i,i+qs.length).join(" ");
+      best=Math.min(best,editDist(qq,w,max),editDist(qq,w.slice(0,qq.length),max)+0.5)}}
+  return best<=max?best:Infinity;
+}
 function fillSugg(auto){
   const raw=mname.value.trim(), q=norm(raw);
   // если имя узнано — сразу выбрать его область
@@ -3711,7 +3770,15 @@ function fillSugg(auto){
   const cat=CATALOG.map((c,i)=>({c,i})).filter(({c})=>fits(c.d,c.g)&&!ownedNames.has(norm(c[LANG]))&&[c.ru,c.uk,c.en].some(hit));
   if(auto&&q){const ds=new Set([...built.map(k=>M[k].disc),...cat.map(({c})=>c.d)]);
     if(ds.size===1){const d=[...ds][0];if(d!==modalDisc){modalDisc=d;modalGenre=null;renderModalFilters()}}}
-  const wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
+  let wl=(q&&q.length>=2||modalGenre)&&WORLD?WORLD.map((w,i)=>({w,i})).filter(({w})=>fits(w.d,w.g)&&!ownedNames.has(norm(w[LANG]))&&[w.ru,w.uk,w.en].some(hit)):[];
+  // точных совпадений мало — добавляем похожие (опечатки, другое написание)
+  if(q&&raw.length>=3&&built.length+cat.length+wl.length<4){
+    const seenB=new Set(built), seenC=new Set(cat.map(x=>x.i)), seenW=new Set(wl.map(x=>x.i)), fz=[];
+    for(const k of Object.keys(M)) if(!owned.has(k)&&!seenB.has(k)){const s=fuzzyScore(raw,Object.keys(LANGS).map(l=>M[k][l].name)); if(s<Infinity) fz.push({s,b:k})}
+    CATALOG.forEach((c,i)=>{if(!seenC.has(i)&&!ownedNames.has(norm(c[LANG]))){const s=fuzzyScore(raw,[c.ru,c.uk,c.en]); if(s<Infinity) fz.push({s,c,i})}});
+    (WORLD||[]).forEach((w,i)=>{if(!seenW.has(i)&&!ownedNames.has(norm(w[LANG]))){const s=fuzzyScore(raw,[w.ru,w.uk,w.en]); if(s<Infinity) fz.push({s,w,i})}});
+    fz.sort((a,b)=>a.s-b.s).slice(0,8).forEach(x=>{if(x.b) built.push(x.b); else if(x.c) cat.push({c:x.c,i:x.i}); else wl.push({w:x.w,i:x.i})});
+  }
   const rows=[...built.map(k=>`<button type="button" role="option" data-action="pick" data-id="${k}"><span class="nm">${esc(M[k][LANG].name)}<span class="tag">${esc(genreName(M[k].term))}</span></span><span>${t("disc_"+M[k].disc)} · ${esc(M[k].years)}</span></button>`),
     ...cat.map(({c,i})=>`<button type="button" role="option" data-action="pick-cat" data-i="${i}"><span class="nm">${esc(c[LANG])}<span class="tag">${esc(genreName(c.g))}</span></span><span>${t("disc_"+c.d)} · ${t("catWiki")}</span></button>`),
     ...wl.map(({w,i})=>`<button type="button" role="option" data-action="pick-world" data-i="${i}"><span class="nm">${esc(w[LANG])}${w.g?`<span class="tag">${esc(genreName(w.g))}</span>`:""}</span><span>${t("disc_"+w.d)}${w.y?" · "+esc(w.y):""}</span></button>`)].slice(0,q?14:40);

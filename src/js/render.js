@@ -37,6 +37,21 @@ function workQuery(p,i,k,tt){
   const en=M[p.id]?.en||p.custom?.i18n?.en, who=en?.name||catalogOf(p)?.en||i.name;
   const w=en?.works?.[k]; return who+" "+(w?wk(w)[1]:tt);
 }
+// работы мастера: галерея (если есть картинки), под ней — остальные работы списком; у работы без картинки — «Посмотреть»
+const artLink=q=>"https://artsandculture.google.com/search?q="+encodeURIComponent(q);
+function worksBody(p,i){
+  const g=galItems(p.id), shown=new Set(g.map(w=>w.file).filter(Boolean));
+  const all=i.works.map((w,k)=>({w,k}));
+  const list=items=>`<ol class="works">${items.map(({w,k})=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${
+    i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`
+    :i.disc==="art"?`<a class="yt inline" href="${artLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("viewWork")}</a>`:""}</div></li>`}).join("")}</ol>`;
+  if(g.length){
+    const rest=GALLERY[p.id]?[]:all.filter(({w})=>!(w&&!Array.isArray(w)&&shown.has(w.img)));
+    return galleryHTML(p.id)+(rest.length?`<h4 class="flabel more-works">${t("moreWorks")}</h4>${list(rest)}`:"");
+  }
+  const note=i.disc==="art"&&i.works.length?`<p class="gal-note" style="margin-top:12px">${t(p.id==="kahlo"?"kahloNote":"noImagesNote")}</p>`:"";
+  return `${i.disc==="music"?musicBlock(p):""}${!i.works.length&&i.wiki?`<p class="gal-note">${t("worksWiki")} <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}${list(all)}${note}`;
+}
 function musicBlock(p){
   const tk=trackKey(p); if(tk) return tracksHTML(tk);
   const c=p.custom; if(!c) return "";
@@ -207,7 +222,7 @@ function pageView(){
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
     ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
-    ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,galItems(p.id).length?galleryHTML(p.id):`${i.disc==="music"?musicBlock(p):""}${!i.works.length&&i.wiki?`<p class="gal-note">${t("worksWiki")} <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}<ol class="works">${i.works.map((w,k)=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`:""}</div></li>`}).join("")}</ol>${p.id==="kahlo"?`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`:""}`)}
+    ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,worksBody(p,i))}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
       ${sample?`<button class="btn btn-line more" data-action="more" ${moreBusy.has(p.id)?"disabled":""}>${moreBusy.has(p.id)?t("moreBusy"):t("moreFacts")}</button>`:""}`)}

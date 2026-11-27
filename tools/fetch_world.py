@@ -135,7 +135,7 @@ def disc_from(desc):
 def human_order(label):
     """«Білокур Катерина Василівна» -> «Катерина Білокур» (фамилия, имя, отчество -> имя фамилия)."""
     w = label.split()
-    if len(w) == 3 and w[2].endswith(("вич", "вна", "ична", "ич")):
+    if len(w) == 3 and w[2].endswith(("вич", "вна", "ична", "ич", "іч", "івна", "ївна")):
         return w[1] + " " + w[0]
     return label
 

@@ -39,3 +39,4 @@
   .draft{background:var(--card);border:1px dashed var(--muted);border-radius:14px;padding:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
   .draft.busy{animation:breathe 1.6s ease-in-out infinite}
 
+  .more-works{margin:26px 0 4px}

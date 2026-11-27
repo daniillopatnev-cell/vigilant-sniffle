@@ -79,11 +79,11 @@ def fetch_url(url):
     return None
 
 
-def get(kind, file):
+def get(kind, file, url=None):
     dest = cache_path(kind, file)
     if os.path.exists(dest):
         return True
-    raw = fetch(file, 330 if kind == "p" else 500)
+    raw = fetch_url(url) if url else fetch(file, 330 if kind == "p" else 500)
     if not raw:
         return False
     try:
@@ -113,6 +113,11 @@ def wanted():
             works.sort(key=lambda w: w["t"] != p.get("coverT"))   # обложка — первой
             for w in works[:WORKS_PER_PAINTER]:
                 jobs.append(("a", q, w["img"]))
+    # картины из открытых коллекций музеев (tools/fetch_museums.py)
+    museum = os.path.join(ROOT, "data", "museum.json")
+    for q, items in (json.load(open(museum, encoding="utf-8")) if os.path.exists(museum) else {}).items():
+        for m in items:
+            jobs.append(("a", q, m["id"], f"https://www.artic.edu/iiif/2/{m['img']}/full/843,/0/default.jpg"))
     return jobs
 
 
@@ -140,7 +145,7 @@ def write_pack(path, items):
 
 def pack(jobs):
     shards = {"p": [[] for _ in range(P_SHARDS)], "a": [[] for _ in range(A_SHARDS)]}
-    for kind, q, file in jobs:
+    for kind, q, file, *_ in jobs:
         src = cache_path(kind, file)
         if not os.path.exists(src):
             continue
@@ -164,7 +169,7 @@ def main():
         done = fail = 0
         t0 = time.time()
         with cf.ThreadPoolExecutor(int(os.environ.get("WORKERS", 4))) as ex:
-            for ok in ex.map(lambda j: get(j[0], j[2]), todo):
+            for ok in ex.map(lambda j: get(j[0], j[2], j[3] if len(j) > 3 else None), todo):
                 done += 1; fail += not ok
                 if done % 200 == 0:
                     rate = done / (time.time() - t0) * 60
