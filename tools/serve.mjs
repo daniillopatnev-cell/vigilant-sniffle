@@ -10,7 +10,7 @@ import { build } from "./build.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT) || 5173;
 const types = { ".html": "text/html; charset=utf-8", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
-  ".svg": "image/svg+xml", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".mp3": "audio/mpeg" };
+  ".svg": "image/svg+xml", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".mp3": "audio/mpeg", ".wasm": "application/wasm" };
 
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -20,7 +20,7 @@ createServer(async (req, res) => {
       return res.end(build());
     }
     const file = normalize(join(root, path));
-    if (!["/img/", "/audio/", "/data/"].some((d) => file.startsWith(root + d))) throw Object.assign(new Error("not found"), { code: "ENOENT" });
+    if (!["/img/", "/audio/", "/data/", "/media/"].some((d) => file.startsWith(root + d))) throw Object.assign(new Error("not found"), { code: "ENOENT" });
     const body = await readFile(file);
     res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream", "cache-control": "max-age=3600" });
     res.end(body);

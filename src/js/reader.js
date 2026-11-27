@@ -102,7 +102,9 @@ function hidePersonCard(){const c=document.getElementById("pcard"); if(c) c.hidd
 document.addEventListener("pointerover",e=>{
   const b=e.target.closest?.(".chip.person"); if(!b||e.pointerType==="touch") return;
   const pi=personInfo(b.dataset.name), c=document.getElementById("pcard"); if(!c) return;
-  const ph=pi.id?photoOf(pi.id):null, status=pi.owned?t("pcOwned"):pi.built?t("pcBuilt"):pi.cat?t("pcCatalog"):t("pcNew");
+  const wq=!pi.id&&WORLD_Q?WORLD_Q.get(norm(pi.cat?.en||b.dataset.name))?.q:null, wsrc=wq&&mediaURL("p",wq);
+  if(!pi.id&&!WORLD_Q) qByName(b.dataset.name);   // загрузить мировую базу для следующего наведения
+  const ph=pi.id?photoOf(pi.id):wsrc?{src:wsrc}:null, status=pi.owned?t("pcOwned"):pi.built?t("pcBuilt"):pi.cat?t("pcCatalog"):t("pcNew");
   c.innerHTML=`<div class="pc-av">${ph?`<img src="${esc(ph.src)}" alt=""${ph.pos?` style="object-position:${ph.pos}"`:""}>`:`<span>${esc(initials(pi.name))}</span>`}</div>
     <div class="pc-tx"><b>${esc(pi.name)}</b><span>${pi.disc?t("disc_"+pi.disc):""}${pi.years?" · "+esc(pi.years):""}${pi.genre?" · "+esc(genreName(pi.genre)):""}</span><em>${status}</em><i>${t("pcOpen")}</i></div>`;
   c.hidden=false;

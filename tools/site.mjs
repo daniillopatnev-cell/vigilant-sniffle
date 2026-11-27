@@ -10,7 +10,7 @@ const out = join(root, "dist", "site");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "index.html"), build());
-for (const dir of ["img", "audio", "data"]) {
+for (const dir of ["img", "audio", "data", "media"]) {
   if (existsSync(join(root, dir))) cpSync(join(root, dir), join(out, dir), { recursive: true });
 }
 console.log("Готово: dist/site (сайт для Cloudflare)");

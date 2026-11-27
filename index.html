@@ -96,6 +96,9 @@
   /* covers: painting / book / vinyl */
   .cv{--s:112px;position:relative;height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .cv-art{background:#2A2622}
+  .cv-fit::before{content:"";position:absolute;inset:-30px;background:var(--img) center/cover;filter:blur(26px) brightness(.55) saturate(1.1)}
+  .cv.cv-fit img{position:relative;object-fit:contain}
+  .cards .cv.cv-fit img{object-fit:cover}
   .cv-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
   .card:hover .cv-art img,.card:hover .cv-paint::before{transform:scale(1.05)}
   .cv-cap{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);background:var(--cap-bg);color:var(--ink);font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
@@ -1351,6 +1354,9 @@ function cover(p){
       <div class="sleeve"><span class="st">${esc(ct)}</span><span class="sa">${who}</span></div><div class="vinyl"><span class="lbl"></span></div></div>`;
     if(i.disc==="lit") return `<div class="cv cv-lit" role="img" aria-label="${esc(ct)}" style="--bg:${pal[2]};--bk:${pal[0]};--tx:${pal[2]}">
       <div class="book"><span class="ba">${who}</span><span class="bt">${esc(ct)}</span></div></div>`;
+    const cw=(cu.i18n?.[LANG]?.works||[]).find(w=>w.img&&w.t===i.coverT), cimg=cw&&(mediaURL("a",cu.wd?.q,cw.img)||(isClaude?null:commonsThumb(cw.img,500)));
+    // картина целиком на размытом фоне из неё же: вертикальные картины не обрезаются в широкой шапке страницы
+    if(cimg) return `<div class="cv cv-art cv-fit" style="--img:url('${esc(cimg)}')"><img src="${esc(cimg)}" alt="${esc(ct)} — ${esc(i.name)}" loading="lazy"><span class="cv-cap">${esc(ct)}${y?", "+esc(y):""}</span></div>`;
     return `<div class="cv cv-paint" role="img" aria-label="${esc(t("palette"))}" style="--p0:${pal[0]};--p1:${pal[1]};--p2:${pal[2]};--p3:${pal[3]};--p4:${pal[4]}"><span class="cv-cap">${esc(t("palette"))} · ${esc(ct)}${y?", "+esc(y):""}</span></div>`;
   }
   const ct=loc(c.t);
@@ -1370,12 +1376,57 @@ function catalogOf(p){
   return CATALOG.find(c=>[c.ru,c.uk,c.en].some(n=>names.includes(norm(n))))||null;
 }
 const fileLink=f=>COMMONS+"File:"+encodeURIComponent(String(f).replace(/ /g,"_"));
+
+/* ---------- картинки из пакетов media/p|a/<n>.wasm (создаёт tools/fetch_media.py) ----------
+   Портреты всех мастеров и главные картины художников лежат по нескольку в одном файле: так они
+   работают везде, и на claude.ai (там чужие картинки не показываются, а файлов можно не больше 511).
+   Файл — модуль WebAssembly, но код не запускается: из раздела «folio» читаются оглавление и байты WebP. */
+const MPACK=new Map(), MURL=new Map(); let mediaTimer=null;
+function wasmSection(buf){
+  const b=new Uint8Array(buf); let i=8;
+  const leb=()=>{let n=0,s=0,x;do{x=b[i++];n+=(x&127)*2**s;s+=7}while(x&128);return n};
+  if(b[0]!==0||b[1]!==0x61) return null;
+  while(i<b.length){
+    const id=b[i++], size=leb(), end=i+size;
+    if(id===0){const nl=leb(), name=new TextDecoder().decode(b.subarray(i,i+nl)); i+=nl; if(name==="folio") return b.subarray(i,end)}
+    i=end;
+  }
+  return null;
+}
+function loadPack(url){
+  if(!MPACK.has(url)){
+    const st={ready:false,index:{},data:null}; MPACK.set(url,st);
+    fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(buf=>{
+      const sec=buf&&wasmSection(buf); if(!sec) return;
+      const hl=new DataView(sec.buffer,sec.byteOffset,4).getUint32(0,true);
+      st.index=JSON.parse(new TextDecoder().decode(sec.subarray(4,4+hl))); st.data=sec.subarray(4+hl);
+    }).catch(()=>{}).finally(()=>{
+      st.ready=true;
+      // картинки пришли — перерисовать то, что на экране (одним разом, даже если пришло несколько пакетов)
+      clearTimeout(mediaTimer); mediaTimer=setTimeout(()=>{render(true); if(LB) renderLB(); if(termOpen) renderDrawer()},40);
+    });
+  }
+  return MPACK.get(url);
+}
+// undefined — пакет ещё загружается; null — такой картинки нет; иначе адрес картинки
+function mediaURL(kind,q,file){
+  if(!/^Q\d+$/.test(q||"")) return null;
+  const key=kind==="p"?q:q+"|"+file;
+  if(MURL.has(key)) return MURL.get(key);
+  const st=loadPack(`./media/${kind}/${Number(q.slice(1))%(kind==="p"?64:128)}.wasm`);
+  if(!st.ready) return undefined;
+  const at=st.index[key];
+  const url=at&&st.data?URL.createObjectURL(new Blob([st.data.subarray(at[0],at[0]+at[1])],{type:"image/webp"})):null;
+  MURL.set(key,url); return url;
+}
 function photoOf(id){
   const pt=PORTRAITS[id];
   if(pt&&!MISSING.has(pt.src)){const cr=CREDITS[id+"-portrait"]; return {src:pt.src,pos:pt.pos,cap:loc(pt.cap),link:cr?COMMONS+encodeURI(cr.replace(/ /g,"_")):null}}
   const p=S.pages.find(x=>x.id===id); if(!p?.custom) return null;
   const c=catalogOf(p), sl=c&&catSlug(c.en), cp=sl&&CAT_PORTRAITS[sl];
   if(cp){const src="./img/people/cat/"+sl+".webp"; if(!MISSING.has(src)) return {src,cap:cp.author?t("photoBy",cp.author):"Wikimedia Commons",lic:cp.license,link:fileLink(cp.file)}}
+  const q=p.custom.wd?.q;
+  if(q){const src=mediaURL("p",q); if(src===undefined) return null; if(src) return {src,cap:"Wikimedia Commons",link:p.custom.wd.img?fileLink(p.custom.wd.img):null}}
   if(p.custom.wd?.img&&!isClaude){const src=commonsThumb(p.custom.wd.img); if(!MISSING.has(src)) return {src,cap:"Wikimedia Commons",link:fileLink(p.custom.wd.img)}}
   const ph=p.custom.photo;
   if(ph?.src&&!MISSING.has(ph.src)) return {src:ph.src,cap:ph.author?t("photoBy",ph.author):"Wikimedia Commons",lic:ph.license,link:ph.page};
@@ -1397,7 +1448,7 @@ const plain=html=>{try{return (new DOMParser().parseFromString(String(html||""),
 async function findPhoto(id){
   if(isClaude||!window.fetch) return;
   const p=S.pages.find(x=>x.id===id);
-  if(!p?.custom||p.custom.photo!==undefined||photoBusy.has(id)||photoTried.has(id)||photoOf(id)) return;
+  if(!p?.custom||p.custom.photo!==undefined||p.custom.wd?.img||photoBusy.has(id)||photoTried.has(id)||photoOf(id)) return;
   photoBusy.add(id); photoTried.add(id);
   try{
     const c=catalogOf(p), tries=[], seen=new Set();
@@ -1428,13 +1479,15 @@ const canHover=matchMedia("(hover:hover)").matches;
 const imgKey=src=>src.split("/").pop().replace(".webp","");
 const MISSING=new Set();
 const galItems=id=>(GALLERY[id]||customGallery(id)).filter(w=>!MISSING.has(w.img));
-// у художников, собранных из Wikidata, — картины с Commons (вне claude.ai)
+// у художников, собранных из Wikidata, — картины: своя копия из пакета, иначе с Commons (вне claude.ai)
 function customGallery(id){
-  if(isClaude) return [];
   const p=S.pages.find(x=>x.id===id), L=p?.custom?.i18n?.[LANG];
   if(!L||p.custom.disc!=="art"||L.src!=="wiki") return [];
-  const g=(L.works||[]).filter(w=>w.img).map(w=>({img:commonsThumb(w.img,960),t:w.t,y:w.y,n:w.n,file:w.img}));
-  return g.length>=3?g:[];
+  const q=p.custom.wd?.q;
+  // своя копия из пакета (везде), иначе — с Commons (кроме claude.ai); для полного экрана вне claude.ai — крупная версия
+  const g=(L.works||[]).filter(w=>w.img).map(w=>{const own=mediaURL("a",q,w.img);
+    return {img:own||(isClaude?null:commonsThumb(w.img,960)),big:isClaude?null:commonsThumb(w.img,1280),t:w.t,y:w.y,n:w.n,file:w.img}}).filter(w=>w.img);
+  return g.length>=2?g:[];
 }
 let missTimer=null;
 document.addEventListener("error",e=>{
@@ -1501,20 +1554,21 @@ function renderLB(){
   const el=document.getElementById("lb");
   if(!LB){el.hidden=true;el.innerHTML="";document.body.style.overflow="";return}
   const g=galItems(LB.id), w=g[LB.k]; if(!w){LB=null;renderLB();return}
-  const cr=CREDITS[imgKey(w.img)];
+  const cr=w.file?null:CREDITS[imgKey(w.img)], lp=S.pages.find(x=>x.id===LB.id), who=lp?info(lp).name:(M[LB.id]?.[LANG]?.name||"");
   el.hidden=false; document.body.style.overflow="hidden";
   el.setAttribute("aria-label",loc(w.t));
   el.innerHTML=`<div class="lb-top"><span>${LB.k+1} / ${g.length}</span>
       <div class="tools"><button data-action="lb-zoom" aria-label="${t("lbZoom")}" aria-pressed="${LB.zoom}">${LB.zoom?"−":"+"}</button><button data-action="lb-close" aria-label="${t("lbClose")}">×</button></div></div>
     <div class="lb-stage ${LB.zoom?"zoomed":""}" id="lbStage">
       <button class="lb-arrow prev" data-action="lb-prev" aria-label="${t("prev")}">‹</button>
-      <img src="${w.img}" alt="${esc(loc(w.t))}" draggable="false" data-action="lb-zoom">
+      <img src="${w.big||w.img}" alt="${esc(loc(w.t))}" draggable="false" data-action="lb-zoom"${w.big?` onerror="this.onerror=null;this.src='${w.img}'"`:""}>
       <button class="lb-arrow next" data-action="lb-next" aria-label="${t("next")}">›</button>
     </div>
     <div class="lb-cap"><span class="t">${esc(loc(w.t))}</span>
-      <span class="m">${esc(info({id:LB.id}).name)} · ${esc(loc(w.y))}${w.pl?" · "+esc(loc(w.pl)):""}</span>
+      <span class="m">${esc(who)}${w.y?" · "+esc(loc(w.y)):""}${w.pl?" · "+esc(loc(w.pl)):""}</span>
       <span class="m">${esc(loc(w.n))}</span>
-      ${cr?`<span class="m">${t("source")}: <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${t("pd")}</span>`:""}</div>`;
+      ${cr?`<span class="m">${t("source")}: <a href="${COMMONS+encodeURI(cr.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${t("pd")}</span>`:""}
+      ${w.file?`<span class="m">${t("source")}: <a href="${esc(fileLink(w.file))}" target="_blank" rel="noopener">Wikimedia Commons</a></span>`:""}</div>`;
 }
 function lbOpen(id,k){LB={id,k:+k,zoom:false};renderLB();document.querySelector("#lb [data-action=lb-close]")?.focus()}
 function lbStep(d){if(!LB)return;const n=galItems(LB.id).length;LB.k=(LB.k+d+n)%n;LB.zoom=false;renderLB()}
@@ -3050,7 +3104,9 @@ function hidePersonCard(){const c=document.getElementById("pcard"); if(c) c.hidd
 document.addEventListener("pointerover",e=>{
   const b=e.target.closest?.(".chip.person"); if(!b||e.pointerType==="touch") return;
   const pi=personInfo(b.dataset.name), c=document.getElementById("pcard"); if(!c) return;
-  const ph=pi.id?photoOf(pi.id):null, status=pi.owned?t("pcOwned"):pi.built?t("pcBuilt"):pi.cat?t("pcCatalog"):t("pcNew");
+  const wq=!pi.id&&WORLD_Q?WORLD_Q.get(norm(pi.cat?.en||b.dataset.name))?.q:null, wsrc=wq&&mediaURL("p",wq);
+  if(!pi.id&&!WORLD_Q) qByName(b.dataset.name);   // загрузить мировую базу для следующего наведения
+  const ph=pi.id?photoOf(pi.id):wsrc?{src:wsrc}:null, status=pi.owned?t("pcOwned"):pi.built?t("pcBuilt"):pi.cat?t("pcCatalog"):t("pcNew");
   c.innerHTML=`<div class="pc-av">${ph?`<img src="${esc(ph.src)}" alt=""${ph.pos?` style="object-position:${ph.pos}"`:""}>`:`<span>${esc(initials(pi.name))}</span>`}</div>
     <div class="pc-tx"><b>${esc(pi.name)}</b><span>${pi.disc?t("disc_"+pi.disc):""}${pi.years?" · "+esc(pi.years):""}${pi.genre?" · "+esc(genreName(pi.genre)):""}</span><em>${status}</em><i>${t("pcOpen")}</i></div>`;
   c.hidden=false;
