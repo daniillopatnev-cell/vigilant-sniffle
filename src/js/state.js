@@ -8,7 +8,7 @@ const loc=o=>o==null?"":typeof o==="string"?o:(o[LANG]??o.ru??"");
 
 function migrate(s){
   if(!s||!Array.isArray(s.pages)) s={pages:[],history:[]};
-  s.history=s.history||[]; s.terms=s.terms||{}; s.seenTerms=s.seenTerms||{};
+  s.history=s.history||[]; s.terms=s.terms||{}; s.seenTerms=s.seenTerms||{}; if(!Array.isArray(s.notes)) s.notes=[];
   for(const p of s.pages){
     if(p.extraFacts){p.extra={ru:p.extraFacts};delete p.extraFacts}
     // заметки: раньше — один общий текст, теперь — отдельные листки на доске (p.board)

@@ -4,7 +4,7 @@
 function renderChrome(){
   document.documentElement.lang=LANG;
   document.getElementById("tagline").textContent=t("tagline");
-  document.getElementById("nav").innerHTML=[["home","navHome"],["library","navLibrary"],["history","navHistory"]].map(([v,k])=>
+  document.getElementById("nav").innerHTML=[["home","navHome"],["library","navLibrary"],["notes","navNotes"],["history","navHistory"]].map(([v,k])=>
     `<button data-action="nav" data-view="${v}" aria-current="${v===view||(view==="page"&&v==="home")}">${t(k)}</button>`).join("");
   const langs=document.getElementById("langs");
   langs.setAttribute("aria-label",t("langLabel"));
@@ -76,17 +76,18 @@ function render(keepScroll){
   const app=document.getElementById("app"), y=scrollY;
   // поле, в котором сейчас печатают (новая заметка или листок на доске), после перерисовки остаётся в фокусе
   const ae=document.activeElement, ta=/^note-(new|edit)$/.test(ae?.dataset?.action||"")?ae:null;
-  const sel=ta?[ta.selectionStart,ta.selectionEnd]:null, taSel=ta?(ta.id?"#"+ta.id:`textarea[data-n="${CSS.escape(ta.dataset.n)}"]`):null, taVal=ta?.id?ta.value:null;
+  const sel=ta?[ta.selectionStart,ta.selectionEnd]:null, taSel=ta?(ta.id?"#"+ta.id:`textarea[data-n="${CSS.escape(ta.dataset.n)}"][data-f="${ta.dataset.f}"]`):null, taVal=ta?.id?ta.value:null;
   if(view==="page") app.innerHTML=pageView();
   else if(view==="history") app.innerHTML=historyView();
   else if(view==="library") app.innerHTML=libraryView();
+  else if(view==="notes") app.innerHTML=notesView();
   else app.innerHTML=homeView();
   scrollTo({top:keepScroll?y:0});
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
   if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
-  if(view==="page") fitNotes(app);
+  if(view==="page"||view==="notes") fitNotes(app);
   if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
 }
 
