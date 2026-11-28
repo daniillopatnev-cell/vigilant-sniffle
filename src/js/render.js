@@ -16,6 +16,7 @@ function renderChrome(){
   document.getElementById("mhint").textContent=t(isClaude?(sample?"mHint":"mHintNoAI"):"mHintWiki");
   document.getElementById("acctSlot").innerHTML=acctButton();
   renderModalFilters();
+  renderCat();
 }
 
 /* ---------- поиск по коллекции: прячет карточки без перерисовки страницы ---------- */

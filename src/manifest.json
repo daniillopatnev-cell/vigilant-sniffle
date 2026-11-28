@@ -15,6 +15,7 @@
     "styles/music.css",
     "styles/chat.css",
     "styles/board.css",
+    "styles/cat.css",
     "styles/reader.css",
     "styles/responsive.css"
   ],
@@ -42,6 +43,7 @@
     "lib/wikibuild.js",
     "js/world.js",
     "js/server.js",
+    "js/cat.js",
     "js/actions.js",
     "js/start.js"
   ]

@@ -585,6 +585,66 @@
 
   .toast.show{pointer-events:auto}
   .toast-undo{color:var(--accent);font-weight:600;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
+  /* Кот Мурко: выглядывает из правой стенки, по нажатию вылезает и садится на окошко чата */
+  .cat-peek{position:fixed;right:0;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:30;width:70px;height:96px;padding:0;border:0;background:none;cursor:pointer;
+    overflow:hidden;border-radius:14px 0 0 14px;-webkit-tap-highlight-color:transparent}
+  .cat-peek .cat-svg{position:absolute;top:2px;left:0;width:92px;height:82px;transform-origin:46px 41px;
+    transform:translate(18px,6px) rotate(-90deg);transition:transform .45s cubic-bezier(.3,1.4,.5,1);animation:catPeek 9s ease-in-out 2s infinite}
+  .cat-peek:hover .cat-svg,.cat-peek:focus-visible .cat-svg{animation:none;transform:translate(2px,6px) rotate(-90deg)}
+  .cat-peek:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  @keyframes catPeek{0%,70%,100%{transform:translate(18px,6px) rotate(-90deg)}78%,90%{transform:translate(6px,6px) rotate(-84deg)}}
+  #cat.open .cat-peek{opacity:0;pointer-events:none}
+  /* моргание */
+  .cat-eyes{transform-box:fill-box;transform-origin:center;animation:catBlink 5.5s infinite}
+  @keyframes catBlink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .cat-pupils{transition:transform .12s}
+
+  /* окошко */
+  .cat-win{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:31;width:min(390px,calc(100vw - 24px));
+    opacity:0;visibility:hidden;transform:translateX(30px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.3,.5,1),visibility 0s .35s}
+  #cat.open .cat-win{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .4s cubic-bezier(.3,1.3,.5,1)}
+  .cat-sit{position:absolute;left:20px;top:-66px;width:92px;height:82px;z-index:2;pointer-events:none;transform:translateY(40px);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1) .1s,opacity .2s .1s}
+  #cat.open .cat-sit{transform:none;opacity:1}
+  .cat-sit .cat-svg{width:92px;height:82px;filter:drop-shadow(0 4px 6px rgba(40,22,6,.25))}
+  .cat-box{position:relative;display:flex;flex-direction:column;max-height:min(620px,calc(100vh - 120px));background:var(--card);color:var(--ink);
+    border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 50px -20px rgba(20,12,4,.45);overflow:hidden}
+  .cat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 14px 10px 128px;border-bottom:1px solid var(--line);min-height:52px}
+  .cat-head b{font-family:var(--serif);font-size:20px;font-weight:600}
+  .cat-head span{display:flex;align-items:center;gap:6px}
+  .cat-head .linkbtn{font-size:12px;color:var(--muted)}
+  .cat-x{width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;color:var(--muted)}
+  .cat-x:hover{background:var(--paper);color:var(--ink)}
+  .cat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+  .cat-msg{max-width:92%;padding:10px 13px;border-radius:16px;line-height:1.5;font-size:14.5px;overflow-wrap:anywhere}
+  .cat-msg.a{align-self:flex-start;background:var(--paper);border-bottom-left-radius:5px}
+  .cat-msg.u{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:5px;white-space:pre-wrap}
+  .cat-msg p{margin:0 0 6px}.cat-msg p:last-child{margin:0}
+  .cat-msg ul{margin:4px 0 4px 18px;padding:0}
+  .cat-msg.err{color:var(--accent)}
+  .cat-msg.busy{display:flex;align-items:center;gap:4px;color:var(--muted)}
+  .cat-msg.busy span{margin-right:4px}
+  .cat-msg.busy i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:catDot 1.2s infinite}
+  .cat-msg.busy i:nth-child(3){animation-delay:.2s}.cat-msg.busy i:nth-child(4){animation-delay:.4s}
+  @keyframes catDot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+  .cat-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .cat-imgs figure{margin:0}
+  .cat-imgs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}
+  .cat-imgs figcaption{font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px}
+  .cat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+  .cat-form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 14px;font-size:15px}
+  .cat-form input:focus{outline:2px solid var(--accent);outline-offset:0}
+  .cat-form .btn{padding:10px 16px}
+  .cat-gate{padding:12px 14px 16px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:14px;color:var(--muted)}
+  .cat-gate .btn{justify-self:start}
+  body.has-mp .cat-peek{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+  body.has-mp .cat-win{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  @media (max-width:600px){
+    .cat-peek{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+    .cat-win{right:8px;left:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+    .cat-box{max-height:calc(100vh - 110px)}
+  }
+  @media (prefers-reduced-motion:reduce){.cat-peek .cat-svg,.cat-eyes{animation:none}.cat-win,.cat-sit{transition:none}}
+  @media print{#cat{display:none}}
   /* читалка */
   .readlist{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
   .rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -1938,6 +1998,7 @@ function renderChrome(){
   document.getElementById("mhint").textContent=t(isClaude?(sample?"mHint":"mHintNoAI"):"mHintWiki");
   document.getElementById("acctSlot").innerHTML=acctButton();
   renderModalFilters();
+  renderCat();
 }
 
 /* ---------- поиск по коллекции: прячет карточки без перерисовки страницы ---------- */
@@ -4041,6 +4102,154 @@ document.addEventListener("click",async e=>{
     location.reload();
   }
 });
+/* =====================================================================
+   КОТ МУРКО — ассистент, который живёт в правой стенке экрана.
+   Выглядывает из-за края (уши, глаза, лапки), следит глазами за курсором и моргает.
+   Нажмёшь — вылезает и садится на край окошка: можно спросить что угодно, даже не по теме.
+   Если картинки помогут (например, сравнить стили), показывает примеры картин:
+   свои копии из галереи (работают везде) или иллюстрации статей Википедии.
+   ===================================================================== */
+Object.assign(T.ru,{catName:"Кот Мурко",catAsk:"Спросить кота Мурко",catPh:"Спроси что угодно…",catSend:"Спросить",catClose:"Спрятать кота",catClear:"Начать заново",
+  catHello:"Мур! Я Мурко, живу тут в стенке. Спрашивай что угодно — про художников, книги, музыку или вообще про жизнь. Например: «Чем импрессионизм отличается от реализма?»",
+  catThink:"Мурко думает",catSignIn:"Мур! Чтобы поболтать со мной, войди в аккаунт — это бесплатно.",catSleep:"Мурко спит: здесь ИИ недоступен. Загляни в версию сайта с аккаунтом.",catOpen:"Открыть"});
+Object.assign(T.uk,{catName:"Кіт Мурко",catAsk:"Запитати кота Мурка",catPh:"Запитай що завгодно…",catSend:"Запитати",catClose:"Сховати кота",catClear:"Почати знову",
+  catHello:"Мур! Я Мурко, живу тут у стінці. Питай що завгодно — про художників, книжки, музику чи взагалі про життя. Наприклад: «Чим імпресіонізм відрізняється від реалізму?»",
+  catThink:"Мурко думає",catSignIn:"Мур! Щоб побалакати зі мною, увійди в акаунт — це безкоштовно.",catSleep:"Мурко спить: тут ШІ недоступний. Зазирни у версію сайту з акаунтом.",catOpen:"Відкрити"});
+Object.assign(T.en,{catName:"Murko the cat",catAsk:"Ask Murko the cat",catPh:"Ask anything…",catSend:"Ask",catClose:"Hide the cat",catClear:"Start over",
+  catHello:"Meow! I’m Murko, I live here in the wall. Ask me anything — about painters, books, music or life in general. For example: “How is Impressionism different from Realism?”",
+  catThink:"Murko is thinking",catSignIn:"Meow! Sign in to chat with me — it’s free.",catSleep:"Murko is asleep: the AI isn’t available here. Try the version of the site with an account.",catOpen:"Open"});
+
+const CAT_SVG=`<svg class="cat-svg" viewBox="0 0 140 124" aria-hidden="true">
+  <g class="cat-ears"><path d="M30 52 L40 10 L66 36 Z" fill="#E48A42"/><path d="M38 44 L43 20 L58 36 Z" fill="#F4B9A6"/>
+  <path d="M110 52 L100 10 L74 36 Z" fill="#E48A42"/><path d="M102 44 L97 20 L82 36 Z" fill="#F4B9A6"/></g>
+  <ellipse cx="70" cy="72" rx="50" ry="42" fill="#EC9A4E"/>
+  <path d="M70 32 v14 M58 35 l3 12 M82 35 l-3 12" stroke="#C96F2C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 70 h12 M21 80 h11 M118 70 h-12 M119 80 h-11" stroke="#C96F2C" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="70" cy="90" rx="22" ry="15" fill="#F8E7CF"/>
+  <g class="cat-eyes"><ellipse cx="52" cy="67" rx="10" ry="11" fill="#FFF9EE"/><ellipse cx="88" cy="67" rx="10" ry="11" fill="#FFF9EE"/>
+    <g class="cat-pupils"><ellipse cx="52" cy="68" rx="4.5" ry="7.5" fill="#2A1E14"/><ellipse cx="88" cy="68" rx="4.5" ry="7.5" fill="#2A1E14"/>
+    <circle cx="54" cy="64" r="1.8" fill="#fff"/><circle cx="90" cy="64" r="1.8" fill="#fff"/></g></g>
+  <path d="M65 82 h10 l-5 6 z" fill="#D9533A"/>
+  <path d="M70 88 q-5 7 -11 3 M70 88 q5 7 11 3" stroke="#2A1E14" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M48 89 l-24 -4 M48 93 l-23 3 M92 89 l24 -4 M92 93 l23 3" stroke="#8A5A34" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+  <g class="cat-paws"><ellipse cx="44" cy="116" rx="14" ry="9" fill="#F8E7CF"/><ellipse cx="96" cy="116" rx="14" ry="9" fill="#F8E7CF"/>
+  <path d="M39 112 v6 M44 111 v7 M49 112 v6 M91 112 v6 M96 111 v7 M101 112 v6" stroke="#C9A585" stroke-width="1.6" stroke-linecap="round"/></g>
+</svg>`;
+
+let catOpen=false, catBusy=false, catErr="";
+// свои картины из галерей — их Мурко может показать даже там, где чужие картинки не грузятся (claude.ai)
+function catLocalArt(){
+  const out={};
+  for(const [mid,list] of Object.entries(GALLERY)) for(const g of list){
+    const id=g.img.replace(/^.*\//,"").replace(/\.webp$/,"");
+    out[id]={src:g.img,t:loc(g.t),y:g.y,who:M[mid]?.[LANG]?.name||"",file:g.src};
+  }
+  return out;
+}
+function catPrompt(){
+  const art=catLocalArt();
+  const list=Object.entries(art).map(([id,a])=>`${id} — ${a.who}, ${a.t} (${a.y})`).join("; ");
+  return `You are Murko, a friendly ginger cat who lives in the wall of Folio — an educational site where people learn about painters, writers and composers.
+Answer ANY question, even off-topic, kindly, clearly and briefly (usually 60–160 words), in ${LN[LANG]}. You may purr a little ("мур"), but facts must be accurate; if unsure, say so honestly. Formatting: only **bold** and lines starting with "- ".
+When pictures would really help (comparing styles, showing what to look at), add 2–4 examples of famous artworks; otherwise give no images.
+Reply ONLY with a JSON object, no code fences:
+{"text":"your answer","images":[{"id":"local id from the list below, if the artwork is there","wiki":"exact title of the English Wikipedia article about this artwork","caption":"in ${LN[LANG]}: artist, title, year — what to notice here"}]}
+Local artworks (prefer these when they fit): ${list}.`;
+}
+// картинка для примера: своя копия или иллюстрация статьи Википедии
+async function catImage(it,art){
+  const a=it?.id&&art[it.id];
+  if(a) return {src:a.src,cap:it.caption||`${a.who} — ${a.t}, ${a.y}`,link:/^File:/.test(a.file||"")?COMMONS+encodeURI(a.file.replace(/ /g,"_")):null};
+  if(isClaude||!it?.wiki||!window.fetch) return null;
+  const title=String(it.wiki).replace(/ /g,"_");
+  try{
+    const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
+    if(r.ok){const j=await r.json(), th=j.thumbnail?.source; if(th) return {src:th.replace(/\/(\d+)px-/,"/500px-"),cap:it.caption||j.title,link:j.content_urls?.desktop?.page||null}}
+  }catch{}
+  // запасной путь — обычный API Википедии
+  try{
+    const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=${encodeURIComponent(title)}`);
+    const pg=r.ok?(await r.json())?.query?.pages?.[0]:null, th=pg?.thumbnail?.source;
+    if(th) return {src:th,cap:it.caption||pg.title,link:"https://en.wikipedia.org/wiki/"+encodeURIComponent(pg.title.replace(/ /g,"_"))};
+  }catch{}
+  return null;
+}
+
+function catMsgs(){
+  const m=S.cat||[];
+  const hello=`<div class="cat-msg a"><p>${esc(t("catHello"))}</p></div>`;
+  const body=m.map(x=>x.r==="u"?`<div class="cat-msg u">${esc(x.c)}</div>`
+    :`<div class="cat-msg a">${mdLite(x.c)}${x.imgs?.length?`<div class="cat-imgs">${x.imgs.map(g=>`<figure><a href="${esc(g.link||g.src)}" target="_blank" rel="noopener"><img src="${esc(g.src)}" alt="${esc(g.cap)}" loading="lazy"></a><figcaption>${esc(g.cap)}</figcaption></figure>`).join("")}</div>`:""}</div>`).join("");
+  const busy=catBusy?`<div class="cat-msg a busy"><span>${t("catThink")}</span><i></i><i></i><i></i></div>`:"";
+  const err=catErr?`<div class="cat-msg a err">${esc(catErr)}</div>`:"";
+  return hello+body+busy+err;
+}
+function catPanel(){
+  const can=!!sample;
+  const gate=can?"":SERVER?.ai&&!ACCOUNT?`<div class="cat-gate"><p>${t("catSignIn")}</p><button class="btn btn-ink" type="button" data-action="acct">${t("signIn")}</button></div>`:`<div class="cat-gate"><p>${t("catSleep")}</p></div>`;
+  return `<div class="cat-head"><b>${t("catName")}</b><span>${(S.cat||[]).length?`<button type="button" class="linkbtn" data-action="cat-clear">${t("catClear")}</button>`:""}<button type="button" class="cat-x" data-action="cat-close" aria-label="${esc(t("catClose"))}" title="${esc(t("catClose"))}">×</button></span></div>
+    <div class="cat-msgs" id="catMsgs" aria-live="polite">${catMsgs()}</div>
+    ${can?`<form class="cat-form" id="catForm"><input id="catIn" autocomplete="off" placeholder="${esc(t("catPh"))}" aria-label="${esc(t("catPh"))}" ${catBusy?"disabled":""}><button class="btn btn-ink" type="submit" ${catBusy?"disabled":""}>${t("catSend")}</button></form>`:gate}`;
+}
+function renderCat(focus){
+  let root=document.getElementById("cat");
+  if(!root){
+    root=document.createElement("div"); root.id="cat"; document.body.appendChild(root);
+    root.innerHTML=`<button type="button" class="cat-peek" data-action="cat-open">${CAT_SVG}</button><div class="cat-win" role="dialog" aria-modal="false"><div class="cat-sit">${CAT_SVG}</div><div class="cat-box" id="catBox"></div></div>`;
+  }
+  root.classList.toggle("open",catOpen);
+  const peek=root.querySelector(".cat-peek"); peek.setAttribute("aria-label",t("catAsk")); peek.title=t("catAsk"); peek.setAttribute("aria-expanded",String(catOpen));
+  root.querySelector(".cat-win").setAttribute("aria-label",t("catName"));
+  if(catOpen){
+    const box=document.getElementById("catBox"), keep=document.getElementById("catIn")?.value||"";
+    box.innerHTML=catPanel();
+    const inp=document.getElementById("catIn"); if(inp){inp.value=keep; if(focus) inp.focus()}
+    const ms=document.getElementById("catMsgs"); if(ms) ms.scrollTop=ms.scrollHeight;
+  }
+}
+async function catAsk(q){
+  if(!sample||catBusy) return;
+  S.cat=[...(S.cat||[]),{r:"u",c:q,t:Date.now()}].slice(-30); save();
+  catBusy=true; catErr=""; renderCat();
+  try{
+    const hist=S.cat.slice(-10).map(m=>({role:m.r==="u"?"user":"assistant",content:m.r==="u"?m.c:JSON.stringify({text:m.c})}));
+    while(hist.length&&hist[0].role!=="user") hist.shift();
+    hist[0]={role:"user",content:catPrompt()+"\n\nQuestion: "+hist[0].content};
+    const r=await sample(hist,{modelTier:"default",cache:false});
+    let o=null; try{o=parseLooseJSON(r?.text)}catch{}
+    const text=String(o?.text||r?.text||"").trim();
+    const art=catLocalArt();
+    const imgs=(await Promise.all((Array.isArray(o?.images)?o.images:[]).slice(0,4).map(it=>catImage(it,art)))).filter(Boolean);
+    if(text) S.cat=[...S.cat,{r:"a",c:text,imgs,t:Date.now()}].slice(-30); else catErr=t("tFail");
+    save();
+  }catch(e){catErr=aiErr(e)}
+  finally{catBusy=false; if(catOpen) renderCat(true)}
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-action]")?.dataset.action;
+  if(a==="cat-open"){catOpen=true; renderCat(true)}
+  else if(a==="cat-close"){catOpen=false; renderCat(); document.querySelector(".cat-peek")?.focus()}
+  else if(a==="cat-clear"){S.cat=[]; catErr=""; save(); renderCat(true)}
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="catForm") return;
+  e.preventDefault();
+  const inp=document.getElementById("catIn"), q=inp?.value.trim(); if(!q) return;
+  inp.value=""; catAsk(q);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&catOpen&&document.getElementById("cat")?.contains(document.activeElement)){catOpen=false;renderCat();document.querySelector(".cat-peek")?.focus()}});
+// глаза следят за курсором
+document.addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse") return;
+  for(const svg of document.querySelectorAll("#cat .cat-svg")){
+    const r=svg.getBoundingClientRect(); if(!r.width) continue;
+    // направление на курсор — в координатах самого рисунка (кот в стенке повёрнут)
+    const m=svg.getScreenCTM(); if(!m) continue;
+    const v=new DOMPoint(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2),0,0).matrixTransform(m.inverse());
+    const d=Math.hypot(v.x,v.y)||1, k=Math.min(4,d/40);
+    const pp=svg.querySelector(".cat-pupils"); if(pp) pp.setAttribute("transform",`translate(${(v.x/d*k).toFixed(1)} ${(v.y/d*k).toFixed(1)})`);
+  }
+},{passive:true});
 /* =====================================================================
    ДЕЙСТВИЯ
    ===================================================================== */

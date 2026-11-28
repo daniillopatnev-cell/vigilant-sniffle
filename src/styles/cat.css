@@ -1,0 +1,60 @@
+  /* Кот Мурко: выглядывает из правой стенки, по нажатию вылезает и садится на окошко чата */
+  .cat-peek{position:fixed;right:0;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:30;width:70px;height:96px;padding:0;border:0;background:none;cursor:pointer;
+    overflow:hidden;border-radius:14px 0 0 14px;-webkit-tap-highlight-color:transparent}
+  .cat-peek .cat-svg{position:absolute;top:2px;left:0;width:92px;height:82px;transform-origin:46px 41px;
+    transform:translate(18px,6px) rotate(-90deg);transition:transform .45s cubic-bezier(.3,1.4,.5,1);animation:catPeek 9s ease-in-out 2s infinite}
+  .cat-peek:hover .cat-svg,.cat-peek:focus-visible .cat-svg{animation:none;transform:translate(2px,6px) rotate(-90deg)}
+  .cat-peek:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  @keyframes catPeek{0%,70%,100%{transform:translate(18px,6px) rotate(-90deg)}78%,90%{transform:translate(6px,6px) rotate(-84deg)}}
+  #cat.open .cat-peek{opacity:0;pointer-events:none}
+  /* моргание */
+  .cat-eyes{transform-box:fill-box;transform-origin:center;animation:catBlink 5.5s infinite}
+  @keyframes catBlink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .cat-pupils{transition:transform .12s}
+
+  /* окошко */
+  .cat-win{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:31;width:min(390px,calc(100vw - 24px));
+    opacity:0;visibility:hidden;transform:translateX(30px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.3,.5,1),visibility 0s .35s}
+  #cat.open .cat-win{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .4s cubic-bezier(.3,1.3,.5,1)}
+  .cat-sit{position:absolute;left:20px;top:-66px;width:92px;height:82px;z-index:2;pointer-events:none;transform:translateY(40px);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1) .1s,opacity .2s .1s}
+  #cat.open .cat-sit{transform:none;opacity:1}
+  .cat-sit .cat-svg{width:92px;height:82px;filter:drop-shadow(0 4px 6px rgba(40,22,6,.25))}
+  .cat-box{position:relative;display:flex;flex-direction:column;max-height:min(620px,calc(100vh - 120px));background:var(--card);color:var(--ink);
+    border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 50px -20px rgba(20,12,4,.45);overflow:hidden}
+  .cat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 14px 10px 128px;border-bottom:1px solid var(--line);min-height:52px}
+  .cat-head b{font-family:var(--serif);font-size:20px;font-weight:600}
+  .cat-head span{display:flex;align-items:center;gap:6px}
+  .cat-head .linkbtn{font-size:12px;color:var(--muted)}
+  .cat-x{width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;color:var(--muted)}
+  .cat-x:hover{background:var(--paper);color:var(--ink)}
+  .cat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+  .cat-msg{max-width:92%;padding:10px 13px;border-radius:16px;line-height:1.5;font-size:14.5px;overflow-wrap:anywhere}
+  .cat-msg.a{align-self:flex-start;background:var(--paper);border-bottom-left-radius:5px}
+  .cat-msg.u{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:5px;white-space:pre-wrap}
+  .cat-msg p{margin:0 0 6px}.cat-msg p:last-child{margin:0}
+  .cat-msg ul{margin:4px 0 4px 18px;padding:0}
+  .cat-msg.err{color:var(--accent)}
+  .cat-msg.busy{display:flex;align-items:center;gap:4px;color:var(--muted)}
+  .cat-msg.busy span{margin-right:4px}
+  .cat-msg.busy i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:catDot 1.2s infinite}
+  .cat-msg.busy i:nth-child(3){animation-delay:.2s}.cat-msg.busy i:nth-child(4){animation-delay:.4s}
+  @keyframes catDot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+  .cat-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .cat-imgs figure{margin:0}
+  .cat-imgs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}
+  .cat-imgs figcaption{font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px}
+  .cat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+  .cat-form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 14px;font-size:15px}
+  .cat-form input:focus{outline:2px solid var(--accent);outline-offset:0}
+  .cat-form .btn{padding:10px 16px}
+  .cat-gate{padding:12px 14px 16px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:14px;color:var(--muted)}
+  .cat-gate .btn{justify-self:start}
+  body.has-mp .cat-peek{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+  body.has-mp .cat-win{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  @media (max-width:600px){
+    .cat-peek{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+    .cat-win{right:8px;left:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+    .cat-box{max-height:calc(100vh - 110px)}
+  }
+  @media (prefers-reduced-motion:reduce){.cat-peek .cat-svg,.cat-eyes{animation:none}.cat-win,.cat-sit{transition:none}}
+  @media print{#cat{display:none}}
