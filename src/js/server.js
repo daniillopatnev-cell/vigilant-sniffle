@@ -2,7 +2,7 @@
    СВОЙ СЕРВЕР (Cloudflare): аккаунт, облачное сохранение и ИИ через /api
    Если сайт открыт не с нашего сервера (claude.ai, GitHub Pages, файл), этот модуль молчит.
    ===================================================================== */
-Object.assign(T.ru,{signIn:"Войти",acctTitleIn:"Вход в Folio",acctTitleUp:"Новый аккаунт",acctEye:"Аккаунт",acctEmail:"Почта",acctPass:"Пароль",acctPassHint:"не меньше 8 символов",
+Object.assign(T.ru,{chatSignIn:"Войди в аккаунт (это бесплатно) — и спрашивай ИИ о мастере что угодно: о жизни, работах, эпохе.",signIn:"Войти",acctTitleIn:"Вход в Folio",acctTitleUp:"Новый аккаунт",acctEye:"Аккаунт",acctEmail:"Почта",acctPass:"Пароль",acctPassHint:"не меньше 8 символов",
   acctInvite:"Код приглашения",acctDoIn:"Войти",acctDoUp:"Создать аккаунт",acctToUp:"Нет аккаунта? Зарегистрироваться",acctToIn:"Уже есть аккаунт? Войти",
   acctOut:"Выйти",acctAs:"Ты вошёл как",acctNote:"Коллекция, нотатки и чаты с ИИ хранятся в аккаунте и открываются с любого устройства.",acctBusy:"Минутку…",
   e_exists:"Эта почта уже зарегистрирована — попробуй войти.",e_bad:"Неверная почта или пароль.",e_invite:"Неверный код приглашения.",e_email:"Проверь адрес почты.",
@@ -11,7 +11,7 @@ Object.assign(T.ru,{signIn:"Войти",acctTitleIn:"Вход в Folio",acctTitl
   bSignInNoAI:"Войди или создай аккаунт (кнопка «Войти» вверху), чтобы коллекция, заметки и прогресс хранились в облаке и открывались с любого устройства.",
   tLimit:"На сегодня лимит запросов к ИИ исчерпан — продолжим завтра.",tLogin:"Войди в аккаунт, чтобы пользоваться ИИ.",tSynced:"Коллекция обновлена: были изменения на другом устройстве.",
   tSignedIn:"Готово! Коллекция теперь хранится в аккаунте."});
-Object.assign(T.uk,{signIn:"Увійти",acctTitleIn:"Вхід у Folio",acctTitleUp:"Новий акаунт",acctEye:"Акаунт",acctEmail:"Пошта",acctPass:"Пароль",acctPassHint:"не менше 8 символів",
+Object.assign(T.uk,{chatSignIn:"Увійди в акаунт (це безкоштовно) — і питай ШІ про майстра що завгодно: про життя, роботи, епоху.",signIn:"Увійти",acctTitleIn:"Вхід у Folio",acctTitleUp:"Новий акаунт",acctEye:"Акаунт",acctEmail:"Пошта",acctPass:"Пароль",acctPassHint:"не менше 8 символів",
   acctInvite:"Код запрошення",acctDoIn:"Увійти",acctDoUp:"Створити акаунт",acctToUp:"Немає акаунта? Зареєструватися",acctToIn:"Вже є акаунт? Увійти",
   acctOut:"Вийти",acctAs:"Ти ввійшов як",acctNote:"Колекція, нотатки й чати з ШІ зберігаються в акаунті та відкриваються з будь-якого пристрою.",acctBusy:"Хвилинку…",
   e_exists:"Ця пошта вже зареєстрована — спробуй увійти.",e_bad:"Неправильна пошта або пароль.",e_invite:"Неправильний код запрошення.",e_email:"Перевір адресу пошти.",
@@ -20,7 +20,7 @@ Object.assign(T.uk,{signIn:"Увійти",acctTitleIn:"Вхід у Folio",acctTi
   bSignInNoAI:"Увійди або створи акаунт (кнопка «Увійти» вгорі), щоб колекція, нотатки й прогрес зберігалися в хмарі та відкривалися з будь-якого пристрою.",
   tLimit:"На сьогодні ліміт запитів до ШІ вичерпано — продовжимо завтра.",tLogin:"Увійди в акаунт, щоб користуватися ШІ.",tSynced:"Колекцію оновлено: були зміни на іншому пристрої.",
   tSignedIn:"Готово! Колекція тепер зберігається в акаунті."});
-Object.assign(T.en,{signIn:"Sign in",acctTitleIn:"Sign in to Folio",acctTitleUp:"New account",acctEye:"Account",acctEmail:"Email",acctPass:"Password",acctPassHint:"at least 8 characters",
+Object.assign(T.en,{chatSignIn:"Sign in (it’s free) and ask the AI anything about this master: life, works, era.",signIn:"Sign in",acctTitleIn:"Sign in to Folio",acctTitleUp:"New account",acctEye:"Account",acctEmail:"Email",acctPass:"Password",acctPassHint:"at least 8 characters",
   acctInvite:"Invite code",acctDoIn:"Sign in",acctDoUp:"Create account",acctToUp:"No account yet? Sign up",acctToIn:"Already have an account? Sign in",
   acctOut:"Sign out",acctAs:"Signed in as",acctNote:"Your collection, notes and AI chats are stored in your account and open on any device.",acctBusy:"One moment…",
   e_exists:"This email is already registered — try signing in.",e_bad:"Wrong email or password.",e_invite:"Wrong invite code.",e_email:"Check the email address.",

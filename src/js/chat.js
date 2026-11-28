@@ -21,7 +21,9 @@ function msgHTML(m,k){
     <div class="msg-tools"><button type="button" data-action="chat-note" data-k="${k}" ${m.noted?"disabled":""}>${m.noted?t("inNotes"):t("toNotes")}</button></div></div>`;
 }
 function chatHTML(p,i){
-  if(!sample) return `<div class="chat"><p class="chat-intro">${t("chatNoAI")}</p></div>`;
+  if(!sample) return SERVER?.ai&&!ACCOUNT
+    ? `<div class="chat"><p class="chat-intro">${t("chatSignIn")}</p><button class="btn" type="button" data-action="acct" style="align-self:flex-start">${t("signIn")}</button></div>`
+    : `<div class="chat"><p class="chat-intro">${t("chatNoAI")}</p></div>`;
   const msgs=p.chat||[], busy=chatBusy.get(p.id), err=chatErr[p.id];
   return `<div class="chat" id="chatBox">
     <p class="chat-intro">${esc(t("chatIntro",i.name))}</p>
