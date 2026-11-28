@@ -4164,9 +4164,13 @@ function catParse(raw){
     try{const o=parseLooseJSON(text); if(o?.text){text=String(o.text); if(Array.isArray(o.images)) pics=o.images.map(x=>({id:x.id,wiki:x.wiki,caption:x.caption}))}}catch{}
     if(/^\s*\{/.test(text)){const m=text.match(/"text"?\s*:?\s*"?([\s\S]*?)"\s*,\s*"images"/); if(m) text=m[1].replace(/\\n/g,"\n").replace(/\\"/g,'"')}
   }
-  text=text.replace(/\[\[\s*pic\s*:\s*([^|\]]*)\|([^|\]]*)\|([^\]]*)\]\]/gi,(_,id,wiki,cap)=>{pics.push({id:id.trim()==="-"?"":id.trim(),wiki:wiki.trim(),caption:cap.trim()});return ""});
-  text=text.replace(/\[\[[^\]]*$/,"").replace(/\n{3,}/g,"\n\n").trim();
-  return {text,pics:pics.slice(0,4)};
+  // картинка встаёт туда, где кот её упомянул: на её месте в тексте — метка ⟦P0⟧, ⟦P1⟧…
+  text=text.replace(/\[\[\s*pic\s*:\s*([^|\]]*)\|([^|\]]*)\|([^\]]*)\]\]/gi,(_,id,wiki,cap)=>{
+    if(pics.length>=4) return "";
+    pics.push({id:id.trim()==="-"?"":id.trim(),wiki:wiki.trim(),caption:cap.trim()}); return `\n⟦P${pics.length-1}⟧\n`});
+  if(pics.length&&!/⟦P/.test(text)) text+=pics.map((_,k)=>`\n⟦P${k}⟧`).join("");      // картинки из JSON — в конец
+  text=text.replace(/\[\[[^\]]*$/,"").replace(/^[ \t]*[-–•][ \t]*(?=⟦P)/gm,"").replace(/^[ \t]*[-–•][ \t]*$/gm,"").replace(/\n{3,}/g,"\n\n").trim();
+  return {text,pics};
 }
 // картинка для примера: своя копия или иллюстрация статьи Википедии
 async function catImage(it,art){
@@ -4190,8 +4194,15 @@ async function catImage(it,art){
 function catMsgs(){
   const m=S.cat||[];
   const hello=`<div class="cat-msg a"><p>${esc(t("catHello"))}</p></div>`;
-  const body=m.map(x=>x.r==="u"?`<div class="cat-msg u">${esc(x.c)}</div>`
-    :`<div class="cat-msg a">${mdLite(x.c)}${x.imgs?.length?`<div class="cat-imgs">${x.imgs.map(g=>`<figure><a href="${esc(g.link||g.src)}" target="_blank" rel="noopener"><img src="${esc(g.src)}" alt="${esc(g.cap)}" loading="lazy"></a><figcaption>${esc(g.cap)}</figcaption></figure>`).join("")}</div>`:""}</div>`).join("");
+  const fig=g=>`<figure><a href="${esc(g.link||g.src)}" target="_blank" rel="noopener"><img src="${esc(g.src)}" alt="${esc(g.cap)}" loading="lazy"></a><figcaption>${esc(g.cap)}</figcaption></figure>`;
+  const answer=x=>{
+    const parts=String(x.c).split(/⟦P(\d+)⟧/); let html="", group=[];
+    const flush=()=>{if(group.length){html+=`<div class="cat-imgs">${group.map(fig).join("")}</div>`; group=[]}};
+    parts.forEach((seg,k)=>{if(k%2){const g=x.imgs?.[+seg]; if(g) group.push(g)} else if(seg.trim()){flush(); html+=mdLite(seg.trim())}});
+    if(parts.length===1&&x.imgs?.length) group.push(...x.imgs.filter(Boolean));   // старые ответы — картинки в конце
+    flush(); return html;
+  };
+  const body=m.map(x=>x.r==="u"?`<div class="cat-msg u">${esc(x.c)}</div>`:`<div class="cat-msg a">${answer(x)}</div>`).join("");
   const busy=catBusy?`<div class="cat-msg a busy" id="catLive"><span>${t("catThink")}</span><i></i><i></i><i></i></div>`:"";
   const err=catErr?`<div class="cat-msg a err">${esc(catErr)}</div>`:"";
   return hello+body+busy+err;
@@ -4224,17 +4235,17 @@ async function catAsk(q){
   S.cat=[...(S.cat||[]),{r:"u",c:q,t:Date.now()}].slice(-30); save();
   catBusy=true; catErr=""; renderCat();
   try{
-    const hist=S.cat.slice(-10).map(m=>({role:m.r==="u"?"user":"assistant",content:m.c}));
+    const hist=S.cat.slice(-10).map(m=>({role:m.r==="u"?"user":"assistant",content:m.c.replace(/⟦P\d+⟧/g,"").trim()}));
     while(hist.length&&hist[0].role!=="user") hist.shift();
     hist[0]={role:"user",content:catPrompt()+"\n\nQuestion: "+hist[0].content};
     const r=await sample(hist,{modelTier:"default",cache:false,onText:({text})=>{
       const el=document.getElementById("catLive"); if(!el) return;
-      const tx=catParse(text).text; if(tx&&!/^\s*[{\[]/.test(text)){el.classList.remove("busy");el.innerHTML=mdLite(tx);const ms=document.getElementById("catMsgs"); if(ms) ms.scrollTop=ms.scrollHeight}
+      const tx=catParse(text).text.replace(/⟦P\d+⟧/g,""); if(tx&&!/^\s*[{\[]/.test(text)){el.classList.remove("busy");el.innerHTML=mdLite(tx);const ms=document.getElementById("catMsgs"); if(ms) ms.scrollTop=ms.scrollHeight}
     }});
     const {text,pics}=catParse(r?.text);
     const art=catLocalArt();
-    const imgs=(await Promise.all(pics.map(it=>catImage(it,art)))).filter(Boolean);
-    if(text) S.cat=[...S.cat,{r:"a",c:text,imgs,t:Date.now()}].slice(-30); else catErr=t("tFail");
+    const imgs=await Promise.all(pics.map(it=>catImage(it,art)));     // по порядку меток; не нашлась — null
+    if(text.replace(/⟦P\d+⟧/g,"").trim()) S.cat=[...S.cat,{r:"a",c:text,imgs,t:Date.now()}].slice(-30); else catErr=t("tFail");
     save();
   }catch(e){catErr=aiErr(e)}
   finally{catBusy=false; if(catOpen) renderCat(true)}
