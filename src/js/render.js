@@ -54,6 +54,12 @@ function worksBody(p,i){
     <div class="wtile" style="--c:${WTONES[k%WTONES.length]}"><span class="wy">${esc(y)}</span><span class="wt">${esc(tt)}</span><span class="wc" title="${esc(t("noImagesNote"))}">©</span></div>
     <div class="wbody">${w?.to?`<p class="to">${esc(w.to)}</p>`:""}${n?`<p class="n">${esc(n)}</p>`:""}${viewLinks(p,i,k,w?.to||tt)}</div></article>`}).join("")}</div>`;
   if(g.length){
+    // у Фриды Кало в галерее — свободные картины, а остальные её работы ещё под авторским правом: карточками со ссылками
+    if(p.id==="kahlo"){
+      const have=new Set(g.map(w=>loc(w.t)));
+      const rest=all.filter(({w})=>!have.has(wk(w)[1]));
+      return galleryHTML(p.id)+(rest.length?`<h4 class="flabel more-works">${t("moreWorks")}</h4>${cards(rest)}`:"")+`<p class="gal-note" style="margin-top:12px">${t("kahloNote")}</p>`;
+    }
     const rest=GALLERY[p.id]?[]:all.filter(({w})=>!(w&&!Array.isArray(w)&&shown.has(w.img)));
     return galleryHTML(p.id)+(rest.length?`<h4 class="flabel more-works">${t("moreWorks")}</h4>${list(rest)}`:"");
   }
@@ -229,7 +235,7 @@ function pageView(){
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
+    ${section(num(),t("bio"),"bio",p,`<div class="bio">${(p.custom?wbCleanBio(i.bio):i.bio).map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
     ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,worksBody(p,i))}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>

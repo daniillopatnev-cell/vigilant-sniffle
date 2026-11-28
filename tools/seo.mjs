@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync
 import { join, dirname } from "node:path";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
+import { wbCleanBio } from "../src/lib/wikibuild.js";
 
 const LANGS = ["ru", "uk", "en"];
 const DISCS = ["art", "lit", "music"];
@@ -148,7 +149,9 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 
   // --- страницы мастеров
   for (const m of all) for (const l of LANGS) {
-    const p = m.pages[l]; if (!p?.bio?.length) continue;
+    const p0 = m.pages[l]; if (!p0?.bio?.length) continue;
+    // текст статьи без «энциклопедических» скобок в начале (даты и места рождения, оригинальное написание, ударения)
+    const p = m.builtin ? p0 : { ...p0, bio: wbCleanBio(p0.bio) };
     const T = L[l], path = url(m, l);
     const alternates = [...LANGS.filter((x) => m.pages[x]?.bio?.length).map((x) => [x, url(m, x)]), ["x-default", url(m, m.pages.en ? "en" : l)]];
     const portrait = m.builtin ? m.portrait : thumb(p.image, 330);

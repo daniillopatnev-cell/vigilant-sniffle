@@ -71,7 +71,7 @@ function editDist(a,b,max){
 // насколько имя похоже на запрос: 0 — почти точно; Infinity — не похоже
 function fuzzyScore(query,names){
   const qs=skel(query); if(!qs.length) return Infinity;
-  const qq=qs.join(" "), max=qq.length<5?1:qq.length<9?2:3, first=new Set([qq[0],qq[1]]);
+  const qq=qs.join(" "), max=qq.length<6?1:qq.length<10?2:3, first=new Set([qq[0],qq[1]]);   // короткий запрос — меньше «похожих», меньше шума
   let best=Infinity;
   for(const n of names){ const ws=skel(n);
     for(let i=0;i<ws.length;i++){ if(!first.has(ws[i][0])&&!first.has(ws[i][1])) continue;   // быстрый отсев: другое начало слова
