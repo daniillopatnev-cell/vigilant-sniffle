@@ -58,6 +58,16 @@ git pull
 npm run deploy
 ```
 
+### Автоматически (GitHub Actions)
+
+Файл `.github/workflows/deploy.yml` публикует сайт сам после каждого изменения в ветке `main`.
+Один раз добавь в GitHub → репозиторий → Settings → Secrets and variables → Actions → New repository secret:
+
+- `CLOUDFLARE_API_TOKEN` — токен Cloudflare (шаблон «Edit Cloudflare Workers» + право D1 → Edit);
+- `CLOUDFLARE_ACCOUNT_ID` — `b679afe3a440aec857542cde2fd90ce8`.
+
+Ход публикации виден во вкладке Actions; там же кнопка Run workflow, чтобы запустить вручную.
+
 ## Настройки
 
 Все в файле `wrangler.toml`, раздел `[vars]`; после изменения — `npm run deploy`.
