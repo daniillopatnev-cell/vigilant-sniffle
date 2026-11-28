@@ -6,7 +6,7 @@ const LOCALE={ru:"ru-RU",uk:"uk-UA",en:"en-GB"};
 const LN={ru:"на русском языке",uk:"українською мовою",en:"in English"};
 const T={
 ru:{
-  tagline:"атлас мастеров", navHome:"Коллекция", navHistory:"Моя история", theme:"Сменить тему", langLabel:"Язык",
+  tagline:"культурный атлас", navHome:"Коллекция", navHistory:"Моя история", theme:"Сменить тему", langLabel:"Язык",
   eyebrow:"Личный атлас · художники, писатели, композиторы", h1a:"Изучай мастеров", h1b:"по одному.",
   statPages:"страниц", statDone:"изучено", statDays:"дней с атласом",
   collection:"Моя коллекция", all:"Все", disc_art:"Живопись", disc_lit:"Литература", disc_music:"Музыка",
@@ -51,7 +51,7 @@ ru:{
   defaultWhy:"Новое имя для твоей коллекции — расширим кругозор."
 },
 uk:{
-  tagline:"атлас майстрів", navHome:"Колекція", navHistory:"Моя історія", theme:"Змінити тему", langLabel:"Мова",
+  tagline:"культурний атлас", navHome:"Колекція", navHistory:"Моя історія", theme:"Змінити тему", langLabel:"Мова",
   eyebrow:"Особистий атлас · художники, письменники, композитори", h1a:"Вивчай майстрів", h1b:"по одному.",
   statPages:"сторінок", statDone:"вивчено", statDays:"днів з атласом",
   collection:"Моя колекція", all:"Усі", disc_art:"Живопис", disc_lit:"Література", disc_music:"Музика",
@@ -96,7 +96,7 @@ uk:{
   defaultWhy:"Нове ім’я для твоєї колекції — розширимо кругозір."
 },
 en:{
-  tagline:"atlas of masters", navHome:"Collection", navHistory:"My history", theme:"Switch theme", langLabel:"Language",
+  tagline:"cultural atlas", navHome:"Collection", navHistory:"My history", theme:"Switch theme", langLabel:"Language",
   eyebrow:"Personal atlas · painters, writers, composers", h1a:"Study the masters", h1b:"one at a time.",
   statPages:"pages", statDone:"studied", statDays:"days with Folio",
   collection:"My collection", all:"All", disc_art:"Painting", disc_lit:"Literature", disc_music:"Music",

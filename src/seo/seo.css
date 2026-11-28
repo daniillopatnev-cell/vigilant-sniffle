@@ -9,8 +9,15 @@ a:hover{color:var(--accent)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .top{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);z-index:2}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
-.logo{font-family:var(--serif);font-size:26px;font-weight:600;text-decoration:none}
-.logo i{color:var(--accent)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.lmark{width:47px;height:40px;flex:none;--m-col:var(--ink);--m-cut:var(--paper);--m-vinyl:#1B1814;--m-groove:rgba(241,235,223,.16)}
+@media (prefers-color-scheme:dark){.lmark{--m-vinyl:#2A2520;--m-groove:rgba(241,235,223,.2)}}
+.lword{display:flex;flex-direction:column;line-height:1}
+.lname{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:.9}
+.li{position:relative}
+.li::after{content:"";position:absolute;left:50%;top:.265em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:#D9533A}
+.logo small{font-size:9.5px;color:var(--muted);letter-spacing:.26em;text-transform:uppercase;font-weight:500;margin-top:4px}
+@media(max-width:600px){.logo small{display:none}}
 .top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .crumbs{font-size:14px;color:var(--muted);margin:22px 0 6px}
 h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,7vw,76px);line-height:.95;letter-spacing:-.02em;margin:6px 0 10px}

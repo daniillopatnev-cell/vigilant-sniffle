@@ -171,7 +171,7 @@ function homeView(){
             <span class="disc">${t("disc_"+i.disc)}</span>
             <span class="name">${esc(i.name)}</span>
             <span class="meta">${hasContent(p)?esc(i.years)+(i.movement?" · ":"")+termButton(i,"span"):esc(busy?t("aiBuilding"):t("draft"))}</span>
-            <span class="prog"><span class="track"><span class="fill" style="width:${v}%"></span></span>${v}%</span>
+            <span class="prog${v===100?" done":""}" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t("progress"))}"><span class="pbar"><span class="pfill" style="width:${v}%"></span></span>${v===100?`<b>✓ ${t("studiedMark")}</b>`:`${v}%`}</span>
           </div>
         </div>`}).join("")}
       </div>
@@ -205,7 +205,7 @@ function pageView(){
     <span class="eyebrow">${t("disc_"+i.disc)}${i.country?" · "+esc(i.country):""}${i.years?" · "+esc(i.years):""}</span>
     <div class="mtop">${portraitFig(p.id,i)}<div><div class="name">${esc(i.name)}</div>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div></div>
     ${cover(p)}
-    <div class="actions"><span class="progress-pill">${t("progress")}: <b style="color:var(--ink)">${v}%</b> · ${t("added")} ${fmt(p.addedAt)}</span>
+    <div class="actions"><span class="progress-pill"><span class="prog inline${v===100?" done":""}"><span class="pbar"><span class="pfill" style="width:${v}%"></span></span>${v===100?`<b>✓ ${t("studiedMark")}</b>`:`<b style="color:var(--ink)">${v}%</b>`}</span> · ${t("added")} ${fmt(p.addedAt)}</span>
       ${confirmRemove?`<span class="confirm">${t("removeAsk")} <button class="btn btn-ink" data-action="remove-yes">${t("removeYes")}</button><button class="btn btn-line" data-action="remove-no">${t("cancel")}</button></span>`
         :`<button class="btn btn-line" data-action="remove">${t("remove")}</button>`}</div>
   </section>`;

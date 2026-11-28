@@ -15,7 +15,7 @@ import vm from "node:vm";
 const LANGS = ["ru", "uk", "en"];
 const DISCS = ["art", "lit", "music"];
 const L = {
-  ru: { locale: "ru_RU", disc: { art: "Живопись", lit: "Литература", music: "Музыка" }, who: { art: "художники", lit: "писатели", music: "композиторы" },
+  ru: { tagline: "культурный атлас", locale: "ru_RU", disc: { art: "Живопись", lit: "Литература", music: "Музыка" }, who: { art: "художники", lit: "писатели", music: "композиторы" },
     title: (n) => `${n} — биография, произведения, факты`, bio: "Биография", works: { art: "Главные работы", lit: "Главные произведения", music: "Главные сочинения" },
     facts: "Факты", related: (g) => `Ещё в направлении «${g}»`, relatedDisc: (d) => `Ещё: ${d.toLowerCase()}`, cta: "Изучать в Folio →",
     ctaSub: "Добавь мастера в свою коллекцию: заметки, прогресс, галерея, вопросы ИИ.", catalog: "Каталог мастеров",
@@ -24,7 +24,7 @@ const L = {
     hubTitle: "Каталог мастеров: художники, писатели и композиторы", hubH1: "Каталог мастеров",
     hubIntro: (n) => `Folio — личный атлас мастеров: изучай по одному художнику, писателю или композитору за раз. Здесь собраны страницы ${n.toLocaleString("ru")} мастеров — с биографией, главными работами и фактами из Википедии и Wikidata.`,
     discTitle: (d, n) => `${d}: ${n} мастеров — биографии и работы`, foot: "Folio — личный атлас мастеров. Учись по одному мастеру за раз.", langName: "Русский" },
-  uk: { locale: "uk_UA", disc: { art: "Живопис", lit: "Література", music: "Музика" }, who: { art: "художники", lit: "письменники", music: "композитори" },
+  uk: { tagline: "культурний атлас", locale: "uk_UA", disc: { art: "Живопис", lit: "Література", music: "Музика" }, who: { art: "художники", lit: "письменники", music: "композитори" },
     title: (n) => `${n} — біографія, твори, факти`, bio: "Біографія", works: { art: "Головні роботи", lit: "Головні твори", music: "Головні твори" },
     facts: "Факти", related: (g) => `Ще в напрямі «${g}»`, relatedDisc: (d) => `Ще: ${d.toLowerCase()}`, cta: "Вивчати у Folio →",
     ctaSub: "Додай майстра до своєї колекції: нотатки, прогрес, галерея, запитання ШІ.", catalog: "Каталог майстрів",
@@ -33,7 +33,7 @@ const L = {
     hubTitle: "Каталог майстрів: художники, письменники й композитори", hubH1: "Каталог майстрів",
     hubIntro: (n) => `Folio — особистий атлас майстрів: вивчай по одному художнику, письменнику чи композитору за раз. Тут зібрано сторінки ${n.toLocaleString("uk")} майстрів — з біографією, головними роботами й фактами з Вікіпедії та Wikidata.`,
     discTitle: (d, n) => `${d}: ${n} майстрів — біографії та роботи`, foot: "Folio — особистий атлас майстрів. Вчися по одному майстру за раз.", langName: "Українська" },
-  en: { locale: "en_US", disc: { art: "Painting", lit: "Literature", music: "Music" }, who: { art: "painters", lit: "writers", music: "composers" },
+  en: { tagline: "cultural atlas", locale: "en_US", disc: { art: "Painting", lit: "Literature", music: "Music" }, who: { art: "painters", lit: "writers", music: "composers" },
     title: (n) => `${n} — biography, works and facts`, bio: "Biography", works: { art: "Major works", lit: "Major works", music: "Major compositions" },
     facts: "Facts", related: (g) => `More ${g}`, relatedDisc: (d) => `More: ${d.toLowerCase()}`, cta: "Study in Folio →",
     ctaSub: "Add this master to your collection: notes, progress, gallery, questions to the AI.", catalog: "Catalogue of masters",
@@ -71,6 +71,7 @@ function loadBuiltins(root) {
 }
 
 export function buildSeo(root, out, siteUrl = "") {
+  const MARK = readFileSync(join(root, "src", "brand", "mark.svg"), "utf8").replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/\n\s*/g, "");
   const site = siteUrl.replace(/\/$/, "");
   const abs = (p) => site + p;
   const { M, TERMS, GENRES, CATALOG, PORTRAITS, GALLERY } = loadBuiltins(root);
@@ -129,12 +130,14 @@ export function buildSeo(root, out, siteUrl = "") {
 ${(alternates || []).map(([al, p]) => `<link rel="alternate" hreflang="${al}" href="${abs(p)}">`).join("\n")}
 <meta property="og:type" content="${og.type || "website"}"><meta property="og:site_name" content="Folio"><meta property="og:locale" content="${L[l].locale}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${abs(path)}">
-${og.image ? `<meta property="og:image" content="${esc(og.image)}"><meta name="twitter:card" content="summary_large_image">` : ""}
+<meta property="og:image" content="${esc(og.image || abs("/img/brand/og.png"))}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/seo.css">
+<link rel="icon" type="image/svg+xml" href="/img/brand/favicon.svg"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1B1814">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}
 </head><body>
-<header class="top"><div class="wrap"><a class="logo" href="/?lang=${l}">Folio<i>.</i></a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fmark" viewBox="0 0 104 88">${MARK}</symbol></svg>
+<header class="top"><div class="wrap"><a class="logo" href="/?lang=${l}" aria-label="Folio"><svg class="lmark" viewBox="0 0 104 88" aria-hidden="true"><use href="#fmark"/></svg><span class="lword"><span class="lname">Fol<span class="li">i</span>o</span><small>${L[l].tagline}</small></span></a>
 <nav><a href="/${l}/">${L[l].catalog}</a>${(alternates || []).filter(([al]) => al !== "x-default" && al !== l).map(([al, p]) => `<a href="${p}" hreflang="${al}" lang="${al}">${L[al].langName}</a>`).join("")}</nav></div></header>
 <main class="wrap">${body}</main>
 <footer class="wrap foot"><p>${L[l].foot} <a href="/?lang=${l}">${L[l].app}</a></p><p>${L[l].src}</p></footer>

@@ -1,9 +1,16 @@
   /* header */
   header{border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5}
   .bar{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:8px 12px;flex-wrap:wrap;padding-block:10px}
-  .logo{font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
-  .logo i{color:var(--accent);font-style:italic}
-  .logo small{font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+  /* логотип: колонна на фоне пластинки + «Folio» с красной точкой над i */
+  .logo{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--ink);border-radius:10px}
+  .lmark{width:47px;height:40px;flex:none;--m-col:var(--ink);--m-cut:var(--paper);--m-vinyl:#1B1814;--m-groove:rgba(241,235,223,.16)}
+  :root[data-theme="dark"] .lmark{--m-vinyl:#2A2520;--m-groove:rgba(241,235,223,.2)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lmark{--m-vinyl:#2A2520;--m-groove:rgba(241,235,223,.2)}}
+  .lword{display:flex;flex-direction:column;line-height:1}
+  .lname{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:.9}
+  .li{position:relative}
+  .li::after{content:"";position:absolute;left:50%;top:.265em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:#D9533A}
+  .logo small{font-family:var(--sans);font-size:9.5px;color:var(--muted);letter-spacing:.26em;text-transform:uppercase;font-weight:500;margin-top:4px}
   .right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   nav{display:flex;gap:4px}
   nav button{padding:7px 12px;border-radius:999px;font-size:14px;color:var(--muted)}

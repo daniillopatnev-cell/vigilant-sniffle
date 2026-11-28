@@ -41,11 +41,18 @@
   .card .name{font-family:var(--serif);font-size:25px;font-weight:600;line-height:1.05;overflow-wrap:anywhere}
   .card .meta{font-size:13px;color:var(--muted)}
   .prog{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .prog .track{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
-  .prog .fill{height:100%;background:var(--accent);border-radius:4px}
+  /* шкала изучения (классы pbar/pfill — не путать с .track музыкального плеера) */
+  .prog .pbar{flex:1;display:block;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+  .prog .pfill{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,#E9A23B),var(--accent));transition:width .5s cubic-bezier(.22,.61,.36,1)}
+  .prog.done .pfill{background:linear-gradient(90deg,#3F7D5A,#5E9E6E)}
+  .prog.done b{color:#3F7D5A;font-weight:600;white-space:nowrap}
+  :root[data-theme="dark"] .prog.done b{color:#7CC093}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prog.done b{color:#7CC093}}
   .add{border:1.5px dashed var(--muted);background:transparent;align-items:center;justify-content:center;min-height:200px;gap:10px;color:var(--ink);padding:16px;text-align:center}
   .add .plus{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:26px;line-height:1}
   .add strong{font-family:var(--serif);font-size:22px;font-weight:600}
   .add span{font-size:12px;color:var(--muted)}
   .empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
 
+  .progress-pill{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .prog.inline{margin:0;padding:0;width:180px;font-size:13px}

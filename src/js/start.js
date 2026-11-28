@@ -11,6 +11,8 @@ function starter(){
 }
 // язык из адреса (?lang=uk) — со страниц мастеров в поиске Google
 {const l=new URLSearchParams(location.search).get("lang"); if(LANGS[l]&&l!==LANG){LANG=l;try{localStorage.setItem("folio-lang",l)}catch{}}}
+// установка как приложения и работа без сети — на своём сайте
+if(!isClaude&&location.protocol==="https:"&&"serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 // каталог мастеров — отдельные страницы сайта; на claude.ai и при открытии файла их нет
 if(isClaude||!/^https?:$/.test(location.protocol)) document.getElementById("sitefoot")?.remove();
 render();

@@ -187,6 +187,7 @@ document.addEventListener("click",async e=>{
   else if(a==="remove-yes"){const p=S.pages.find(x=>x.id===current);const n=p?info(p).name:"";S.pages=S.pages.filter(x=>x.id!==current);if(p)log("removed",{name:n});confirmRemove=false;save();view="home";render();toast(t("tRemoved"))}
 });
 document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('.logo[role="link"]')){e.preventDefault();e.target.click();return}
   if(RD){
     if(e.key==="Escape"){closeReader();e.preventDefault()}
     else if(e.key==="ArrowRight"&&!e.target.closest?.("input,textarea")){stepReader(1);e.preventDefault()}
