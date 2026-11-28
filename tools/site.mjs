@@ -50,6 +50,7 @@ writeFileSync(join(out, "_headers"), `/*
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.wikimedia.org https://*.wikipedia.org https://www.artic.edu https://*.artic.edu; media-src 'self' blob: https://*.wikimedia.org; connect-src 'self' https://*.wikipedia.org https://*.wikidata.org https://*.wikimedia.org https://*.wikisource.org; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
 `);
 // страница «не найдено» для несуществующих адресов (wrangler.toml: not_found_handling = "404-page")
 writeFileSync(join(out, "404.html"), `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

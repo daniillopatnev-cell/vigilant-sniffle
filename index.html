@@ -585,6 +585,24 @@
 
   .toast.show{pointer-events:auto}
   .toast-undo{color:var(--accent);font-weight:600;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
+  /* Конспект мастера: коротко, жизнь в датах, как узнать, запомни */
+  .study{display:flex;flex-direction:column;gap:6px;max-width:70ch}
+  .st-lead{font-family:var(--serif);font-size:23px;line-height:1.4;font-weight:500;margin-bottom:10px;text-wrap:pretty}
+  .study .flabel{margin:18px 0 8px}
+  .st-life{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);display:grid;gap:12px}
+  .st-life li{position:relative;display:grid;grid-template-columns:minmax(64px,auto) 1fr;gap:14px;padding-left:18px;line-height:1.5}
+  .st-life li::before{content:"";position:absolute;left:-6px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--accent)}
+  .st-life .y{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .st-look{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px 16px;margin-top:10px}
+  .st-look p{line-height:1.6}
+  .st-rem{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .st-rem li{position:relative;padding-left:24px;line-height:1.5}
+  .st-rem li::before{content:"✦";position:absolute;left:0;color:var(--accent)}
+  .st-busy{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:6px 0 4px}
+  .st-busy .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:stPulse 1.2s ease-in-out infinite}
+  @keyframes stPulse{50%{opacity:.25;transform:scale(.7)}}
+  .st-src{margin-top:14px}
+  @media (max-width:600px){.st-lead{font-size:20px}.st-life li{grid-template-columns:1fr;gap:2px}}
   /* читалка */
   .readlist{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
   .rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -1993,7 +2011,7 @@ function render(keepScroll){
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id); else loadStudy(p.id)}}
   if(view==="page"||view==="notes") fitNotes(app);
   syncURL();
   if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
@@ -2136,7 +2154,7 @@ function pageView(){
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
+    ${section(num(),t("bio"),"bio",p,bioBody(p,i))}
     ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,worksBody(p,i))}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
@@ -3655,6 +3673,145 @@ function wbYearNum(iso) {
   return m ? (m[1] === "-" ? -m[2] : +m[2]) : 99999;
 }
 /* =====================================================================
+   КОНСПЕКТ МАСТЕРА: биография своими словами, в учебном виде, вместо копии статьи из Википедии.
+   Википедия и Wikidata — только источник фактов. Один и тот же код работает на сервере (server/worker.js),
+   в браузере (на claude.ai конспект пишет ИИ claude.ai) и при сборке страниц для поисковиков (tools/seo.mjs).
+   Конспект: { lead, life:[{y,t}], look, remember:[…] }
+   ===================================================================== */
+const ST_LANG = { uk: "Ukrainian", ru: "Russian", en: "English" };
+const ST_LOOK = {
+  art: "how to recognise their paintings: what to look at, what is typical of their style",
+  lit: "what is worth knowing before reading them: themes, manner, where to start",
+  music: "how to listen to their music: what is typical of it, what to listen for, where to start",
+};
+
+function studyPrompt({ name, years, country, movement, disc, lang, source, facts, works }) {
+  const w = (works || []).slice(0, 10).map((x) => `${x.t}${x.y ? ` (${x.y})` : ""}`).join("; ");
+  return `You are writing a study note for Folio, an educational site where people learn about painters, writers and composers one at a time.
+
+Master: ${name}${years ? ` (${years})` : ""}${country ? `, ${country}` : ""}${movement ? `, ${movement}` : ""}.
+Source text — use it ONLY as a source of facts, never copy its sentences:
+"""
+${String(source || "").slice(0, 6000)}
+"""
+${facts?.length ? `Known facts: ${facts.join(" ")}\n` : ""}${w ? `Major works: ${w}\n` : ""}
+Write in ${ST_LANG[lang] || "English"}. Rules:
+- Use only facts present above. If something is not there, leave it out; do not invent dates, places or works.
+- Write everything in your own words, simply and vividly, for a curious reader meeting this master for the first time. No sentence may repeat the wording of the source.
+- No pronunciation marks, no foreign spellings in brackets, no references to Wikipedia.
+
+Return only a JSON object, no code fences:
+{"lead":"2–3 sentences: who this is and why they matter",
+ "life":[{"y":"year","t":"one short sentence"}],
+ "look":"2–3 sentences: ${ST_LOOK[disc] || ST_LOOK.art}",
+ "remember":["three short facts worth remembering"]}
+"life" has 4–7 key moments in chronological order; "y" is a year or a short period like "1503–1506".`;
+}
+
+// разбор ответа ИИ: JSON в кодовых скобках или с текстом вокруг тоже принимается
+function studyParse(text) {
+  const s = String(text || "").replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "");
+  try { return JSON.parse(s) } catch {}
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)) } catch {} }
+  return null;
+}
+
+const words = (s) => String(s || "").toLowerCase().normalize("NFC").match(/[\p{L}\p{N}]+/gu) || [];
+function shingles(s, n = 6) { const w = words(s), out = new Set(); for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" ")); return out; }
+const clean = (s, max) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+
+// проверка конспекта: форма, язык и что он не переписан из источника дословно. Возвращает чистый объект или null
+function studyCheck(o, source, lang) {
+  if (!o || typeof o !== "object") return null;
+  const lead = clean(o.lead, 800), look = clean(o.look, 800);
+  const life = (Array.isArray(o.life) ? o.life : []).map((x) => ({ y: clean(x?.y, 16), t: clean(x?.t, 260) })).filter((x) => x.t).slice(0, 9);
+  const remember = (Array.isArray(o.remember) ? o.remember : []).map((x) => clean(x, 240)).filter(Boolean).slice(0, 5);
+  if (lead.length < 40 || life.length < 2) return null;
+  const all = [lead, look, ...life.map((x) => x.t), ...remember].join(" ");
+  // язык: украинский без ы/э/ъ/ё, русский без і/ї/є/ґ, кириллица в основном тексте
+  const cyr = (all.match(/[А-Яа-яЁёІіЇїЄєҐґ]/g) || []).length, lat = (all.match(/[A-Za-z]/g) || []).length;
+  if (lang === "uk" && (/[ыэъё]/i.test(all) || cyr < lat * 2)) return null;
+  if (lang === "ru" && (/[іїєґ]/i.test(all) || cyr < lat * 2)) return null;
+  if (lang === "en" && cyr > lat / 5) return null;
+  // дословный пересказ: больше 15% шестисловий совпадает с источником — не годится
+  const src = shingles(source), mine = shingles(all);
+  let same = 0; for (const s of mine) if (src.has(s)) same++;
+  if (mine.size && same / mine.size > 0.15) return null;
+  return { lead, life, look, remember };
+}
+
+// короткая справка из фактов (без чужого текста) — пока конспекта нет
+const ST_WORD = {
+  uk: { art: "художник", lit: "письменник", music: "композитор", of: "Напрям" },
+  ru: { art: "художник", lit: "писатель", music: "композитор", of: "Направление" },
+  en: { art: "painter", lit: "writer", music: "composer", of: "Movement" },
+};
+function studyFallback({ name, years, country, movement, disc, lang }) {
+  const W = ST_WORD[lang] || ST_WORD.en;
+  return `${name}${years ? ` (${years})` : ""} — ${W[disc] || ""}${country ? `, ${country}` : ""}.${movement ? ` ${W.of}: ${movement}.` : ""}`;
+}
+/* =====================================================================
+   КОНСПЕКТ НА СТРАНИЦЕ МАСТЕРА — вместо копии статьи из Википедии.
+   С сервером Folio конспект берётся из общей базы (/api/study), на claude.ai его пишет ИИ claude.ai.
+   Пока конспекта нет — короткая справка из фактов и ссылка на полную биографию.
+   ===================================================================== */
+Object.assign(T.ru,{stLead:"Коротко",stLife:"Жизнь в нескольких датах",stLook_art:"Как узнать его картины",stLook_lit:"Перед тем как читать",stLook_music:"Как слушать",
+  stRemember:"Запомни",stBusy:"Folio готовит конспект — несколько секунд…",stSrc:"Конспект Folio по материалам Википедии и Wikidata",stFull:"Полная биография в Википедии",
+  stLimit:"Конспект для этого мастера ещё не готов: на сегодня лимит новых конспектов исчерпан. Загляни завтра — а пока почитай полную биографию.",stFail:"Конспект не получился.",stRetry:"Попробовать ещё раз"});
+Object.assign(T.uk,{stLead:"Коротко",stLife:"Життя в кількох датах",stLook_art:"Як упізнати його картини",stLook_lit:"Перед тим як читати",stLook_music:"Як слухати",
+  stRemember:"Запам’ятай",stBusy:"Folio готує конспект — кілька секунд…",stSrc:"Конспект Folio за матеріалами Вікіпедії та Wikidata",stFull:"Повна біографія у Вікіпедії",
+  stLimit:"Конспект для цього майстра ще не готовий: на сьогодні ліміт нових конспектів вичерпано. Зазирни завтра — а поки почитай повну біографію.",stFail:"Конспект не вдався.",stRetry:"Спробувати ще раз"});
+Object.assign(T.en,{stLead:"In short",stLife:"A life in a few dates",stLook_art:"How to recognise their paintings",stLook_lit:"Before you read",stLook_music:"How to listen",
+  stRemember:"Remember",stBusy:"Folio is writing a study note — a few seconds…",stSrc:"Folio study note based on Wikipedia and Wikidata",stFull:"Full biography on Wikipedia",
+  stLimit:"The study note for this master isn’t ready yet: today’s limit for new notes is used up. Come back tomorrow — meanwhile, read the full biography.",stFail:"The study note didn’t work out.",stRetry:"Try again"});
+
+const studyBusy=new Set(), studyErr={};
+const studyOf=p=>p.custom?.study?.[LANG]||null;
+
+function studyHTML(s,disc){
+  return `<div class="study">
+    <p class="st-lead">${esc(s.lead)}</p>
+    ${s.life?.length?`<h4 class="flabel">${t("stLife")}</h4><ol class="st-life">${s.life.map(x=>`<li><span class="y">${esc(x.y)}</span><span>${esc(x.t)}</span></li>`).join("")}</ol>`:""}
+    ${s.look?`<div class="st-look"><h4 class="flabel">${t("stLook_"+(disc||"art"))}</h4><p>${esc(s.look)}</p></div>`:""}
+    ${s.remember?.length?`<h4 class="flabel">${t("stRemember")}</h4><ul class="st-rem">${s.remember.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+  </div>`;
+}
+// раздел «Биография»: у встроенных мастеров — свой текст; у собранных из Wikidata — конспект
+function bioBody(p,i){
+  if(!p.custom) return `<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
+  const key=p.id+":"+LANG, s=studyOf(p);
+  const link=i.wiki?`<p class="gal-note st-src">${t("stSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("stFull")} ↗</a></p>`:"";
+  if(s) return studyHTML(s,i.disc)+link;
+  const fb=`<p class="st-lead">${esc(studyFallback({name:i.name,years:i.years,country:i.country,movement:i.movement,disc:i.disc,lang:LANG}))}</p>`;
+  if(studyBusy.has(key)) return `<div class="study">${fb}<p class="st-busy"><span class="dot"></span>${t("stBusy")}</p><div class="skel"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div></div>${link}`;
+  const err=studyErr[key];
+  if(err) return `<div class="study">${fb}<p class="gal-note">${t(err==="limit"?"stLimit":"stFail")}</p>${err==="limit"?"":`<button class="btn btn-line" type="button" data-action="study-retry" style="margin-top:10px">${t("stRetry")}</button>`}</div>${link}`;
+  return `<div class="study">${fb}</div>${link}`;
+}
+async function loadStudy(id){
+  const p=S.pages.find(x=>x.id===id), c=p?.custom, lang=LANG, key=id+":"+lang;
+  if(!c||c.study?.[lang]||studyBusy.has(key)||studyErr[key]) return;
+  const L=c.i18n?.[lang], q=c.wd?.q;
+  if(!L?.bio) return;
+  if(!(SERVER&&q)&&!sample) return;          // ни сервера, ни ИИ — остаётся справка и ссылка
+  studyBusy.add(key); if(view==="page"&&current===id) render(true);
+  try{
+    let s=null;
+    if(SERVER&&q){
+      const r=await fetch(`/api/study?q=${encodeURIComponent(q)}&lang=${lang}`);
+      const j=await r.json().catch(()=>({}));
+      if(r.ok) s=j.data; else studyErr[key]=j.error==="limit"?"limit":"ai";
+    }else{
+      const i=info(p), src=L.bio.join("\n\n");
+      const o=await sample.json(studyPrompt({name:i.name,years:i.years,country:i.country,movement:i.movement,disc:i.disc,lang,source:src,facts:L.facts,works:L.works}),{modelTier:"quick"});
+      s=studyCheck(o,src,lang); if(!s) studyErr[key]="ai";
+    }
+    if(s){const cur=S.pages.find(x=>x.id===id); if(cur?.custom){cur.custom.study={...(cur.custom.study||{}),[lang]:s}; save()}}
+  }catch{studyErr[key]="ai"}
+  finally{studyBusy.delete(key); if(view==="page"&&current===id) render(true)}
+}
+/* =====================================================================
    МИРОВАЯ БАЗА: тысячи мастеров из Wikidata (data/world.json, создаёт tools/fetch_world.py)
    и страницы из Википедии там, где нет ИИ (локально, GitHub Pages, Cloudflare).
    ===================================================================== */
@@ -3714,7 +3871,7 @@ async function warmLangs(){
   const lang=LANG; let n=0;
   for(const p of S.pages){
     const c=p.custom, q=c?.wd?.q; if(!q||c.i18n?.[lang]) continue;
-    const r=await packPage(q,lang); if(r&&LANG===lang&&!c.i18n?.[lang]){applyMaster(p,r,lang); n++; if(r.more&&!isClaude) setTimeout(()=>moreBio(p.id,q,c.disc,lang),400*n)}
+    const r=await packPage(q,lang); if(r&&LANG===lang&&!c.i18n?.[lang]){applyMaster(p,r,lang); n++}
   }
   if(n){save(); if(view==="home") render(true)}
 }
@@ -3769,7 +3926,7 @@ async function buildFromWiki(id,force){
     if(!r) r=await fetchMaster({q,name:c.seedName,disc,lang});
     const cur=S.pages.find(x=>x.id===id); if(!cur) return;
     // в готовой странице короткое вступление — показываем сразу, а полный текст догружаем в фоне
-    if(fromPack&&r.more&&!isClaude) setTimeout(()=>moreBio(id,q||r.q,disc,lang),50);
+    // полный текст статьи больше не догружаем: на странице — конспект своими словами (studynote.js)
     if(!r){cur.custom.err={...(cur.custom.err||{}),[lang]:t("wikiNone",c.seedName)}; save(); return}
     applyMaster(cur,r,lang); save();
     if(view!=="page"||current!==id) toast(t("tReady",r.name));
@@ -4056,7 +4213,7 @@ function editDist(a,b,max){
 // насколько имя похоже на запрос: 0 — почти точно; Infinity — не похоже
 function fuzzyScore(query,names){
   const qs=skel(query); if(!qs.length) return Infinity;
-  const qq=qs.join(" "), max=qq.length<5?1:qq.length<9?2:3, first=new Set([qq[0],qq[1]]);
+  const qq=qs.join(" "), max=qq.length<6?1:qq.length<10?2:3, first=new Set([qq[0],qq[1]]);   // короткий запрос — меньше «похожих», меньше шума
   let best=Infinity;
   for(const n of names){ const ws=skel(n);
     for(let i=0;i<ws.length;i++){ if(!first.has(ws[i][0])&&!first.has(ws[i][1])) continue;   // быстрый отсев: другое начало слова
@@ -4122,6 +4279,7 @@ document.addEventListener("click",async e=>{
   if(a==="mp-next"){stepTrack(1);return}
   if(a==="mp-close"){stopTrack();return}
   if(a==="mp-open"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render();setTimeout(()=>document.querySelector(".listen")?.scrollIntoView({behavior:"smooth",block:"center"}),50);return}
+  if(a==="study-retry"){const k=current+":"+LANG; delete studyErr[k]; loadStudy(current); return}
   if(a==="note-color"||a==="note-del"||a==="note-go"||a==="notes-filter"){noteAction(a,b);return}
   if(a==="chat-q"){chatAsk(current,b.textContent);return}
   if(a==="chat-note"){chatToNotes(+b.dataset.k);return}
