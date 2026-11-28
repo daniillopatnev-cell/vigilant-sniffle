@@ -6,3 +6,4 @@ node_modules/
 .dev.vars
 /*.png
 tools/.cache/
+data/tr/todo-*.json

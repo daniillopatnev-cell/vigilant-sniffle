@@ -5,7 +5,8 @@
    - /api/data — коллекция, нотатки и чаты пользователя;
    - /api/master — страница мастера из Wikidata и Википедии: собирается один раз и хранится в общей базе
      (без входа и без лимитов на чтение — изучать можно сколько угодно);
-   - /api/ai — запросы к Claude (ключ хранится только здесь, в секрете ANTHROPIC_API_KEY).
+   - /api/ai — ИИ: Claude, если задан секрет ANTHROPIC_API_KEY, иначе бесплатный Workers AI самого Cloudflare
+     (привязка AI в wrangler.toml; бесплатно до 10 000 «нейронов» в день на аккаунт).
 
    Пароль не приходит на сервер: браузер растягивает его (PBKDF2, 310 000 повторов) и присылает
    ключ; сервер хранит только SHA-256 от ключа с солью. Так тяжёлая работа идёт в браузере,
@@ -54,7 +55,7 @@ async function route(req, env, ctx, url) {
   }
   if (p === "/api/me" && m === "GET") {
     const user = await currentUser(req, env);
-    return json({ user: user ? { email: user.email } : null, invite: !!env.INVITE_CODE, ai: !!env.ANTHROPIC_API_KEY });
+    return json({ user: user ? { email: user.email } : null, invite: !!env.INVITE_CODE, ai: !!(env.ANTHROPIC_API_KEY || env.AI) });
   }
   if (p === "/api/master" && m === "GET") return master(req, env, ctx, url);
   if (p === "/api/register" && m === "POST") return register(req, env);
@@ -201,7 +202,7 @@ async function master(req, env, ctx, url) {
 
 /* ---------- ИИ ---------- */
 async function ai(req, env, user) {
-  if (!env.ANTHROPIC_API_KEY) return json({ error: "ai_off" }, 503);
+  if (!env.ANTHROPIC_API_KEY && !env.AI) return json({ error: "ai_off" }, 503);
   const b = await body(req);
   const msgs = Array.isArray(b.messages) ? b.messages : [];
   if (!msgs.length || msgs.length > 40 || msgs[0].role !== "user") return json({ error: "messages" }, 400);
@@ -220,6 +221,7 @@ async function ai(req, env, user) {
   if (perUser > Number(env.AI_DAILY_LIMIT || 100) || all > Number(env.AI_GLOBAL_DAILY_LIMIT || 1000)) return json({ error: "limit" }, 429);
 
   const quick = b.tier === "quick";
+  if (!env.ANTHROPIC_API_KEY) return workersAI(env, messages, quick, !!b.stream);
   const model = env.AI_MODEL || "claude-opus-5-5";
   const params = {
     model,
@@ -248,6 +250,65 @@ async function ai(req, env, user) {
     if (e instanceof Anthropic.APIError) { console.error("Anthropic", e.status, e.message); return json({ error: "ai" }, 502) }
     throw e;
   }
+}
+
+/* ---------- бесплатный ИИ Cloudflare (Workers AI), пока нет ключа Claude ----------
+   Ответ отдаётся в том же формате, что у Claude, — браузеру всё равно, кто отвечает. */
+const WAI_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
+const WAI_SYSTEM = SYSTEM + `
+Always answer in the same language as the request (Russian, Ukrainian or English). Be accurate: if you are not sure about a fact, say so instead of inventing it.`;
+
+async function workersAI(env, messages, quick, stream) {
+  const models = (env.WORKERS_AI_MODEL ? [env.WORKERS_AI_MODEL] : []).concat(WAI_MODELS);
+  const input = { messages: [{ role: "system", content: WAI_SYSTEM }, ...messages], max_tokens: quick ? 2048 : 4096, temperature: 0.4 };
+  let last;
+  for (const model of [...new Set(models)]) {
+    try {
+      const out = await env.AI.run(model, { ...input, stream });
+      if (!stream) return json({ text: waiText(out), stop: "end_turn" });
+      return new Response(toClaudeStream(out), { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store" } });
+    } catch (e) {
+      last = e;
+      console.error("Workers AI", model, e?.message || e);
+      if (/neuron|quota|daily|limit|429|4006/i.test(String(e?.message))) return json({ error: "busy" }, 503);
+    }
+  }
+  return json({ error: "ai" }, 502);
+}
+function waiText(out) {
+  if (typeof out === "string") return out;
+  const r = out?.response ?? out?.choices?.[0]?.message?.content ?? "";
+  return typeof r === "string" ? r : JSON.stringify(r);
+}
+// поток Workers AI («data: {"response":"…"}» или формат OpenAI) → события как у Claude
+function toClaudeStream(src) {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const ev = (o) => enc.encode(`event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`);
+  let buf = "";
+  return src.pipeThrough(new TransformStream({
+    start(c) {
+      c.enqueue(ev({ type: "message_start", message: { role: "assistant", content: [] } }));
+      c.enqueue(ev({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }));
+    },
+    transform(chunk, c) {
+      buf += dec.decode(chunk, { stream: true });
+      let k;
+      while ((k = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+        if (!line.startsWith("data:")) continue;
+        const d = line.slice(5).trim();
+        if (!d || d === "[DONE]") continue;
+        let o; try { o = JSON.parse(d) } catch { continue }
+        const t = o.response ?? o.choices?.[0]?.delta?.content ?? "";
+        if (typeof t === "string" && t) c.enqueue(ev({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } }));
+      }
+    },
+    flush(c) {
+      c.enqueue(ev({ type: "content_block_stop", index: 0 }));
+      c.enqueue(ev({ type: "message_delta", delta: { stop_reason: "end_turn" } }));
+      c.enqueue(ev({ type: "message_stop" }));
+    },
+  }));
 }
 
 async function bump(env, who, day) {

@@ -1,0 +1,38 @@
+# Переводит английские подписи (названия работ, описания, абзацы без перевода) на украинский и русский
+# и сохраняет словари data/tr/*.json в репозиторий. Запуск вручную: Actions → «Перевод подписей» → Run workflow.
+name: Перевод подписей
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: translate
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Модели перевода
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet ctranslate2 "transformers>=4.40,<5" sentencepiece sacremoses
+      - name: Что переводить
+        run: node tools/apply_tr.mjs --dump
+      - name: Перевод
+        run: python tools/translate.py uk ru
+      - name: Сохранить словари
+        run: |
+          node tools/apply_tr.mjs
+          git config user.name "folio-bot"
+          git config user.email "folio-bot@users.noreply.github.com"
+          git add data/tr/uk.json data/tr/ru.json data/pages
+          git commit -m "Переводы подписей (OPUS-MT)" || exit 0
+          git pull --rebase
+          git push

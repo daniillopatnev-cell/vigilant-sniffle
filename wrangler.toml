@@ -17,6 +17,10 @@ database_name = "folio"
 database_id = "1e87ab1d-d562-4142-bf38-61c16fc7d144"
 migrations_dir = "server/migrations"
 
+# бесплатный ИИ Cloudflare (Workers AI): работает, пока не задан ключ Claude (секрет ANTHROPIC_API_KEY)
+[ai]
+binding = "AI"
+
 [vars]
 AI_MODEL = "claude-opus-5-5"      # модель Claude для чата, советов и «ещё фактов» (страницы собираются из Википедии)
 AI_DAILY_LIMIT = "100"            # запросов к ИИ на одного человека в день

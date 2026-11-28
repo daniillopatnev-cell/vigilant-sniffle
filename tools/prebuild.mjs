@@ -8,6 +8,7 @@
 
    Собранное копится в tools/.cache/pages.jsonl, готовые файлы для сайта — в data/pages/.
    Сайт сначала ищет страницу там (мгновенно и без сети), и только если её нет — собирает сам. */
+import { applyAll } from "./apply_tr.mjs";
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,7 +93,7 @@ function pack(done) {
     mkdirSync(join(out, lang), { recursive: true });
     shards.forEach((s, i) => writeFileSync(join(out, lang, i + ".json"), JSON.stringify(s)));
   }
-  console.log(`Разложено: ${n} страниц -> data/pages/<язык>/<0..${SHARDS - 1}>.json`);
+  console.log(`Разложено: ${n} страниц -> data/pages/<язык>/<0..${SHARDS - 1}>.json; переведено подписей: ${applyAll()}`);
 }
 
 /* Этап 1: названия статей Википедии (ru/uk/en) для всех мастеров — большими запросами к Wikidata */
