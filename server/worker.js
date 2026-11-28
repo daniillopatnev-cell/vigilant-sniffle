@@ -278,7 +278,7 @@ async function workersAI(env, messages, quick, stream) {
 function waiText(out) {
   if (typeof out === "string") return out;
   const r = out?.response ?? out?.choices?.[0]?.message?.content ?? "";
-  return typeof r === "string" ? r : JSON.stringify(r);
+  return typeof r === "string" ? r : typeof r === "number" ? String(r) : JSON.stringify(r);
 }
 // поток Workers AI («data: {"response":"…"}» или формат OpenAI) → события как у Claude
 function toClaudeStream(src) {
@@ -299,8 +299,10 @@ function toClaudeStream(src) {
         const d = line.slice(5).trim();
         if (!d || d === "[DONE]") continue;
         let o; try { o = JSON.parse(d) } catch { continue }
-        const t = o.response ?? o.choices?.[0]?.delta?.content ?? "";
-        if (typeof t === "string" && t) c.enqueue(ev({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } }));
+        // у некоторых моделей числа приходят числом, а не строкой ({"response":1503}) — их тоже берём
+        const r = o.response ?? o.choices?.[0]?.delta?.content;
+        const t = r == null ? "" : typeof r === "string" ? r : typeof r === "number" ? String(r) : "";
+        if (t) c.enqueue(ev({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } }));
       }
     },
     flush(c) {

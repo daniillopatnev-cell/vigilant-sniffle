@@ -73,9 +73,8 @@ async function chatAsk(id,q){
 function chatToNotes(k){
   const p=S.pages.find(x=>x.id===current); const m=p?.chat?.[k]; if(!m) return;
   const q=p.chat.slice(0,k).reverse().find(x=>x.r==="u");
-  p.notes=(p.notes?p.notes.replace(/\s+$/,"")+"\n\n":"")+`— ${t("notesFrom")}${q?": "+q.c:""}\n${m.c.replace(/\*\*/g,"")}`;
-  m.noted=true; save();
-  const ta=document.getElementById("notes-"+p.id); if(ta) ta.value=p.notes;
+  m.noted=true;
+  addNote(p,{t:m.c.replace(/\*\*/g,"").trim(),q:q?.c||"",ai:1});
   renderChat(p.id); toast(t("addedNotes"));
 }
 document.addEventListener("submit",e=>{

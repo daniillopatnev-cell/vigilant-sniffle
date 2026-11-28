@@ -8,7 +8,7 @@
 <meta name="description" content="Folio — личный атлас мастеров: художники, писатели и композиторы, по одному за раз. Русский, українська, English.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* Layout: фолиант — бумажная коллекция карточек, справа ИИ-ассистент; страница мастера как глава книги; справа выезжает словарная статья о направлении */
   :root{
@@ -221,13 +221,6 @@
   .fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px}
   .fact b{font-family:var(--serif);font-size:30px;color:var(--accent);line-height:.8}
   .more{margin-top:14px}
-  textarea.notes{width:100%;min-height:120px;max-height:440px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;resize:vertical;font-size:15px;line-height:1.6;transition:height .25s ease}
-  .notes-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
-  .notes-bar .hint{margin-top:0}
-  .sizer{display:flex;gap:4px}
-  .sizer button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:16px;line-height:1;color:var(--muted)}
-  .sizer button:hover:not(:disabled){color:var(--ink);border-color:var(--ink)}
-  .sizer button:disabled{opacity:.35;cursor:default}
   .hint{font-size:12px;color:var(--muted);margin-top:6px}
   .draft{background:var(--card);border:1px dashed var(--muted);border-radius:14px;padding:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
   .draft.busy{animation:breathe 1.6s ease-in-out infinite}
@@ -492,6 +485,86 @@
   .chat-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
   .linkbtn{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
   @media(max-width:600px){.msg{max-width:96%}}
+  /* Доска заметок: пробковая доска под тёплой лампой, на ней листки разной бумаги */
+  .board{--cork:#B8915F;--cork-d:#8C6840;--frame:#6E5034;position:relative;border-radius:18px;padding:26px 22px 8px;
+    background:
+      radial-gradient(ellipse 70% 55% at 18% 0%,rgba(255,236,196,.42),transparent 70%),
+      radial-gradient(ellipse 60% 60% at 100% 100%,rgba(60,35,10,.28),transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .15 0 0 0 0 .05 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+      var(--cork);
+    box-shadow:inset 0 0 0 7px var(--frame),inset 0 0 0 8px rgba(0,0,0,.25),inset 0 10px 26px rgba(40,22,6,.45),0 18px 36px -24px rgba(40,22,6,.6)}
+  :root[data-theme="dark"] .board{--cork:#6B5236;--cork-d:#4A3824;--frame:#3A2B1C;filter:saturate(.9)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .board{--cork:#6B5236;--cork-d:#4A3824;--frame:#3A2B1C;filter:saturate(.9)}}
+
+  /* бумага */
+  .nc,.nb-new{--pp:#FBF5E6;--pink:rgba(42,36,30,.55);position:relative;color:#2A241E;background:var(--pp);border-radius:3px;
+    box-shadow:0 1px 1px rgba(40,22,6,.25),0 12px 22px -12px rgba(40,22,6,.7)}
+  .nc{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;margin:0 0 30px;padding:24px 18px 10px;transform:rotate(var(--tilt,0deg));
+    transition:transform .3s cubic-bezier(.2,.8,.3,1.2),box-shadow .3s}
+  .nc:hover,.nc:focus-within{transform:rotate(0) translateY(-3px);z-index:2;box-shadow:0 2px 2px rgba(40,22,6,.2),0 22px 34px -14px rgba(40,22,6,.75)}
+  .nc-cream{--pp:#FBF5E6;background-image:linear-gradient(90deg,transparent 30px,rgba(217,83,58,.32) 30px 31px,transparent 31px)}
+  .nc-cream .nc-t{padding-left:20px;line-height:24px;background:repeating-linear-gradient(transparent 0 23px,rgba(70,110,160,.2) 23px 24px);background-attachment:local}
+  .nc-cream .nc-q,.nc-cream .nc-foot{padding-left:20px}
+  .nc-sage{--pp:#E2E9D3}
+  .nc-rose{--pp:#F5DED4}
+  .nc-ochre{--pp:#F7E5A4}
+  .nc-sky{--pp:#DDE7EF}
+  /* загнутый уголок у цветных листков */
+  .nc:not(.nc-cream)::after{content:"";position:absolute;right:0;bottom:0;width:22px;height:22px;
+    background:linear-gradient(135deg,var(--pp) 45%,rgba(0,0,0,.13) 50%,rgba(255,255,255,.55) 56%,rgba(0,0,0,.06));border-top-left-radius:6px;
+    box-shadow:-2px -2px 4px -2px rgba(40,22,6,.25)}
+
+  /* текст: свои — «от руки», ответы ИИ — как напечатанная вырезка */
+  .nc-t,.nb-new textarea{display:block;width:100%;border:0;background:transparent;resize:none;overflow:hidden;color:inherit;
+    font-family:"Caveat",var(--serif);font-size:23px;line-height:24px;padding:0;min-height:48px}
+  .nc-t:focus,.nb-new textarea:focus{outline:none}
+  .nc-t.scroll{overflow-y:auto}
+  .nc-ai .nc-t{font-family:var(--serif);font-size:17.5px;line-height:1.45;font-weight:500}
+  .nc-cream.nc-ai .nc-t{line-height:24px}
+  .nc-q{font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;line-height:1.2;color:#6B3A26;margin:0 0 8px;padding-bottom:8px;border-bottom:1px dashed rgba(107,58,38,.35)}
+  .nc-q::before{content:"— ";opacity:.6}
+
+  .nc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;min-height:24px;font-size:11px;letter-spacing:.04em;color:var(--pink)}
+  .nc-meta b{color:#B4472F;font-weight:600}
+  .nc-tools{display:flex;gap:6px;align-items:center;opacity:0;transition:opacity .2s}
+  .nc:hover .nc-tools,.nc:focus-within .nc-tools{opacity:1}
+  @media (hover:none){.nc-tools{opacity:.8}}
+  .nc-dot{width:15px;height:15px;border-radius:50%;background:conic-gradient(#F7E5A4 0 20%,#E2E9D3 0 40%,#F5DED4 0 60%,#DDE7EF 0 80%,#FBF5E6 0);box-shadow:0 0 0 1px rgba(42,36,30,.25)}
+  .nc-del{min-width:24px;height:24px;border-radius:999px;font-size:18px;line-height:1;color:var(--pink);padding:0 6px}
+  .nc-del:hover{color:#B4472F}
+  .nc-del.armed{background:#B4472F;color:#fff;font-size:12px;font-weight:600}
+
+  /* чем прикреплено */
+  .nc-pin{position:absolute;top:-8px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;z-index:1;
+    background:radial-gradient(circle at 35% 32%,#F6A58E 0 12%,#D9533A 40%,#8E2A17 100%);box-shadow:2px 5px 5px -1px rgba(30,12,4,.5)}
+  .nc-pin::after{content:"";position:absolute;left:8px;top:15px;width:3px;height:7px;border-radius:2px;background:rgba(30,12,4,.25);transform:skewX(-20deg);filter:blur(1px)}
+  .nc-tape{position:absolute;top:-13px;left:50%;width:96px;height:27px;transform:translateX(-50%) rotate(-2.5deg);z-index:1;
+    background:repeating-linear-gradient(90deg,rgba(255,250,235,.62) 0 6px,rgba(245,236,212,.55) 6px 9px);
+    box-shadow:0 1px 3px rgba(40,22,6,.22);clip-path:polygon(3% 0,97% 4%,100% 50%,97% 100%,2% 96%,0 50%)}
+  .nc-clip{position:absolute;top:-16px;left:22px;width:13px;height:40px;border:2.5px solid #8F969D;border-radius:8px;z-index:1;box-shadow:1px 2px 2px rgba(30,12,4,.25)}
+  .nc-clip::after{content:"";position:absolute;left:2px;top:5px;width:4px;height:24px;border:2.5px solid #A4ABB1;border-top:0;border-radius:0 0 6px 6px}
+
+  /* новый листок */
+  .nb-new{padding:24px 18px 12px;margin:0 0 6px;transform:rotate(-.4deg)}
+  .nb-new textarea{min-height:72px}
+  .nb-new textarea::placeholder{color:rgba(42,36,30,.42)}
+  .nb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+  .nb-bar .hint{margin:0;font-size:11px;color:var(--pink)}
+  .nb-bar .btn{background:#2A241E;color:#FBF5E6}
+  .nb-bar .btn:hover{background:#B4472F}
+  @media (hover:none){.nb-bar .hint{visibility:hidden}}
+
+  .nb-grid{columns:2 230px;column-gap:28px;margin-top:30px}
+  .nb-empty{column-span:all;font-family:"Caveat",var(--serif);font-size:24px;line-height:1.2;color:rgba(255,246,228,.88);text-align:center;padding:8px 10px 34px;text-shadow:0 1px 2px rgba(40,22,6,.5)}
+  .nb-count{font-size:13px;color:var(--muted)}
+
+  @keyframes pinIn{0%{opacity:0;transform:translateY(-22px) rotate(-6deg) scale(.94)}70%{opacity:1;transform:translateY(2px) rotate(calc(var(--tilt) + .6deg)) scale(1.01)}100%{transform:rotate(var(--tilt))}}
+  .nc-new{animation:pinIn .55s cubic-bezier(.2,.9,.3,1.1)}
+  .nc-out{transition:opacity .25s,transform .25s;opacity:0;transform:translateY(10px) rotate(calc(var(--tilt) * 4)) scale(.92)}
+  @media (prefers-reduced-motion:reduce){.nc,.nc-new,.nc-out{animation:none;transition:none}}
+
+  .toast.show{pointer-events:auto}
+  .toast-undo{color:var(--accent);font-weight:600;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
   /* читалка */
   .readlist{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
   .rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -1323,6 +1396,10 @@ function migrate(s){
   s.history=s.history||[]; s.terms=s.terms||{}; s.seenTerms=s.seenTerms||{};
   for(const p of s.pages){
     if(p.extraFacts){p.extra={ru:p.extraFacts};delete p.extraFacts}
+    // заметки: раньше — один общий текст, теперь — отдельные листки на доске (p.board)
+    if(!Array.isArray(p.board)) p.board=[];
+    if(typeof p.notes==="string"&&p.notes.trim()){p.board.push(...splitOldNotes(p.notes,p.addedAt));}
+    if("notes" in p) delete p.notes;
     const c=p.custom;
     if(c&&!c.i18n){
       const i18n={};
@@ -1331,6 +1408,19 @@ function migrate(s){
     }
   }
   return s;
+}
+function splitOldNotes(txt,at){
+  const marks=["ru","uk","en"].map(l=>T[l]?.notesFrom).filter(Boolean);
+  const out=[]; let k=0;
+  for(const raw of txt.split(/\n{2,}(?=— )/)){
+    const b=raw.trim(); if(!b) continue;
+    const m=marks.find(x=>b.startsWith("— "+x));
+    const id=(at||Date.now()).toString(36)+"-"+(k++);
+    if(m){const nl=b.indexOf("\n"), head=nl>0?b.slice(2+m.length,nl):"", body=nl>0?b.slice(nl+1):"";
+      out.push({id,t:body.trim(),q:head.replace(/^:\s*/,"").trim(),ai:1,at:at||Date.now()});}
+    else out.push({id,t:b,at:at||Date.now()});
+  }
+  return out;
 }
 let S={pages:[],history:[]};
 try{S=JSON.parse(localStorage.getItem(KEY))||S}catch{}
@@ -1871,8 +1961,9 @@ function musicBlock(p){
 function render(keepScroll){
   renderChrome();
   const app=document.getElementById("app"), y=scrollY;
-  const ta=document.activeElement?.dataset?.action==="notes"?document.activeElement:null;
-  const sel=ta?[ta.selectionStart,ta.selectionEnd]:null;
+  // поле, в котором сейчас печатают (новая заметка или листок на доске), после перерисовки остаётся в фокусе
+  const ae=document.activeElement, ta=/^note-(new|edit)$/.test(ae?.dataset?.action||"")?ae:null;
+  const sel=ta?[ta.selectionStart,ta.selectionEnd]:null, taSel=ta?(ta.id?"#"+ta.id:`textarea[data-n="${CSS.escape(ta.dataset.n)}"]`):null, taVal=ta?.id?ta.value:null;
   if(view==="page") app.innerHTML=pageView();
   else if(view==="history") app.innerHTML=historyView();
   else if(view==="library") app.innerHTML=libraryView();
@@ -1882,7 +1973,8 @@ function render(keepScroll){
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
   if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
-  if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
+  if(view==="page") fitNotes(app);
+  if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
 }
 
 function aiCard(){
@@ -2009,11 +2101,7 @@ function pageView(){
   // номера разделов идут по порядку, раздел «Читать» есть только у писателей
   const ROMAN=["I","II","III","IV","V","VI","VII"]; let secN=0; const num=()=>ROMAN[secN++];
   const readSec=()=>{const body=textsHTML(p,i); return body?`<section class="sec" aria-labelledby="s-read"><div class="sec-label"><span class="num">${num()}</span><h3 id="s-read">${t("readSection")}</h3></div><div>${body}</div></section>`:""};
-  const notes=()=>`<section class="sec" aria-labelledby="s-notes"><div class="sec-label"><span class="num">${num()}</span><h3 id="s-notes">${t("notes")}</h3></div>
-    <div><textarea class="notes" id="notes-${esc(p.id)}" data-action="notes" aria-labelledby="s-notes" placeholder="${esc(t("notesPh"))}" style="height:${noteH}px">${esc(p.notes||"")}</textarea>
-    <div class="notes-bar"><p class="hint">${t("autosave")}</p><div class="sizer">
-      <button type="button" data-action="notes-size" data-d="-1" aria-label="${t("notesSmaller")}" title="${t("notesSmaller")}" ${noteH<=NOTE_SIZES[0]?"disabled":""}>−</button>
-      <button type="button" data-action="notes-size" data-d="1" aria-label="${t("notesBigger")}" title="${t("notesBigger")}" ${noteH>=NOTE_SIZES[NOTE_SIZES.length-1]?"disabled":""}>+</button></div></div></div></section>`;
+  const notes=()=>notesSection(p,num());
   if(!i.ready){
     const busy=generating.has(p.id+":"+LANG), err=p.custom.err?.[LANG];
     const body=wikiBusy.has(p.id)?`<div class="draft busy">${t(isClaude?"buildBusy":"wikiBusy",i.name)}</div>`:busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`
@@ -3028,9 +3116,8 @@ async function chatAsk(id,q){
 function chatToNotes(k){
   const p=S.pages.find(x=>x.id===current); const m=p?.chat?.[k]; if(!m) return;
   const q=p.chat.slice(0,k).reverse().find(x=>x.r==="u");
-  p.notes=(p.notes?p.notes.replace(/\s+$/,"")+"\n\n":"")+`— ${t("notesFrom")}${q?": "+q.c:""}\n${m.c.replace(/\*\*/g,"")}`;
-  m.noted=true; save();
-  const ta=document.getElementById("notes-"+p.id); if(ta) ta.value=p.notes;
+  m.noted=true;
+  addNote(p,{t:m.c.replace(/\*\*/g,"").trim(),q:q?.c||"",ai:1});
   renderChat(p.id); toast(t("addedNotes"));
 }
 document.addEventListener("submit",e=>{
@@ -3045,29 +3132,120 @@ document.addEventListener("input",e=>{
   if(e.target.id==="askInput"){e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,160)+"px"}
 });
 
-/* ---------- размер поля заметок ---------- */
-const NOTE_SIZES=[140,220,320,440];
-let noteH=(()=>{try{const v=+localStorage.getItem("folio-notes-h");if(v>=120&&v<=440)return v}catch{}return 220})();
-function setNoteH(h){
-  noteH=Math.round(Math.max(120,Math.min(440,h)));
-  try{localStorage.setItem("folio-notes-h",String(noteH))}catch{}
-  const ta=document.querySelector("textarea.notes"); if(ta) ta.style.height=noteH+"px";
-  const [minus,plus]=document.querySelectorAll(".sizer button");
-  if(minus) minus.disabled=noteH<=NOTE_SIZES[0];
-  if(plus) plus.disabled=noteH>=NOTE_SIZES[NOTE_SIZES.length-1];
-}
-function stepNoteH(d){
-  const next=d>0?NOTE_SIZES.find(v=>v>noteH+4):[...NOTE_SIZES].reverse().find(v=>v<noteH-4);
-  if(next) setNoteH(next);
-}
-let noteDrag=false;
-document.addEventListener("pointerdown",e=>{noteDrag=!!e.target.closest?.("textarea.notes")});
-document.addEventListener("pointerup",()=>{
-  if(!noteDrag) return; noteDrag=false;
-  const ta=document.querySelector("textarea.notes");
-  if(ta&&Math.abs(ta.offsetHeight-noteH)>4) setNoteH(ta.offsetHeight);
-});
+/* =====================================================================
+   ДОСКА ЗАМЕТОК: каждая заметка — отдельный листок, приколотый к доске.
+   Свои заметки — «от руки» на бумаге с кнопкой; ответы ИИ — вырезка-карточка на скотче.
+   Хранятся в p.board: [{id, t, q?, ai?, at, c?}] (c — выбранный цвет бумаги)
+   ===================================================================== */
+Object.assign(T.ru,{notePin:"Приколоть",noteEmpty:"Здесь появятся твои заметки — каждая на отдельном листке.",noteDel:"Удалить",noteDelAsk:"Удалить?",
+  noteColor:"Другой цвет бумаги",noteAI:"из разговора с ИИ",noteCount:n=>`${n} ${n%10===1&&n%100!==11?"листок":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"листка":"листков"}`,noteKeys:"Ctrl + Enter — приколоть",noteGone:"Заметка удалена",noteUndo:"Вернуть"});
+Object.assign(T.uk,{notePin:"Приколоти",noteEmpty:"Тут з’являтимуться твої нотатки — кожна на окремому аркуші.",noteDel:"Видалити",noteDelAsk:"Видалити?",
+  noteColor:"Інший колір паперу",noteAI:"з розмови з ШІ",noteCount:n=>`${n} ${n%10===1&&n%100!==11?"аркуш":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"аркуші":"аркушів"}`,noteKeys:"Ctrl + Enter — приколоти",noteGone:"Нотатку видалено",noteUndo:"Повернути"});
+Object.assign(T.en,{notePin:"Pin it",noteEmpty:"Your notes will appear here — each on its own sheet.",noteDel:"Delete",noteDelAsk:"Delete?",
+  noteColor:"Another paper colour",noteAI:"from the AI conversation",noteCount:n=>`${n} ${n===1?"sheet":"sheets"}`,noteKeys:"Ctrl + Enter to pin",noteGone:"Note deleted",noteUndo:"Undo"});
 
+const PAPERS=["cream","sage","rose","ochre","sky"];
+const TILTS=[-1.6,.9,-.7,1.4,-1.1,.5,1.8,-.3];
+let noteFresh=null, noteDelArm=null, noteUndo=null;
+const nHash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const notePaper=n=>PAPERS[(n.c??(n.ai?3+nHash(n.id)%2:nHash(n.id)%3))%PAPERS.length];
+const noteId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function noteCard(n){
+  const h=nHash(n.id), paper=notePaper(n), tilt=TILTS[h%TILTS.length];
+  const fix=n.ai?"tape":["pin","pin","clip"][h%3];
+  return `<article class="nc nc-${paper}${n.ai?" nc-ai":""}${noteFresh===n.id?" nc-new":""}" style="--tilt:${tilt}deg" data-n="${esc(n.id)}">
+    <span class="nc-${fix}" aria-hidden="true"></span>
+    ${n.ai&&n.q?`<p class="nc-q">${esc(n.q)}</p>`:""}
+    <textarea class="nc-t" data-action="note-edit" data-n="${esc(n.id)}" rows="2" aria-label="${esc(t("notes"))}">${esc(n.t)}</textarea>
+    <footer class="nc-foot"><span class="nc-meta">${n.ai?`<b>✦</b> ${t("noteAI")} · `:""}${fmt(n.at)}</span>
+      <span class="nc-tools"><button type="button" class="nc-dot" data-action="note-color" data-n="${esc(n.id)}" title="${esc(t("noteColor"))}" aria-label="${esc(t("noteColor"))}"></button><button type="button" class="nc-del${noteDelArm===n.id?" armed":""}" data-action="note-del" data-n="${esc(n.id)}" title="${esc(t("noteDel"))}" aria-label="${esc(t("noteDel"))}">${noteDelArm===n.id?t("noteDelAsk"):"×"}</button></span></footer>
+  </article>`;
+}
+function boardGrid(p){
+  const b=p.board||[];
+  return b.length?b.map(noteCard).join(""):`<p class="nb-empty">${t("noteEmpty")}</p>`;
+}
+function notesSection(p,num){
+  const n=(p.board||[]).length;
+  return `<section class="sec" aria-labelledby="s-notes"><div class="sec-label"><span class="num">${num}</span><h3 id="s-notes">${t("notes")}</h3>${n?`<p class="nb-count">${t("noteCount",n)}</p>`:""}</div>
+    <div class="board">
+      <form class="nb-new" id="nb-new" data-p="${esc(p.id)}">
+        <span class="nc-pin" aria-hidden="true"></span>
+        <textarea id="nb-in" data-action="note-new" rows="3" placeholder="${esc(t("notesPh"))}" aria-label="${esc(t("notesPh"))}"></textarea>
+        <div class="nb-bar"><span class="hint">${t("noteKeys")}</span><button class="btn" type="submit">${t("notePin")}</button></div>
+      </form>
+      <div class="nb-grid" id="nb-grid">${boardGrid(p)}</div>
+    </div></section>`;
+}
+// перерисовать только доску (поле ввода и прокрутка остаются как есть)
+function redrawBoard(p){
+  const g=document.getElementById("nb-grid"); if(!g||!p) return;
+  g.innerHTML=boardGrid(p); fitNotes(g);
+  const c=document.querySelector("#s-notes")?.parentElement; const n=(p.board||[]).length;
+  let el=c?.querySelector(".nb-count");
+  if(n){if(!el){el=document.createElement("p");el.className="nb-count";c?.appendChild(el)} el.textContent=t("noteCount",n)} else el?.remove();
+  noteFresh=null;
+}
+function fitNote(ta){ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight+2,520)+"px"; ta.classList.toggle("scroll",ta.scrollHeight>520)}
+function fitNotes(root=document){root.querySelectorAll("textarea.nc-t").forEach(fitNote)}
+
+function addNote(p,n){
+  p.board=p.board||[]; p.board.unshift({id:noteId(),at:Date.now(),...n});
+  noteFresh=p.board[0].id; save();
+  if(current===p.id) redrawBoard(p);
+}
+
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="nb-new") return;
+  e.preventDefault();
+  const p=S.pages.find(x=>x.id===current), ta=document.getElementById("nb-in"); if(!p||!ta) return;
+  const v=ta.value.trim(); if(!v){ta.focus();return}
+  addNote(p,{t:v}); ta.value=""; ta.focus();
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.id==="nb-in"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();document.getElementById("nb-new")?.requestSubmit()}
+});
+document.addEventListener("input",e=>{
+  const ta=e.target; if(ta.dataset?.action!=="note-edit") return;
+  const p=S.pages.find(x=>x.id===current), n=p?.board?.find(x=>x.id===ta.dataset.n); if(!n) return;
+  n.t=ta.value; fitNote(ta); save();
+});
+// пустой листок после редактирования убирается сам
+document.addEventListener("focusout",e=>{
+  const ta=e.target; if(ta.dataset?.action!=="note-edit"||ta.value.trim()) return;
+  const p=S.pages.find(x=>x.id===current); if(!p) return;
+  p.board=p.board.filter(x=>x.id!==ta.dataset.n); save(); redrawBoard(p);
+});
+function noteAction(a,b){
+  const p=S.pages.find(x=>x.id===current); if(!p) return;
+  const id=b.dataset.n, n=p.board?.find(x=>x.id===id); if(!n) return;
+  if(a==="note-color"){
+    n.c=(PAPERS.indexOf(notePaper(n))+1)%PAPERS.length; save();
+    const card=b.closest(".nc"); PAPERS.forEach(x=>card.classList.remove("nc-"+x)); card.classList.add("nc-"+PAPERS[n.c]);
+    return;
+  }
+  if(a==="note-del"){
+    if(noteDelArm!==id){
+      noteDelArm=id; b.classList.add("armed"); b.textContent=t("noteDelAsk");
+      clearTimeout(noteAction._h); noteAction._h=setTimeout(()=>{if(noteDelArm===id){noteDelArm=null; const x=document.querySelector(`.nc-del[data-n="${CSS.escape(id)}"]`); if(x){x.classList.remove("armed");x.textContent="×"}}},3500);
+      return;
+    }
+    noteDelArm=null;
+    const card=b.closest(".nc"), k=p.board.indexOf(n);
+    noteUndo={pid:p.id,n,k};
+    p.board.splice(k,1); save();
+    card.classList.add("nc-out"); setTimeout(()=>redrawBoard(p),260);
+    undoToast(t("noteGone"),()=>{const u=noteUndo; if(!u) return; const q=S.pages.find(x=>x.id===u.pid); if(!q) return;
+      q.board.splice(Math.min(u.k,q.board.length),0,u.n); noteFresh=u.n.id; noteUndo=null; save(); if(current===q.id) redrawBoard(q)});
+  }
+}
+function undoToast(msg,fn){
+  const el=document.getElementById("toast");
+  el.innerHTML=`${esc(msg)} <button type="button" class="toast-undo">${esc(t("noteUndo"))}</button>`;
+  el.querySelector("button").onclick=()=>{fn(); el.classList.remove("show")};
+  el.classList.add("show"); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove("show"),5000);
+}
 /* =====================================================================
    ЧТЕНИЕ ПРОИЗВЕДЕНИЙ И ПРЕДСТАВИТЕЛИ НАПРАВЛЕНИЙ
    ===================================================================== */
@@ -3631,7 +3809,7 @@ function mergeGuest(remote){
   let owner=null; try{owner=localStorage.getItem(OWNER_KEY)}catch{}
   if(owner) return remote;   // в браузере лежит копия чьего-то аккаунта — не смешиваем
   const have=new Set(remote.pages.map(p=>p.id));
-  const extra=S.pages.filter(p=>!have.has(p.id)&&!(p.id==="monet"||p.id==="bach")&&(p.custom||Object.values(p.read||{}).some(Boolean)||p.notes));
+  const extra=S.pages.filter(p=>!have.has(p.id)&&!(p.id==="monet"||p.id==="bach")&&(p.custom||Object.values(p.read||{}).some(Boolean)||p.board?.length));
   if(extra.length){remote.pages.push(...extra); remote.history=[...(remote.history||[]),...S.history.filter(h=>extra.some(p=>p.id===h.id))]}
   return remote;
 }
@@ -3726,7 +3904,7 @@ document.addEventListener("click",async e=>{
    ===================================================================== */
 function addPage(id,viaAI){
   if(S.pages.some(p=>p.id===id)){current=id;view="page";render();return}
-  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:""});
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},board:[]});
   log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); if(TRACKS[id]) warmAll(id); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
 }
 function findLocal(name){
@@ -3740,7 +3918,7 @@ function addCustom(name,disc,viaAI,genre,extra){
   const dup=S.pages.find(p=>p.custom&&Object.values(p.custom.i18n||{}).concat([{name:p.custom.seedName}]).some(x=>x?.name?.toLowerCase()===name.toLowerCase()));
   if(dup){current=dup.id;view="page";render();return}
   const id="custom-"+Date.now();
-  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{},...(extra||{})}});
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},board:[],custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{},...(extra||{})}});
   log(viaAI?"aiSuggest":"add",{id,name}); save();
   { const tk=trackKey(S.pages.find(x=>x.id===id)); if(tk) warmAll(tk); } // готовые фрагменты начинают готовиться сразу
   current=id; view="page"; confirmRemove=false; render();
@@ -3860,7 +4038,7 @@ document.addEventListener("click",async e=>{
   if(a==="mp-next"){stepTrack(1);return}
   if(a==="mp-close"){stopTrack();return}
   if(a==="mp-open"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render();setTimeout(()=>document.querySelector(".listen")?.scrollIntoView({behavior:"smooth",block:"center"}),50);return}
-  if(a==="notes-size"){stepNoteH(+b.dataset.d);return}
+  if(a==="note-color"||a==="note-del"){noteAction(a,b);return}
   if(a==="chat-q"){chatAsk(current,b.textContent);return}
   if(a==="chat-note"){chatToNotes(+b.dataset.k);return}
   if(a==="chat-clear"){chatConfirm=true;renderChat(current);return}
@@ -3928,7 +4106,6 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&termOpen){closeTerm();return}
   if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[role="button"][data-action]')){e.preventDefault();e.target.click()}
 });
-document.addEventListener("input",e=>{if(e.target.dataset.action==="notes"){const p=S.pages.find(x=>x.id===current);if(p){p.notes=e.target.value;save()}}});
 
 /* =====================================================================
    СТАРТ
@@ -3937,8 +4114,8 @@ document.addEventListener("input",e=>{if(e.target.dataset.action==="notes"){cons
 function starter(){
   if(S.pages.length||S.history.length) return;
   const ts=Date.now();
-  S.pages=[{id:"monet",addedAt:ts,read:{bio:false,works:false,facts:false},notes:""},
-           {id:"bach",addedAt:ts,read:{bio:false,works:false,facts:false},notes:""}];
+  S.pages=[{id:"monet",addedAt:ts,read:{bio:false,works:false,facts:false},board:[]},
+           {id:"bach",addedAt:ts,read:{bio:false,works:false,facts:false},board:[]}];
   S.history=[{t:ts,ev:"starter",type:"add"}];
 }
 // язык из адреса (?lang=uk) — со страниц мастеров в поиске Google

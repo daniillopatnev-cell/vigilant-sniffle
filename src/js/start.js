@@ -5,8 +5,8 @@
 function starter(){
   if(S.pages.length||S.history.length) return;
   const ts=Date.now();
-  S.pages=[{id:"monet",addedAt:ts,read:{bio:false,works:false,facts:false},notes:""},
-           {id:"bach",addedAt:ts,read:{bio:false,works:false,facts:false},notes:""}];
+  S.pages=[{id:"monet",addedAt:ts,read:{bio:false,works:false,facts:false},board:[]},
+           {id:"bach",addedAt:ts,read:{bio:false,works:false,facts:false},board:[]}];
   S.history=[{t:ts,ev:"starter",type:"add"}];
 }
 // язык из адреса (?lang=uk) — со страниц мастеров в поиске Google

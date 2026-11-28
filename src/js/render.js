@@ -74,8 +74,9 @@ function musicBlock(p){
 function render(keepScroll){
   renderChrome();
   const app=document.getElementById("app"), y=scrollY;
-  const ta=document.activeElement?.dataset?.action==="notes"?document.activeElement:null;
-  const sel=ta?[ta.selectionStart,ta.selectionEnd]:null;
+  // поле, в котором сейчас печатают (новая заметка или листок на доске), после перерисовки остаётся в фокусе
+  const ae=document.activeElement, ta=/^note-(new|edit)$/.test(ae?.dataset?.action||"")?ae:null;
+  const sel=ta?[ta.selectionStart,ta.selectionEnd]:null, taSel=ta?(ta.id?"#"+ta.id:`textarea[data-n="${CSS.escape(ta.dataset.n)}"]`):null, taVal=ta?.id?ta.value:null;
   if(view==="page") app.innerHTML=pageView();
   else if(view==="history") app.innerHTML=historyView();
   else if(view==="library") app.innerHTML=libraryView();
@@ -85,7 +86,8 @@ function render(keepScroll){
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
   if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
-  if(sel){const n=app.querySelector('[data-action="notes"]');if(n){n.focus();n.setSelectionRange(...sel)}}
+  if(view==="page") fitNotes(app);
+  if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
 }
 
 function aiCard(){
@@ -212,11 +214,7 @@ function pageView(){
   // номера разделов идут по порядку, раздел «Читать» есть только у писателей
   const ROMAN=["I","II","III","IV","V","VI","VII"]; let secN=0; const num=()=>ROMAN[secN++];
   const readSec=()=>{const body=textsHTML(p,i); return body?`<section class="sec" aria-labelledby="s-read"><div class="sec-label"><span class="num">${num()}</span><h3 id="s-read">${t("readSection")}</h3></div><div>${body}</div></section>`:""};
-  const notes=()=>`<section class="sec" aria-labelledby="s-notes"><div class="sec-label"><span class="num">${num()}</span><h3 id="s-notes">${t("notes")}</h3></div>
-    <div><textarea class="notes" id="notes-${esc(p.id)}" data-action="notes" aria-labelledby="s-notes" placeholder="${esc(t("notesPh"))}" style="height:${noteH}px">${esc(p.notes||"")}</textarea>
-    <div class="notes-bar"><p class="hint">${t("autosave")}</p><div class="sizer">
-      <button type="button" data-action="notes-size" data-d="-1" aria-label="${t("notesSmaller")}" title="${t("notesSmaller")}" ${noteH<=NOTE_SIZES[0]?"disabled":""}>−</button>
-      <button type="button" data-action="notes-size" data-d="1" aria-label="${t("notesBigger")}" title="${t("notesBigger")}" ${noteH>=NOTE_SIZES[NOTE_SIZES.length-1]?"disabled":""}>+</button></div></div></div></section>`;
+  const notes=()=>notesSection(p,num());
   if(!i.ready){
     const busy=generating.has(p.id+":"+LANG), err=p.custom.err?.[LANG];
     const body=wikiBusy.has(p.id)?`<div class="draft busy">${t(isClaude?"buildBusy":"wikiBusy",i.name)}</div>`:busy?`<div class="draft busy">${esc(t("buildBusy",i.name))}</div>`

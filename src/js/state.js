@@ -11,6 +11,10 @@ function migrate(s){
   s.history=s.history||[]; s.terms=s.terms||{}; s.seenTerms=s.seenTerms||{};
   for(const p of s.pages){
     if(p.extraFacts){p.extra={ru:p.extraFacts};delete p.extraFacts}
+    // заметки: раньше — один общий текст, теперь — отдельные листки на доске (p.board)
+    if(!Array.isArray(p.board)) p.board=[];
+    if(typeof p.notes==="string"&&p.notes.trim()){p.board.push(...splitOldNotes(p.notes,p.addedAt));}
+    if("notes" in p) delete p.notes;
     const c=p.custom;
     if(c&&!c.i18n){
       const i18n={};
@@ -19,6 +23,19 @@ function migrate(s){
     }
   }
   return s;
+}
+function splitOldNotes(txt,at){
+  const marks=["ru","uk","en"].map(l=>T[l]?.notesFrom).filter(Boolean);
+  const out=[]; let k=0;
+  for(const raw of txt.split(/\n{2,}(?=— )/)){
+    const b=raw.trim(); if(!b) continue;
+    const m=marks.find(x=>b.startsWith("— "+x));
+    const id=(at||Date.now()).toString(36)+"-"+(k++);
+    if(m){const nl=b.indexOf("\n"), head=nl>0?b.slice(2+m.length,nl):"", body=nl>0?b.slice(nl+1):"";
+      out.push({id,t:body.trim(),q:head.replace(/^:\s*/,"").trim(),ai:1,at:at||Date.now()});}
+    else out.push({id,t:b,at:at||Date.now()});
+  }
+  return out;
 }
 let S={pages:[],history:[]};
 try{S=JSON.parse(localStorage.getItem(KEY))||S}catch{}

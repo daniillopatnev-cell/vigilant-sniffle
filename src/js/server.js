@@ -111,7 +111,7 @@ function mergeGuest(remote){
   let owner=null; try{owner=localStorage.getItem(OWNER_KEY)}catch{}
   if(owner) return remote;   // в браузере лежит копия чьего-то аккаунта — не смешиваем
   const have=new Set(remote.pages.map(p=>p.id));
-  const extra=S.pages.filter(p=>!have.has(p.id)&&!(p.id==="monet"||p.id==="bach")&&(p.custom||Object.values(p.read||{}).some(Boolean)||p.notes));
+  const extra=S.pages.filter(p=>!have.has(p.id)&&!(p.id==="monet"||p.id==="bach")&&(p.custom||Object.values(p.read||{}).some(Boolean)||p.board?.length));
   if(extra.length){remote.pages.push(...extra); remote.history=[...(remote.history||[]),...S.history.filter(h=>extra.some(p=>p.id===h.id))]}
   return remote;
 }

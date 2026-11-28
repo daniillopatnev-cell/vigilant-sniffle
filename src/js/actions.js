@@ -3,7 +3,7 @@
    ===================================================================== */
 function addPage(id,viaAI){
   if(S.pages.some(p=>p.id===id)){current=id;view="page";render();return}
-  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:""});
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},board:[]});
   log(viaAI?"aiSuggest":"add",{id,name:M[id][LANG].name}); save(); if(TRACKS[id]) warmAll(id); current=id; view="page"; confirmRemove=false; render(); toast(t("tCreated"));
 }
 function findLocal(name){
@@ -17,7 +17,7 @@ function addCustom(name,disc,viaAI,genre,extra){
   const dup=S.pages.find(p=>p.custom&&Object.values(p.custom.i18n||{}).concat([{name:p.custom.seedName}]).some(x=>x?.name?.toLowerCase()===name.toLowerCase()));
   if(dup){current=dup.id;view="page";render();return}
   const id="custom-"+Date.now();
-  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},notes:"",custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{},...(extra||{})}});
+  S.pages.push({id,addedAt:Date.now(),read:{bio:false,works:false,facts:false},board:[],custom:{disc,seedName:name,years:"",palette:null,coverY:"",term:genre||"",i18n:{},...(extra||{})}});
   log(viaAI?"aiSuggest":"add",{id,name}); save();
   { const tk=trackKey(S.pages.find(x=>x.id===id)); if(tk) warmAll(tk); } // готовые фрагменты начинают готовиться сразу
   current=id; view="page"; confirmRemove=false; render();
@@ -137,7 +137,7 @@ document.addEventListener("click",async e=>{
   if(a==="mp-next"){stepTrack(1);return}
   if(a==="mp-close"){stopTrack();return}
   if(a==="mp-open"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render();setTimeout(()=>document.querySelector(".listen")?.scrollIntoView({behavior:"smooth",block:"center"}),50);return}
-  if(a==="notes-size"){stepNoteH(+b.dataset.d);return}
+  if(a==="note-color"||a==="note-del"){noteAction(a,b);return}
   if(a==="chat-q"){chatAsk(current,b.textContent);return}
   if(a==="chat-note"){chatToNotes(+b.dataset.k);return}
   if(a==="chat-clear"){chatConfirm=true;renderChat(current);return}
@@ -205,5 +205,4 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&termOpen){closeTerm();return}
   if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[role="button"][data-action]')){e.preventDefault();e.target.click()}
 });
-document.addEventListener("input",e=>{if(e.target.dataset.action==="notes"){const p=S.pages.find(x=>x.id===current);if(p){p.notes=e.target.value;save()}}});
 
