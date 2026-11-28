@@ -8,6 +8,7 @@ Object.assign(T.ru,{signIn:"Войти",acctTitleIn:"Вход в Folio",acctTitl
   e_exists:"Эта почта уже зарегистрирована — попробуй войти.",e_bad:"Неверная почта или пароль.",e_invite:"Неверный код приглашения.",e_email:"Проверь адрес почты.",
   e_short:"Пароль должен быть не короче 8 символов.",e_many:"Слишком много попыток. Подожди 15 минут.",e_net:"Сервер не отвечает. Проверь интернет и попробуй ещё раз.",
   bSignIn:"Войди или создай аккаунт (кнопка «Войти» вверху), чтобы включить ИИ и хранить коллекцию в облаке.",
+  bSignInNoAI:"Войди или создай аккаунт (кнопка «Войти» вверху), чтобы коллекция, заметки и прогресс хранились в облаке и открывались с любого устройства.",
   tLimit:"На сегодня лимит запросов к ИИ исчерпан — продолжим завтра.",tLogin:"Войди в аккаунт, чтобы пользоваться ИИ.",tSynced:"Коллекция обновлена: были изменения на другом устройстве.",
   tSignedIn:"Готово! Коллекция теперь хранится в аккаунте."});
 Object.assign(T.uk,{signIn:"Увійти",acctTitleIn:"Вхід у Folio",acctTitleUp:"Новий акаунт",acctEye:"Акаунт",acctEmail:"Пошта",acctPass:"Пароль",acctPassHint:"не менше 8 символів",
@@ -16,6 +17,7 @@ Object.assign(T.uk,{signIn:"Увійти",acctTitleIn:"Вхід у Folio",acctTi
   e_exists:"Ця пошта вже зареєстрована — спробуй увійти.",e_bad:"Неправильна пошта або пароль.",e_invite:"Неправильний код запрошення.",e_email:"Перевір адресу пошти.",
   e_short:"Пароль має бути не коротшим за 8 символів.",e_many:"Забагато спроб. Зачекай 15 хвилин.",e_net:"Сервер не відповідає. Перевір інтернет і спробуй ще раз.",
   bSignIn:"Увійди або створи акаунт (кнопка «Увійти» вгорі), щоб увімкнути ШІ й зберігати колекцію в хмарі.",
+  bSignInNoAI:"Увійди або створи акаунт (кнопка «Увійти» вгорі), щоб колекція, нотатки й прогрес зберігалися в хмарі та відкривалися з будь-якого пристрою.",
   tLimit:"На сьогодні ліміт запитів до ШІ вичерпано — продовжимо завтра.",tLogin:"Увійди в акаунт, щоб користуватися ШІ.",tSynced:"Колекцію оновлено: були зміни на іншому пристрої.",
   tSignedIn:"Готово! Колекція тепер зберігається в акаунті."});
 Object.assign(T.en,{signIn:"Sign in",acctTitleIn:"Sign in to Folio",acctTitleUp:"New account",acctEye:"Account",acctEmail:"Email",acctPass:"Password",acctPassHint:"at least 8 characters",
@@ -24,6 +26,7 @@ Object.assign(T.en,{signIn:"Sign in",acctTitleIn:"Sign in to Folio",acctTitleUp:
   e_exists:"This email is already registered — try signing in.",e_bad:"Wrong email or password.",e_invite:"Wrong invite code.",e_email:"Check the email address.",
   e_short:"The password must be at least 8 characters.",e_many:"Too many attempts. Wait 15 minutes.",e_net:"The server isn’t responding. Check your connection and try again.",
   bSignIn:"Sign in or create an account (the “Sign in” button at the top) to turn on AI and keep your collection in the cloud.",
+  bSignInNoAI:"Sign in or create an account (the “Sign in” button at the top) to keep your collection, notes and progress in the cloud on any device.",
   tLimit:"Today’s AI request limit is used up — let’s continue tomorrow.",tLogin:"Sign in to use AI.",tSynced:"Collection updated: there were changes on another device.",
   tSignedIn:"Done! Your collection is now stored in your account."});
 

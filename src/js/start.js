@@ -33,7 +33,7 @@ async function openFromURL(){
   const [db,smp,user]=await Promise.all([use("db"),use("sample"),use("user"),serverInit()]);
   // свой сервер (Cloudflare): вошёл — коллекция и ИИ из аккаунта; не вошёл — предлагаем войти
   if(ACCOUNT){await connectAccount();openFromURL();return}
-  if(SERVER){starter();save();bannerKey="bSignIn";render(true);openFromURL();return}
+  if(SERVER){starter();save();bannerKey=SERVER.ai?"bSignIn":"bSignInNoAI";render(true);openFromURL();return}
   sample=smp;
   const uid=user?await user.id():null;
   if(db&&uid){

@@ -13,7 +13,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "folio"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "1e87ab1d-d562-4142-bf38-61c16fc7d144"
 migrations_dir = "server/migrations"
 
 [vars]
@@ -21,6 +21,6 @@ AI_MODEL = "claude-opus-5-5"      # модель Claude для чата, сов�
 AI_DAILY_LIMIT = "100"            # запросов к ИИ на одного человека в день
 AI_GLOBAL_DAILY_LIMIT = "1000"    # запросов к ИИ на весь сайт в день
 BUILD_DAILY_LIMIT = "500"         # новых (ещё не собранных) страниц мастеров с одного адреса в день; готовые — без ограничений
-SITE_URL = ""                      # адрес сайта (заполняется после первой публикации) — для карты сайта и поисковиков
+SITE_URL = "https://folio.daniillopatnev.workers.dev"                      # адрес сайта (заполняется после первой публикации) — для карты сайта и поисковиков
 GOOGLE_SITE_VERIFICATION = ""     # код из Google Search Console (тег google-site-verification), если подтверждаешь через тег
 # INVITE_CODE задаётся секретом (npm run invite), если регистрация должна быть только по коду
