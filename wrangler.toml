@@ -7,7 +7,7 @@ compatibility_date = "2025-09-01"
 [assets]
 directory = "dist/site"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/google*"]
 
 # база данных: аккаунты и коллекции. database_id подставляет npm run setup
 [[d1_databases]]
@@ -23,4 +23,5 @@ AI_GLOBAL_DAILY_LIMIT = "1000"    # запросов к ИИ на весь са�
 BUILD_DAILY_LIMIT = "500"         # новых (ещё не собранных) страниц мастеров с одного адреса в день; готовые — без ограничений
 SITE_URL = "https://folio.daniillopatnev.workers.dev"                      # адрес сайта (заполняется после первой публикации) — для карты сайта и поисковиков
 GOOGLE_SITE_VERIFICATION = ""     # код из Google Search Console (тег google-site-verification), если подтверждаешь через тег
+GOOGLE_VERIFY_FILE = "google31eb95c599e01822.html"   # файл подтверждения Google Search Console (способ «HTML-файл»)
 # INVITE_CODE задаётся секретом (npm run invite), если регистрация должна быть только по коду

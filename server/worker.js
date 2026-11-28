@@ -31,6 +31,9 @@ Follow the formatting instructions in each request exactly. When a request asks 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // файл подтверждения Google Search Console (имя — в GOOGLE_VERIFY_FILE): отдаётся как есть, без перенаправлений
+    if (env.GOOGLE_VERIFY_FILE && url.pathname === "/" + env.GOOGLE_VERIFY_FILE)
+      return new Response("google-site-verification: " + env.GOOGLE_VERIFY_FILE, { headers: { "content-type": "text/html; charset=utf-8" } });
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     try {
       return await route(req, env, ctx, url);

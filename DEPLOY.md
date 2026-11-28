@@ -92,7 +92,7 @@ npm run invite
 
 1. После первой публикации впиши адрес сайта в `wrangler.toml`: `SITE_URL = "https://folio.<имя>.workers.dev"` (без `/` в конце) и выполни `npm run deploy` — появится карта сайта.
 2. https://search.google.com/search-console → «Добавить ресурс» → «Префикс URL» → адрес сайта.
-3. Подтверждение «HTML-тег»: скопируй из тега значение `content="…"` в `wrangler.toml` → `GOOGLE_SITE_VERIFICATION = "…"`, выполни `npm run deploy`, нажми «Подтвердить».
+3. Подтверждение «HTML-файл»: впиши имя файла из Search Console (например, `google31eb95c599e01822.html`) в `wrangler.toml` → `GOOGLE_VERIFY_FILE = "…"`, выполни `npm run deploy`, нажми «Подтвердить» (сервер сам отдаёт этот файл, скачивать его не нужно). Или «HTML-тег»: значение `content="…"` → `GOOGLE_SITE_VERIFICATION = "…"`.
 4. В Search Console → «Файлы Sitemap» → впиши `sitemap.xml` → «Отправить».
 
 Первые страницы обычно появляются в поиске через несколько дней, остальные — постепенно, в течение нескольких недель.
