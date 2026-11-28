@@ -21,6 +21,8 @@ const MAX_DOC = 1_500_000;          // байт; в D1 строка может �
 const MAX_PROMPT = 120_000;          // символов во всех сообщениях одного запроса к ИИ
 const LOGIN_WINDOW = 15 * 60_000;    // окно для подсчёта неудачных входов
 const LOGIN_TRIES = 10;
+const LOGIN_TRIES_ALL = 100;
+const REG_LIMIT = 5;                 // новых аккаунтов в час с одного адреса
 const MASTER_TTL = 60 * 86_400_000;  // страницы мастеров обновляются из источников раз в 60 дней
 const NAME_TTL = 7 * 86_400_000;
 // модели, у которых есть резервная модель на сервере Anthropic (если основная откажется отвечать)
@@ -76,9 +78,13 @@ const KEYHEX = /^[0-9a-f]{64}$/;
 
 async function register(req, env) {
   const b = await body(req);
-  const email = String(b.email || "").trim().toLowerCase(), key = String(b.key || "");
+  if (typeof b.email !== "string" || typeof b.key !== "string") return json({ error: "email" }, 400);
+  const email = b.email.trim().toLowerCase(), key = b.key;
   if (!EMAIL.test(email)) return json({ error: "email" }, 400);
   if (!KEYHEX.test(key)) return json({ error: "key" }, 400);
+  // не больше REG_LIMIT новых аккаунтов в час с одного адреса (защита от массовой регистрации ради бесплатного ИИ)
+  const regKey = "reg|" + ip(req), hourAgo = Date.now() - 3_600_000;
+  if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE k=? AND ts>?").bind(regKey, hourAgo).first("n")) >= REG_LIMIT) return json({ error: "many" }, 429);
   if (env.INVITE_CODE && String(b.invite || "").trim() !== env.INVITE_CODE) return json({ error: "invite" }, 403);
   const salt = randomHex(16), id = crypto.randomUUID();
   try {
@@ -88,18 +94,25 @@ async function register(req, env) {
     if (String(e?.message || e).includes("UNIQUE")) return json({ error: "exists" }, 409);
     throw e;
   }
+  await env.DB.prepare("INSERT INTO attempts(k,ts) VALUES(?,?)").bind(regKey, Date.now()).run();
   return withSession(env, id, { user: { email } });
 }
 
 async function login(req, env, ctx) {
   const b = await body(req);
-  const email = String(b.email || "").trim().toLowerCase(), key = String(b.key || "");
+  const email = String(typeof b.email === "string" ? b.email : "").trim().toLowerCase(), key = String(typeof b.key === "string" ? b.key : "");
   const since = Date.now() - LOGIN_WINDOW;
-  const tries = await env.DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE k=? AND ts>?").bind(email, since).first("n");
-  if (tries >= LOGIN_TRIES) return json({ error: "many" }, 429);
+  // перебор: 10 неудачных попыток с одного адреса к одной почте за 15 минут, и 100 со всех адресов —
+  // так чужой перебор не запирает владельца, если тот входит из другого места
+  const one = email + "|" + ip(req);
+  const [mine, all] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE k=? AND ts>?").bind(one, since).first("n"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE k LIKE ? AND ts>?").bind(email.replace(/[%_|]/g, "") + "|%", since).first("n"),
+  ]);
+  if (mine >= LOGIN_TRIES || all >= LOGIN_TRIES_ALL) return json({ error: "many" }, 429);
   const u = KEYHEX.test(key) ? await env.DB.prepare("SELECT id,salt,hash FROM users WHERE email=?").bind(email).first() : null;
   if (!u || !(await sameHex(await sha256(u.salt + key), u.hash))) {
-    await env.DB.prepare("INSERT INTO attempts(k,ts) VALUES(?,?)").bind(email, Date.now()).run();
+    await env.DB.prepare("INSERT INTO attempts(k,ts) VALUES(?,?)").bind(one, Date.now()).run();
     // старые записи о попытках иногда подчищаем
     if (Math.random() < 0.05) ctx.waitUntil(env.DB.prepare("DELETE FROM attempts WHERE ts<?").bind(Date.now() - 86_400_000).run());
     return json({ error: "bad" }, 401);
@@ -138,7 +151,8 @@ async function getData(env, user, url) {
 
 async function putData(req, env, user) {
   const text = await req.text();
-  if (text.length > MAX_DOC) return json({ error: "too_big" }, 413);
+  // лимит — в байтах (строка в D1 до 2 МБ): кириллица занимает 2 байта на букву
+  if (text.length > MAX_DOC || new TextEncoder().encode(text).length > MAX_DOC) return json({ error: "too_big" }, 413);
   let doc;
   try { doc = JSON.parse(text) } catch { return json({ error: "json" }, 400) }
   if (!doc || typeof doc !== "object" || !Array.isArray(doc.pages)) return json({ error: "shape" }, 400);
@@ -319,8 +333,9 @@ async function bump(env, who, day) {
 }
 
 /* ---------- мелочи ---------- */
+const ip = (req) => req.headers.get("cf-connecting-ip") || "0";
 function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
+  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...headers } });
 }
 async function body(req) {
   try { return await req.json() } catch { return {} }

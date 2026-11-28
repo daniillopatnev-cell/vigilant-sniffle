@@ -18,17 +18,36 @@ if(isClaude||!/^https?:$/.test(location.protocol)) document.getElementById("site
 render();
 /* Прямая ссылка на мастера: ?m=Q762 (номер в Wikidata) или ?m=monet (стартовая подборка).
    Страницы мастеров для поисковиков (/ru/m/…) ведут сюда кнопкой «Изучать в Folio». */
-async function openFromURL(){
-  const u=new URLSearchParams(location.search), m=u.get("m");
-  if(!m) return;
-  try{history.replaceState(null,"",location.pathname+location.hash)}catch{}
-  if(M[m]){addPage(m);return}
-  if(!/^Q\d+$/.test(m)) return;
-  const own=S.pages.find(p=>p.custom?.wd?.q===m);
-  if(own){current=own.id;view="page";render();return}
-  const r=await packPage(m,LANG)||await packPage(m,"en");
-  if(r) addCustom(r.name,r.disc,false,"",{wd:{q:m,img:r.image||""}});
+/* Адрес в строке браузера следует за тем, что открыто: ?m=… — мастер, ?v=notes|library|history — раздел.
+   Работают «Назад»/«Вперёд», перезагрузка возвращает туда же, ссылкой можно поделиться. (На claude.ai адрес не трогаем.) */
+var routeLock=true;            // пока сайт стартует и открывает адрес из ссылки — адрес не переписываем
+function canRoute(){return !isClaude&&/^https?:$/.test(location.protocol)}
+function routeOf(){
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); if(!p) return ""; return "?m="+encodeURIComponent(M[p.id]?p.id:(p.custom?.wd?.q||p.id))}
+  return ["notes","library","history"].includes(view)?"?v="+view:"";
 }
+function syncURL(){
+  if(routeLock!==false||!canRoute()) return;   // до старта (undefined) и во время открытия ссылки — не трогаем
+  const want=routeOf();
+  if(want!==location.search){try{history.pushState(null,"",location.pathname+want)}catch{}}
+}
+async function openFromURL(){
+  try{
+    const u=new URLSearchParams(location.search), m=u.get("m"), v=u.get("v");
+    if(!m){ if(["notes","library","history"].includes(v)){view=v;current=null;render()} else if(view!=="home"){view="home";render()} return }
+    if(M[m]){addPage(m);return}
+    const own=S.pages.find(p=>p.id===m||p.custom?.wd?.q===m);
+    if(own){current=own.id;view="page";confirmRemove=false;render();return}
+    if(!/^Q\d+$/.test(m)) return;
+    const r=await packPage(m,LANG)||await packPage(m,"en");
+    if(r) addCustom(r.name,r.disc,false,"",{wd:{q:m,img:r.image||""}});
+  }finally{
+    routeLock=false;
+    if(canRoute()){try{history.replaceState(null,"",location.pathname+routeOf()+location.hash)}catch{}}
+  }
+}
+addEventListener("popstate",()=>{routeLock=true; openFromURL()});
+setTimeout(()=>warmLangs(),1500);
 (async()=>{
   // Вне claude.ai (например, на GitHub Pages) ИИ и облака нет: сайт работает на localStorage.
   const use=n=>isClaude?window.claude.use(n).catch(()=>null):Promise.resolve(null);

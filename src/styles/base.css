@@ -1,6 +1,6 @@
   /* Layout: фолиант — бумажная коллекция карточек, справа ИИ-ассистент; страница мастера как глава книги; справа выезжает словарная статья о направлении */
   :root{
-    --paper:#F3EEE4; --card:#FBF8F2; --ink:#1B1A17; --muted:#6E675C; --line:#DCD4C4; --accent:#C8442B;
+    --paper:#F3EEE4; --card:#FBF8F2; --ink:#1B1A17; --muted:#6E675C; --line:#DCD4C4; --accent:#BF3F27;
     --ai-bg:#1B1A17; --ai-fg:#F3EEE4; --ai-muted:#D9D1C2; --ai-line:#4A4740;
     --cap-bg:rgba(251,248,242,.92); --stripe-a:#E6DED0; --stripe-b:#DCD4C4; --scrim:rgba(27,26,23,.42);
     --serif:"Cormorant Garamond", Georgia, serif; --sans:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -25,3 +25,6 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
+  /* в тёмной теме акцент светлее — белый текст на нём плохо читается, ставим тёмный */
+  :root[data-theme="dark"] .btn-accent,:root[data-theme="dark"] .langs button[aria-pressed="true"]{color:#16140F}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-accent,:root:not([data-theme="light"]) .langs button[aria-pressed="true"]{color:#16140F}}

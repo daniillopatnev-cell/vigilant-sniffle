@@ -88,6 +88,7 @@ function render(keepScroll){
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
   if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
   if(view==="page"||view==="notes") fitNotes(app);
+  syncURL();
   if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
 }
 
@@ -206,7 +207,7 @@ function pageView(){
   const head=`<button class="back" data-action="nav" data-view="home">${t("back")}</button>
   <section class="mhead">
     <span class="eyebrow">${t("disc_"+i.disc)}${i.country?" · "+esc(i.country):""}${i.years?" · "+esc(i.years):""}</span>
-    <div class="mtop">${portraitFig(p.id,i)}<div><div class="name">${esc(i.name)}</div>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div></div>
+    <div class="mtop">${portraitFig(p.id,i)}<div><h1 class="name">${esc(i.name)}</h1>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div></div>
     ${cover(p)}
     <div class="actions"><span class="progress-pill"><span class="prog inline${v===100?" done":""}"><span class="pbar"><span class="pfill" style="width:${v}%"></span></span>${v===100?`<b>✓ ${t("studiedMark")}</b>`:`<b style="color:var(--ink)">${v}%</b>`}</span> · ${t("added")} ${fmt(p.addedAt)}</span>
       ${confirmRemove?`<span class="confirm">${t("removeAsk")} <button class="btn btn-ink" data-action="remove-yes">${t("removeYes")}</button><button class="btn btn-line" data-action="remove-no">${t("cancel")}</button></span>`

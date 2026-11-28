@@ -43,5 +43,27 @@ writeFileSync(join(out, "manifest.webmanifest"), JSON.stringify({
 }, null, 2));
 const buildId = createHash("sha1").update(html).digest("hex").slice(0, 10);
 writeFileSync(join(out, "sw.js"), readFileSync(join(root, "src", "sw.js"), "utf8").replace("__BUILD__", buildId));
+// заголовки безопасности для всех файлов сайта (Cloudflare читает _headers)
+writeFileSync(join(out, "_headers"), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+`);
+// страница «не найдено» для несуществующих адресов (wrangler.toml: not_found_handling = "404-page")
+writeFileSync(join(out, "404.html"), `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сторінку не знайдено — Folio</title><meta name="robots" content="noindex"><link rel="icon" href="/img/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--paper:#F3EEE4;--ink:#1B1A17;--muted:#6E675C;--accent:#BF3F27;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#16140F;--ink:#EEE7D9;--muted:#A79E8E;--accent:#E2694E;color-scheme:dark}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:16px/1.6 "Geist",system-ui,sans-serif;padding:24px;box-sizing:border-box}
+main{max-width:560px}h1{font:500 clamp(44px,9vw,84px)/.95 "Cormorant Garamond",Georgia,serif;margin:10px 0 16px;letter-spacing:-.02em}h1 em{color:var(--accent)}
+p{color:var(--muted);margin:0 0 8px}nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}a{color:var(--ink);text-underline-offset:3px}a:hover{color:var(--accent)}
+.n{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}</style></head>
+<body><main><div class="n">404</div><h1>Такої сторінки <em>немає.</em></h1>
+<p>Можливо, посилання застаріло або в адресі помилка.</p><p lang="ru">Такой страницы нет. · <span lang="en">This page doesn’t exist.</span></p>
+<nav><a href="/">Folio — на головну</a><a href="/uk/">Каталог майстрів</a><a href="/ru/">Каталог мастеров</a><a href="/en/">Catalogue of masters</a></nav></main></body></html>
+`);
 const r = buildSeo(root, out, site);
 console.log(`Готово: dist/site (сайт для Cloudflare) + ${r.pages} страниц для поисковиков${site ? "" : " (SITE_URL не задан — карта сайта не создана)"}`);

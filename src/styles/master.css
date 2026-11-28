@@ -1,7 +1,7 @@
   /* master page */
   .back{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:14px;margin:24px 0 8px}
   .mhead{display:grid;gap:20px;padding:16px 0 28px;border-bottom:1px solid var(--ink)}
-  .mhead .name{font-family:var(--serif);font-size:clamp(44px,9vw,104px);font-weight:500;line-height:.9;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance}
+  .mhead .name{margin:0;font-family:var(--serif);font-size:clamp(44px,9vw,104px);font-weight:500;line-height:.9;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance}
   .mhead .movement{font-family:var(--serif);font-style:italic;font-size:24px;color:var(--accent);margin-top:8px}
   .mhead .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .progress-pill{font-size:13px;color:var(--muted);margin-right:auto}

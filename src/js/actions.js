@@ -26,7 +26,7 @@ function setLang(l){
   if(!LANGS[l]||l===LANG) return;
   LANG=l; try{localStorage.setItem("folio-lang",l)}catch{}
   if(aiSug&&aiSug!=="loading"&&aiSug.lang!==LANG) aiSug=null;
-  render(true); renderDrawer();
+  render(true); renderDrawer(); warmLangs();
 }
 
 const THEME_KEY="folio-theme";

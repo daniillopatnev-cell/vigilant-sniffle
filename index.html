@@ -12,7 +12,7 @@
 <style>
   /* Layout: фолиант — бумажная коллекция карточек, справа ИИ-ассистент; страница мастера как глава книги; справа выезжает словарная статья о направлении */
   :root{
-    --paper:#F3EEE4; --card:#FBF8F2; --ink:#1B1A17; --muted:#6E675C; --line:#DCD4C4; --accent:#C8442B;
+    --paper:#F3EEE4; --card:#FBF8F2; --ink:#1B1A17; --muted:#6E675C; --line:#DCD4C4; --accent:#BF3F27;
     --ai-bg:#1B1A17; --ai-fg:#F3EEE4; --ai-muted:#D9D1C2; --ai-line:#4A4740;
     --cap-bg:rgba(251,248,242,.92); --stripe-a:#E6DED0; --stripe-b:#DCD4C4; --scrim:rgba(27,26,23,.42);
     --serif:"Cormorant Garamond", Georgia, serif; --sans:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -37,6 +37,9 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
+  /* в тёмной теме акцент светлее — белый текст на нём плохо читается, ставим тёмный */
+  :root[data-theme="dark"] .btn-accent,:root[data-theme="dark"] .langs button[aria-pressed="true"]{color:#16140F}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-accent,:root:not([data-theme="light"]) .langs button[aria-pressed="true"]{color:#16140F}}
   /* header */
   header{border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5}
   .bar{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:8px 12px;flex-wrap:wrap;padding-block:10px}
@@ -194,7 +197,7 @@
   /* master page */
   .back{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:14px;margin:24px 0 8px}
   .mhead{display:grid;gap:20px;padding:16px 0 28px;border-bottom:1px solid var(--ink)}
-  .mhead .name{font-family:var(--serif);font-size:clamp(44px,9vw,104px);font-weight:500;line-height:.9;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance}
+  .mhead .name{margin:0;font-family:var(--serif);font-size:clamp(44px,9vw,104px);font-weight:500;line-height:.9;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance}
   .mhead .movement{font-family:var(--serif);font-style:italic;font-size:24px;color:var(--accent);margin-top:8px}
   .mhead .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .progress-pill{font-size:13px;color:var(--muted);margin-right:auto}
@@ -509,9 +512,9 @@
   .nb-new textarea:focus{outline:none}
   .nb-new textarea::placeholder{color:rgba(42,36,30,.45)}
   .nb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
-  .nb-bar .hint{margin:0;font-size:13px;color:rgba(42,36,30,.6)}
+  .nb-bar .hint{margin:0;font-size:13px;color:#5E574F}
   .nb-bar .btn{background:#221D18;color:#FCF7EA;padding:13px 26px;font-size:16px;font-weight:600}
-  .nb-bar .btn:hover{background:#B4472F}
+  @media (hover:hover){.nb-bar .btn:hover{background:#B4472F}}
   @media (hover:none){.nb-bar .hint{visibility:hidden}}
   .nc-pin{position:absolute;top:-11px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;z-index:1;
     background:radial-gradient(circle at 35% 30%,#F7A68E 0 10%,#D9533A 42%,#8E2A17 100%);box-shadow:2px 6px 7px -1px rgba(30,12,4,.5)}
@@ -1992,6 +1995,7 @@ function render(keepScroll){
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
   if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
   if(view==="page"||view==="notes") fitNotes(app);
+  syncURL();
   if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
 }
 
@@ -2110,7 +2114,7 @@ function pageView(){
   const head=`<button class="back" data-action="nav" data-view="home">${t("back")}</button>
   <section class="mhead">
     <span class="eyebrow">${t("disc_"+i.disc)}${i.country?" · "+esc(i.country):""}${i.years?" · "+esc(i.years):""}</span>
-    <div class="mtop">${portraitFig(p.id,i)}<div><div class="name">${esc(i.name)}</div>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div></div>
+    <div class="mtop">${portraitFig(p.id,i)}<div><h1 class="name">${esc(i.name)}</h1>${i.movement?`<div class="movement">${termButton(i)}</div>`:""}</div></div>
     ${cover(p)}
     <div class="actions"><span class="progress-pill"><span class="prog inline${v===100?" done":""}"><span class="pbar"><span class="pfill" style="width:${v}%"></span></span>${v===100?`<b>✓ ${t("studiedMark")}</b>`:`<b style="color:var(--ink)">${v}%</b>`}</span> · ${t("added")} ${fmt(p.addedAt)}</span>
       ${confirmRemove?`<span class="confirm">${t("removeAsk")} <button class="btn btn-ink" data-action="remove-yes">${t("removeYes")}</button><button class="btn btn-line" data-action="remove-no">${t("cancel")}</button></span>`
@@ -3705,6 +3709,15 @@ async function packPage(q,lang){
   if(!PACKS.has(url)) PACKS.set(url,fetch(url).then(r=>r.ok?r.json():{}).catch(()=>({})));
   return (await PACKS.get(url))[q]||null;
 }
+// при смене языка подписи карточек (имя, обложка) сразу берутся из готовых страниц на этом языке — тихо, без сети к Википедии
+async function warmLangs(){
+  const lang=LANG; let n=0;
+  for(const p of S.pages){
+    const c=p.custom, q=c?.wd?.q; if(!q||c.i18n?.[lang]) continue;
+    const r=await packPage(q,lang); if(r&&LANG===lang&&!c.i18n?.[lang]){applyMaster(p,r,lang); n++; if(r.more&&!isClaude) setTimeout(()=>moreBio(p.id,q,c.disc,lang),400*n)}
+  }
+  if(n){save(); if(view==="home") render(true)}
+}
 async function fetchMaster({q,name,disc,lang}){
   if(SERVER){
     const qs=new URLSearchParams({lang}); if(q) qs.set("q",q); else qs.set("name",name); if(disc) qs.set("d",disc);
@@ -3998,7 +4011,7 @@ function setLang(l){
   if(!LANGS[l]||l===LANG) return;
   LANG=l; try{localStorage.setItem("folio-lang",l)}catch{}
   if(aiSug&&aiSug!=="loading"&&aiSug.lang!==LANG) aiSug=null;
-  render(true); renderDrawer();
+  render(true); renderDrawer(); warmLangs();
 }
 
 const THEME_KEY="folio-theme";
@@ -4198,17 +4211,36 @@ if(isClaude||!/^https?:$/.test(location.protocol)) document.getElementById("site
 render();
 /* Прямая ссылка на мастера: ?m=Q762 (номер в Wikidata) или ?m=monet (стартовая подборка).
    Страницы мастеров для поисковиков (/ru/m/…) ведут сюда кнопкой «Изучать в Folio». */
-async function openFromURL(){
-  const u=new URLSearchParams(location.search), m=u.get("m");
-  if(!m) return;
-  try{history.replaceState(null,"",location.pathname+location.hash)}catch{}
-  if(M[m]){addPage(m);return}
-  if(!/^Q\d+$/.test(m)) return;
-  const own=S.pages.find(p=>p.custom?.wd?.q===m);
-  if(own){current=own.id;view="page";render();return}
-  const r=await packPage(m,LANG)||await packPage(m,"en");
-  if(r) addCustom(r.name,r.disc,false,"",{wd:{q:m,img:r.image||""}});
+/* Адрес в строке браузера следует за тем, что открыто: ?m=… — мастер, ?v=notes|library|history — раздел.
+   Работают «Назад»/«Вперёд», перезагрузка возвращает туда же, ссылкой можно поделиться. (На claude.ai адрес не трогаем.) */
+var routeLock=true;            // пока сайт стартует и открывает адрес из ссылки — адрес не переписываем
+function canRoute(){return !isClaude&&/^https?:$/.test(location.protocol)}
+function routeOf(){
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); if(!p) return ""; return "?m="+encodeURIComponent(M[p.id]?p.id:(p.custom?.wd?.q||p.id))}
+  return ["notes","library","history"].includes(view)?"?v="+view:"";
 }
+function syncURL(){
+  if(routeLock!==false||!canRoute()) return;   // до старта (undefined) и во время открытия ссылки — не трогаем
+  const want=routeOf();
+  if(want!==location.search){try{history.pushState(null,"",location.pathname+want)}catch{}}
+}
+async function openFromURL(){
+  try{
+    const u=new URLSearchParams(location.search), m=u.get("m"), v=u.get("v");
+    if(!m){ if(["notes","library","history"].includes(v)){view=v;current=null;render()} else if(view!=="home"){view="home";render()} return }
+    if(M[m]){addPage(m);return}
+    const own=S.pages.find(p=>p.id===m||p.custom?.wd?.q===m);
+    if(own){current=own.id;view="page";confirmRemove=false;render();return}
+    if(!/^Q\d+$/.test(m)) return;
+    const r=await packPage(m,LANG)||await packPage(m,"en");
+    if(r) addCustom(r.name,r.disc,false,"",{wd:{q:m,img:r.image||""}});
+  }finally{
+    routeLock=false;
+    if(canRoute()){try{history.replaceState(null,"",location.pathname+routeOf()+location.hash)}catch{}}
+  }
+}
+addEventListener("popstate",()=>{routeLock=true; openFromURL()});
+setTimeout(()=>warmLangs(),1500);
 (async()=>{
   // Вне claude.ai (например, на GitHub Pages) ИИ и облака нет: сайт работает на localStorage.
   const use=n=>isClaude?window.claude.use(n).catch(()=>null):Promise.resolve(null);

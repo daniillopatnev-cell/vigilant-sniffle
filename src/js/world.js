@@ -53,6 +53,15 @@ async function packPage(q,lang){
   if(!PACKS.has(url)) PACKS.set(url,fetch(url).then(r=>r.ok?r.json():{}).catch(()=>({})));
   return (await PACKS.get(url))[q]||null;
 }
+// при смене языка подписи карточек (имя, обложка) сразу берутся из готовых страниц на этом языке — тихо, без сети к Википедии
+async function warmLangs(){
+  const lang=LANG; let n=0;
+  for(const p of S.pages){
+    const c=p.custom, q=c?.wd?.q; if(!q||c.i18n?.[lang]) continue;
+    const r=await packPage(q,lang); if(r&&LANG===lang&&!c.i18n?.[lang]){applyMaster(p,r,lang); n++; if(r.more&&!isClaude) setTimeout(()=>moreBio(p.id,q,c.disc,lang),400*n)}
+  }
+  if(n){save(); if(view==="home") render(true)}
+}
 async function fetchMaster({q,name,disc,lang}){
   if(SERVER){
     const qs=new URLSearchParams({lang}); if(q) qs.set("q",q); else qs.set("name",name); if(disc) qs.set("d",disc);

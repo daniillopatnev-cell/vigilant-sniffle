@@ -1,5 +1,5 @@
 /* Оформление страниц для поисковиков (tools/seo.mjs) — в стиле Folio */
-:root{--paper:#F3EEE4;--card:#FBF8F2;--ink:#1B1A17;--muted:#6E675C;--line:#DCD4C4;--accent:#C8442B;
+:root{--paper:#F3EEE4;--card:#FBF8F2;--ink:#1B1A17;--muted:#6E675C;--line:#DCD4C4;--accent:#BF3F27;
   --serif:"Cormorant Garamond",Georgia,serif;--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--paper:#16140F;--card:#1F1C17;--ink:#EEE7D9;--muted:#A79E8E;--line:#37322A;--accent:#E2694E;color-scheme:dark}}
 *{box-sizing:border-box}
