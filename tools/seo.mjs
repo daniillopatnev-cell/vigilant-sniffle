@@ -155,7 +155,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     const [born, died] = yearsOf(p.years);
     const works = (p.works || []).map((w, k) => {
       const img = m.builtin ? (m.gallery[k] || "") : (m.disc === "art" && w.img ? thumb(w.img, 330) : "");
-      return `<li>${img ? `<img src="${esc(img)}" alt="${esc(w.t)}" loading="lazy" width="165">` : ""}<div><span class="y">${esc(w.y)}</span> <b>${esc(w.t)}</b>${w.n ? `<br><span class="n">${esc(w.n)}</span>` : ""}</div></li>`;
+      return `<li>${img ? `<img src="${esc(img)}" alt="${esc(w.t)}" loading="lazy" width="165">` : ""}<div><span class="y">${esc(w.y)}</span> <b>${esc(w.t)}</b>${w.to ? ` <i class="o">${esc(w.to)}</i>` : ""}${w.n ? `<br><span class="n">${esc(w.n)}</span>` : ""}</div></li>`;
     }).join("");
     const gname = m.genre ? genreName(m.genre, l) || p.movement : p.movement;
     const rel = ((m.genre && byGenre.get(m.disc + ":" + m.genre)) || byDisc[m.disc]).filter((x) => x !== m && x.pages[l]?.bio?.length).slice(0, 14);

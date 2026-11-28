@@ -4,12 +4,31 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { eachText } from "./tr_fields.mjs";
+import { eachText, needs } from "./tr_fields.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-export function applyTr(page, dict) {
+// перевод годится, если в нём не осталось английских слов и мусора; имена не переводим машиной — берём из базы мастеров
+const good = (v) => typeof v === "string" && v.trim() && !/[A-Za-z]{3,}/.test(v) && !/\bkgm\b/.test(v);
+// токенизатор модели оставляет пробелы у дефисов и кавычек: «Мадам- де- Сад», « Море»
+const tidy = (v) => v.replace(/(\S)- (?=\S)/g, "$1-").replace(/« /g, "«").replace(/ »/g, "»").replace(/\s{2,}/g, " ").trim();
+let NAMES = null;
+function worldName(q, lang) {
+  if (!NAMES) {
+    NAMES = {};
+    const f = join(root, "data", "world.json");
+    if (existsSync(f)) for (const r of JSON.parse(readFileSync(f, "utf8"))) NAMES[r[0]] = { ru: r[3], uk: r[4] };
+  }
+  const v = NAMES[q]?.[lang];
+  return v && /[А-Яа-яІіЇїЄєҐґ]/.test(v) ? v : null;
+}
+export function applyTr(page, dict, lang) {
   let n = 0;
-  eachText(page, (s) => { const v = dict[s]; if (v) n++; return v });
+  eachText(page, (s, kind) => {
+    const v = kind === "name" ? worldName(page.q, lang) : dict[s];
+    if (good(v)) { n++; return tidy(v) }
+  });
+  // описание работы, которое так и не удалось перевести, не показываем: лучше без подписи, чем вперемешку языков
+  for (const w of page.works || []) if (needs(w.n)) { delete w.n; n++ }
   return n;
 }
 export function applyAll() {
@@ -21,7 +40,7 @@ export function applyAll() {
     for (const name of readdirSync(dir)) {
       const pages = JSON.parse(readFileSync(join(dir, name), "utf8"));
       let n = 0;
-      for (const p of Object.values(pages)) n += applyTr(p, dict);
+      for (const p of Object.values(pages)) n += applyTr(p, dict, lang);
       if (n) writeFileSync(join(dir, name), JSON.stringify(pages));
       total += n;
     }

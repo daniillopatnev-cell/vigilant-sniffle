@@ -46,13 +46,13 @@ const viewLinks=(p,i,k,tt)=>`<span class="wlinks"><a class="yt inline" href="${a
 function worksBody(p,i){
   const g=galItems(p.id), shown=new Set(g.map(w=>w.file).filter(Boolean));
   const all=i.works.map((w,k)=>({w,k}));
-  const list=items=>`<ol class="works">${items.map(({w,k})=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div><div class="n">${esc(n)}</div>${
-    i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`
-    :i.disc==="art"?viewLinks(p,i,k,tt):""}</div></li>`}).join("")}</ol>`;
+  const list=items=>`<ol class="works">${items.map(({w,k})=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div>${w?.to?`<div class="to">${esc(w.to)}</div>`:""}${n?`<div class="n">${esc(n)}</div>`:""}${
+    i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,w?.to||tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`
+    :i.disc==="art"?viewLinks(p,i,k,w?.to||tt):""}</div></li>`}).join("")}</ol>`;
   // работы художника без изображений — карточками-«рамками» с названием, годом и ссылками
   const cards=items=>`<div class="wcards">${items.map(({w,k})=>{const [y,tt,n]=wk(w);return `<article class="wcard">
     <div class="wtile" style="--c:${WTONES[k%WTONES.length]}"><span class="wy">${esc(y)}</span><span class="wt">${esc(tt)}</span><span class="wc" title="${esc(t("noImagesNote"))}">©</span></div>
-    <div class="wbody">${n?`<p class="n">${esc(n)}</p>`:""}${viewLinks(p,i,k,tt)}</div></article>`}).join("")}</div>`;
+    <div class="wbody">${w?.to?`<p class="to">${esc(w.to)}</p>`:""}${n?`<p class="n">${esc(n)}</p>`:""}${viewLinks(p,i,k,w?.to||tt)}</div></article>`}).join("")}</div>`;
   if(g.length){
     const rest=GALLERY[p.id]?[]:all.filter(({w})=>!(w&&!Array.isArray(w)&&shown.has(w.img)));
     return galleryHTML(p.id)+(rest.length?`<h4 class="flabel more-works">${t("moreWorks")}</h4>${list(rest)}`:"");

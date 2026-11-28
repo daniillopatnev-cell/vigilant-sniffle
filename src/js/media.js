@@ -147,7 +147,7 @@ function customGallery(id){
   const q=p.custom.wd?.q;
   // своя копия из пакета (везде), иначе — с Commons (кроме claude.ai); для полного экрана вне claude.ai — крупная версия
   const g=(L.works||[]).filter(w=>w.img).map(w=>{const own=mediaURL("a",q,w.img);
-    return {img:own||(isClaude?null:commonsThumb(w.img,960)),big:isClaude?null:commonsThumb(w.img,1280),t:w.t,y:w.y,n:w.n,file:w.img}}).filter(w=>w.img);
+    return {img:own||(isClaude?null:commonsThumb(w.img,960)),big:isClaude?null:commonsThumb(w.img,1280),t:w.t,to:w.to,y:w.y,n:w.n,file:w.img}}).filter(w=>w.img);
   for(const m of MUSEUM[q]||[]){
     const own=mediaURL("a",q,m.id), iiif=`https://www.artic.edu/iiif/2/${encodeURIComponent(m.img)}/full/843,/0/default.jpg`;
     if(own||!isClaude) g.push({img:own||iiif,big:isClaude?null:iiif,t:m.t,y:m.y,n:t("aicCredit"),link:m.link});
@@ -170,7 +170,7 @@ function galleryHTML(id){
     <div class="gal-track" id="galTrack" tabindex="0" aria-label="${t("gallery")}">
       ${g.map((w,k)=>`<figure class="slide" data-k="${k}">
         <button class="zoom" data-action="lightbox" data-k="${k}" aria-label="${esc(t("open"))}: ${esc(loc(w.t))}"><img src="${w.img}" alt="${esc(loc(w.t))}" loading="lazy" draggable="false"><span class="hint">${t(canHover?"zoomHint":"zoomTap")}</span></button>
-        <figcaption><span class="y">${esc(loc(w.y))}</span><span class="t">${esc(loc(w.t))}</span>${w.pl?`<span class="pl">${esc(loc(w.pl))}</span>`:""}<span class="n">${esc(loc(w.n))}</span></figcaption></figure>`).join("")}
+        <figcaption><span class="y">${esc(loc(w.y))}</span><span class="t">${esc(loc(w.t))}</span>${w.to?`<span class="to">${esc(w.to)}</span>`:""}${w.pl?`<span class="pl">${esc(loc(w.pl))}</span>`:""}<span class="n">${esc(loc(w.n))}</span></figcaption></figure>`).join("")}
     </div>
     <div class="thumbs">${g.map((w,k)=>`<button data-action="gal-go" data-k="${k}" aria-current="${k===0}" aria-label="${esc(loc(w.t))}"><img src="${w.img}" alt="" loading="lazy"></button>`).join("")}</div>
     <p class="gal-note">${t(GALLERY[id]?"galNote":"galNoteWd")}</p></div>`;
