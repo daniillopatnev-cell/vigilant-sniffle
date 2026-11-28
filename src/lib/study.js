@@ -18,7 +18,7 @@ export function studyPrompt({ name, years, country, movement, disc, lang, source
 Master: ${name}${years ? ` (${years})` : ""}${country ? `, ${country}` : ""}${movement ? `, ${movement}` : ""}.
 Source text — use it ONLY as a source of facts, never copy its sentences:
 """
-${String(source || "").slice(0, 6000)}
+${String(source || "").slice(0, 4500)}
 """
 ${facts?.length ? `Known facts: ${facts.join(" ")}\n` : ""}${w ? `Major works: ${w}\n` : ""}
 Write in ${ST_LANG[lang] || "English"}. Rules:

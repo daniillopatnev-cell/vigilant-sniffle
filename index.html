@@ -657,6 +657,8 @@
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   .sitefoot{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;padding:28px 0 40px;font-size:13px;color:var(--muted)}
   .sitefoot a{color:inherit}
+  /* на телефоне шапка в два ряда занимала бы четверть экрана — она уезжает вместе со страницей */
+  @media (max-width:600px){header{position:relative}}
 </style>
 </head>
 <body>
@@ -3692,7 +3694,7 @@ function studyPrompt({ name, years, country, movement, disc, lang, source, facts
 Master: ${name}${years ? ` (${years})` : ""}${country ? `, ${country}` : ""}${movement ? `, ${movement}` : ""}.
 Source text — use it ONLY as a source of facts, never copy its sentences:
 """
-${String(source || "").slice(0, 6000)}
+${String(source || "").slice(0, 4500)}
 """
 ${facts?.length ? `Known facts: ${facts.join(" ")}\n` : ""}${w ? `Major works: ${w}\n` : ""}
 Write in ${ST_LANG[lang] || "English"}. Rules:
