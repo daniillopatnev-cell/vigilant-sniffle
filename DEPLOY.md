@@ -16,7 +16,7 @@
 
 ## Что нужно один раз
 
-1. **Node.js 18 или новее** — https://nodejs.org (кнопка LTS). Проверить: `node -v`.
+1. **Node.js 22 или новее** — https://nodejs.org (кнопка LTS). Проверить: `node -v`.
 2. **Аккаунт Cloudflare** — https://dash.cloudflare.com/sign-up (бесплатно, карта не нужна).
 3. **Ключ Claude API** — https://console.anthropic.com → Settings → API Keys → Create Key.
    В разделе Billing пополни баланс и **поставь месячный лимит расходов** — тогда больше этой суммы не спишется ни при каких условиях.
