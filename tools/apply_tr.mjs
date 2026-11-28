@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Подставляет переводы из data/tr/<язык>.json в готовые страницы data/pages/<язык>/*.json.
 // Словари делает tools/translate.py (GitHub Actions → «Перевод подписей»). Запуск: node tools/apply_tr.mjs
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eachText } from "./tr_fields.mjs";
@@ -30,6 +30,7 @@ export function applyAll() {
 }
 // --dump: выписать, что ещё не переведено (data/tr/todo-<язык>.json: {текст: вид}) — это читает tools/translate.py
 export function dumpTodo() {
+  mkdirSync(join(root, "data", "tr"), { recursive: true });
   for (const lang of ["uk", "ru"]) {
     const f = join(root, "data", "tr", lang + ".json"), dir = join(root, "data", "pages", lang);
     const dict = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {};
