@@ -1,6 +1,7 @@
 # Настройки Cloudflare для Folio. Первый запуск: npm run setup (см. DEPLOY.md)
 name = "folio"
 main = "server/worker.js"
+account_id = "b679afe3a440aec857542cde2fd90ce8"
 compatibility_date = "2025-09-01"
 
 # сам сайт: index.html, картинки, записи и мировая база (папку собирает npm run site)

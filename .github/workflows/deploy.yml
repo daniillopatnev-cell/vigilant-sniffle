@@ -1,7 +1,7 @@
 # Публикует сайт на Cloudflare после каждого изменения в main.
 # Нужны секреты репозитория (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN  — токен Cloudflare (шаблон «Edit Cloudflare Workers» + D1 Edit)
-#   CLOUDFLARE_ACCOUNT_ID — b679afe3a440aec857542cde2fd90ce8
+#   (номер аккаунта записан в wrangler.toml)
 name: Публикация на Cloudflare
 on:
   push:
@@ -25,5 +25,4 @@ jobs:
       - run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: "false"
