@@ -137,7 +137,6 @@ document.addEventListener("click",async e=>{
   if(a==="mp-next"){stepTrack(1);return}
   if(a==="mp-close"){stopTrack();return}
   if(a==="mp-open"){current=b.dataset.id;view="page";confirmRemove=false;chatConfirm=false;render();setTimeout(()=>document.querySelector(".listen")?.scrollIntoView({behavior:"smooth",block:"center"}),50);return}
-  if(a==="study-retry"){const k=current+":"+LANG; delete studyErr[k]; loadStudy(current); return}
   if(a==="note-color"||a==="note-del"||a==="note-go"||a==="notes-filter"){noteAction(a,b);return}
   if(a==="chat-q"){chatAsk(current,b.textContent);return}
   if(a==="chat-note"){chatToNotes(+b.dataset.k);return}

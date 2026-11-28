@@ -86,7 +86,7 @@ function render(keepScroll){
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id); else loadStudy(p.id)}}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id)}}
   if(view==="page"||view==="notes") fitNotes(app);
   syncURL();
   if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
@@ -229,7 +229,7 @@ function pageView(){
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section(num(),t("bio"),"bio",p,bioBody(p,i))}
+    ${section(num(),t("bio"),"bio",p,`<div class="bio">${(p.custom?wbCleanBio(i.bio):i.bio).map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
     ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,worksBody(p,i))}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>

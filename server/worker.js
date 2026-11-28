@@ -14,7 +14,6 @@
    ===================================================================== */
 import Anthropic from "@anthropic-ai/sdk";
 import { wbBuild, wbResolve } from "../src/lib/wikibuild.js";
-import { studyPrompt, studyParse, studyCheck } from "../src/lib/study.js";
 
 const COOKIE = "folio_sid";
 const SESSION_DAYS = 60;
@@ -61,7 +60,6 @@ async function route(req, env, ctx, url) {
     return json({ user: user ? { email: user.email } : null, invite: !!env.INVITE_CODE, ai: !!(env.ANTHROPIC_API_KEY || env.AI) });
   }
   if (p === "/api/master" && m === "GET") return master(req, env, ctx, url);
-  if (p === "/api/study" && m === "GET") return study(req, env, url);
   if (p === "/api/register" && m === "POST") return register(req, env);
   if (p === "/api/login" && m === "POST") return login(req, env, ctx);
   if (p === "/api/logout" && m === "POST") return logout(req, env);
@@ -214,73 +212,6 @@ async function master(req, env, ctx, url) {
   try { data = await build() } catch (e) { console.error("wikibuild", q, e.message); return json({ error: "source" }, 502) }
   if (!data) return json({ error: "not_found" }, 404);
   return cached(data, { "x-folio-cache": "miss" });
-}
-
-/* ---------- конспект мастера: биография своими словами вместо копии статьи ----------
-   Пишется один раз (Claude, если есть ключ, иначе Workers AI) и дальше отдаётся всем из базы.
-   Новых конспектов в день — не больше STUDY_DAILY_LIMIT (бесплатные «нейроны» Cloudflare делятся с чатом). */
-async function study(req, env, url) {
-  const q = url.searchParams.get("q") || "", lang = url.searchParams.get("lang");
-  if (!/^Q\d{1,10}$/.test(q)) return json({ error: "q" }, 400);
-  if (!["ru", "uk", "en"].includes(lang)) return json({ error: "lang" }, 400);
-  const row = await env.DB.prepare("SELECT data FROM study WHERE q=? AND lang=?").bind(q, lang).first();
-  if (row) return json({ data: JSON.parse(row.data) }, 200, { "cache-control": "public, max-age=3600" });
-  if (url.searchParams.get("cached")) return json({ error: "none" }, 404);
-  if (!env.ANTHROPIC_API_KEY && !env.AI) return json({ error: "ai_off" }, 503);
-  const page = await sourcePage(env, url, q, lang);
-  if (!page) return json({ error: "not_found" }, 404);
-  const day = new Date().toISOString().slice(0, 10);
-  if ((await bump(env, "study:" + ip(req), day)) > Number(env.STUDY_IP_LIMIT || 40)) return json({ error: "limit" }, 429);
-  if ((await bump(env, "study:*", day)) > Number(env.STUDY_DAILY_LIMIT || 80)) return json({ error: "limit" }, 429);
-  const ua = `FolioStudySite/1.0 (${url.origin}; educational, non-commercial)`;
-  const source = (await wikiText(page.wiki, ua)) || (page.bio || []).join("\n\n");
-  const prompt = studyPrompt({ name: page.name, years: page.years, country: page.country, movement: page.movement, disc: page.disc, lang, source, facts: page.facts, works: page.works });
-  let out = null, model = "";
-  for (let i = 0; i < 2 && !out; i++) {
-    try { const r = await studyLLM(env, prompt, i); model = r.model; out = studyCheck(studyParse(r.text), source, lang); }
-    catch (e) { console.error("study", q, lang, e?.message || e); if (/neuron|quota|4006|429/i.test(String(e?.message))) return json({ error: "limit" }, 429); }
-  }
-  if (!out) return json({ error: "ai" }, 502);
-  await env.DB.prepare("INSERT INTO study(q,lang,data,model,created) VALUES(?,?,?,?,?) ON CONFLICT(q,lang) DO UPDATE SET data=excluded.data, model=excluded.model, created=excluded.created")
-    .bind(q, lang, JSON.stringify(out), model, Date.now()).run();
-  return json({ data: out });
-}
-// страница-источник: из заранее собранных (файлы сайта) или из общей базы мастеров
-async function sourcePage(env, url, q, lang) {
-  try {
-    const r = await env.ASSETS.fetch(new Request(new URL(`/data/pages/${lang}/${Number(q.slice(1)) % 64}.json`, url.origin)));
-    if (r.ok) { const p = (await r.json())[q]; if (p) return p; }
-  } catch {}
-  const row = await env.DB.prepare("SELECT data FROM masters WHERE q=? AND lang=?").bind(q, lang).first();
-  return row ? JSON.parse(row.data) : null;
-}
-// текст статьи (начало, до 6000 знаков) — только как источник фактов для конспекта
-async function wikiText(wiki, ua) {
-  const m = String(wiki?.url || "").match(/^https:\/\/([a-z-]{2,12})\.wikipedia\.org\/wiki\/(.+)$/);
-  if (!m) return "";
-  const api = `https://${m[1]}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=extracts&explaintext=1&exchars=6000&redirects=1&titles=${m[2]}`;
-  try {
-    const r = await fetch(api, { headers: { "user-agent": ua } });
-    if (!r.ok) return "";
-    return (await r.json())?.query?.pages?.[0]?.extract || "";
-  } catch { return "" }
-}
-async function studyLLM(env, prompt, attempt) {
-  if (env.ANTHROPIC_API_KEY) {
-    const model = env.STUDY_MODEL || "claude-haiku-5-5";
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1 });
-    const msg = await client.messages.create({ model, max_tokens: 2500, messages: [{ role: "user", content: prompt }] });
-    return { model, text: msg.content.filter((c) => c.type === "text").map((c) => c.text).join("") };
-  }
-  const models = (env.WORKERS_AI_MODEL ? [env.WORKERS_AI_MODEL] : []).concat(WAI_MODELS);
-  let last;
-  for (const model of [...new Set(models)]) {
-    try {
-      const out = await env.AI.run(model, { messages: [{ role: "user", content: prompt }], max_tokens: 1800, temperature: attempt ? 0.7 : 0.35 });
-      return { model, text: waiText(out) };
-    } catch (e) { last = e; if (/neuron|quota|4006|429/i.test(String(e?.message))) throw e; }
-  }
-  throw last;
 }
 
 /* ---------- ИИ ---------- */

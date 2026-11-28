@@ -58,7 +58,7 @@ async function warmLangs(){
   const lang=LANG; let n=0;
   for(const p of S.pages){
     const c=p.custom, q=c?.wd?.q; if(!q||c.i18n?.[lang]) continue;
-    const r=await packPage(q,lang); if(r&&LANG===lang&&!c.i18n?.[lang]){applyMaster(p,r,lang); n++}
+    const r=await packPage(q,lang); if(r&&LANG===lang&&!c.i18n?.[lang]){applyMaster(p,r,lang); n++; if(r.more&&!isClaude) setTimeout(()=>moreBio(p.id,q,c.disc,lang),400*n)}
   }
   if(n){save(); if(view==="home") render(true)}
 }
@@ -113,7 +113,7 @@ async function buildFromWiki(id,force){
     if(!r) r=await fetchMaster({q,name:c.seedName,disc,lang});
     const cur=S.pages.find(x=>x.id===id); if(!cur) return;
     // в готовой странице короткое вступление — показываем сразу, а полный текст догружаем в фоне
-    // полный текст статьи больше не догружаем: на странице — конспект своими словами (studynote.js)
+    if(fromPack&&r.more&&!isClaude) setTimeout(()=>moreBio(id,q||r.q,disc,lang),50);
     if(!r){cur.custom.err={...(cur.custom.err||{}),[lang]:t("wikiNone",c.seedName)}; save(); return}
     applyMaster(cur,r,lang); save();
     if(view!=="page"||current!==id) toast(t("tReady",r.name));

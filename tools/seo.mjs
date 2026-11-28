@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync
 import { join, dirname } from "node:path";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
-import { studyFallback } from "../src/lib/study.js";
+import { wbCleanBio } from "../src/lib/wikibuild.js";
 
 const LANGS = ["ru", "uk", "en"];
 const DISCS = ["art", "lit", "music"];
@@ -21,8 +21,6 @@ const L = {
     facts: "Факты", related: (g) => `Ещё в направлении «${g}»`, relatedDisc: (d) => `Ещё: ${d.toLowerCase()}`, cta: "Изучать в Folio →",
     ctaSub: "Добавь мастера в свою коллекцию: заметки, прогресс, галерея, вопросы ИИ.", catalog: "Каталог мастеров",
     src: "Источники: биография — Википедия (CC BY-SA 4.0), произведения и факты — Wikidata (CC0), изображения — Wikimedia Commons.",
-    stLife: "Жизнь в нескольких датах", stLook: { art: "Как узнать его картины", lit: "Перед тем как читать", music: "Как слушать" }, stRem: "Запомни",
-    stSrc: "Конспект Folio по материалам Википедии и Wikidata", stFull: "Полная биография в Википедии", stCta: "Подробный конспект — в Folio",
     article: "Статья в Википедии", portrait: "Портрет", app: "Открыть Folio", all: (d) => `Все ${d} по алфавиту`, more: "все →",
     hubTitle: "Каталог мастеров: художники, писатели и композиторы", hubH1: "Каталог мастеров",
     hubIntro: (n) => `Folio — личный атлас мастеров: изучай по одному художнику, писателю или композитору за раз. Здесь собраны страницы ${n.toLocaleString("ru")} мастеров — с биографией, главными работами и фактами из Википедии и Wikidata.`,
@@ -32,8 +30,6 @@ const L = {
     facts: "Факти", related: (g) => `Ще в напрямі «${g}»`, relatedDisc: (d) => `Ще: ${d.toLowerCase()}`, cta: "Вивчати у Folio →",
     ctaSub: "Додай майстра до своєї колекції: нотатки, прогрес, галерея, запитання ШІ.", catalog: "Каталог майстрів",
     src: "Джерела: біографія — Вікіпедія (CC BY-SA 4.0), твори та факти — Wikidata (CC0), зображення — Wikimedia Commons.",
-    stLife: "Життя в кількох датах", stLook: { art: "Як упізнати його картини", lit: "Перед тим як читати", music: "Як слухати" }, stRem: "Запам’ятай",
-    stSrc: "Конспект Folio за матеріалами Вікіпедії та Wikidata", stFull: "Повна біографія у Вікіпедії", stCta: "Докладний конспект — у Folio",
     article: "Стаття у Вікіпедії", portrait: "Портрет", app: "Відкрити Folio", all: (d) => `Усі ${d} за абеткою`, more: "усі →",
     hubTitle: "Каталог майстрів: художники, письменники й композитори", hubH1: "Каталог майстрів",
     hubIntro: (n) => `Folio — особистий атлас майстрів: вивчай по одному художнику, письменнику чи композитору за раз. Тут зібрано сторінки ${n.toLocaleString("uk")} майстрів — з біографією, головними роботами й фактами з Вікіпедії та Wikidata.`,
@@ -43,8 +39,6 @@ const L = {
     facts: "Facts", related: (g) => `More ${g}`, relatedDisc: (d) => `More: ${d.toLowerCase()}`, cta: "Study in Folio →",
     ctaSub: "Add this master to your collection: notes, progress, gallery, questions to the AI.", catalog: "Catalogue of masters",
     src: "Sources: biography — Wikipedia (CC BY-SA 4.0), works and facts — Wikidata (CC0), images — Wikimedia Commons.",
-    stLife: "A life in a few dates", stLook: { art: "How to recognise their paintings", lit: "Before you read", music: "How to listen" }, stRem: "Remember",
-    stSrc: "Folio study note based on Wikipedia and Wikidata", stFull: "Full biography on Wikipedia", stCta: "The full study note is in Folio",
     article: "Wikipedia article", portrait: "Portrait", app: "Open Folio", all: (d) => `All ${d} A–Z`, more: "all →",
     hubTitle: "Catalogue of masters: painters, writers and composers", hubH1: "Catalogue of masters",
     hubIntro: (n) => `Folio is a personal atlas of the masters: study one painter, writer or composer at a time. Here are pages for ${n.toLocaleString("en")} masters, with biographies, major works and facts from Wikipedia and Wikidata.`,
@@ -84,7 +78,6 @@ export function buildSeo(root, out, siteUrl = "") {
   const { M, TERMS, GENRES, CATALOG, PORTRAITS, GALLERY } = loadBuiltins(root);
   const genreName = (g, l) => (g && (TERMS[g]?.[l]?.name || GENRES[g]?.[l])) || "";
 
-  const STUDY = existsSync(join(root, "data", "study.json")) ? JSON.parse(readFileSync(join(root, "data", "study.json"), "utf8")) : {};
   // --- все мастера: q -> {disc, genre, rank, pages: {ru, uk, en}}
   const world = JSON.parse(readFileSync(join(root, "data", "world.json"), "utf8"));
   const info = new Map();
@@ -156,7 +149,9 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 
   // --- страницы мастеров
   for (const m of all) for (const l of LANGS) {
-    const p = m.pages[l]; if (!p?.bio?.length) continue;
+    const p0 = m.pages[l]; if (!p0?.bio?.length) continue;
+    // текст статьи без «энциклопедических» скобок в начале (даты и места рождения, оригинальное написание, ударения)
+    const p = m.builtin ? p0 : { ...p0, bio: wbCleanBio(p0.bio) };
     const T = L[l], path = url(m, l);
     const alternates = [...LANGS.filter((x) => m.pages[x]?.bio?.length).map((x) => [x, url(m, x)]), ["x-default", url(m, m.pages.en ? "en" : l)]];
     const portrait = m.builtin ? m.portrait : thumb(p.image, 330);
@@ -168,31 +163,23 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     const gname = m.genre ? genreName(m.genre, l) || p.movement : p.movement;
     const rel = ((m.genre && byGenre.get(m.disc + ":" + m.genre)) || byDisc[m.disc]).filter((x) => x !== m && x.pages[l]?.bio?.length).slice(0, 14);
     const app = `/?m=${encodeURIComponent(m.q || m.id)}&lang=${l}`;
-    // биография: у встроенных мастеров — свой текст; у остальных — конспект Folio или справка из фактов (текст Википедии не копируем)
-    const st = !m.builtin && STUDY[l]?.[m.q];
-    const lead = m.builtin ? null : st ? st.lead : studyFallback({ name: p.name, years: p.years, country: p.country, movement: gname, disc: m.disc, lang: l });
-    const srcLine = p.wiki?.url ? `<p class="src">${m.builtin ? "" : T.stSrc + " · "}<a href="${esc(p.wiki.url)}" rel="noopener">${m.builtin ? T.article : T.stFull} ↗</a></p>` : "";
-    const bioHtml = m.builtin ? p.bio.map((x) => `<p>${esc(x)}</p>`).join("") + srcLine
-      : `<p class="lead">${esc(lead)}</p>` + (st ? `${st.life?.length ? `<h3>${T.stLife}</h3><ol class="life">${st.life.map((x) => `<li><b>${esc(x.y)}</b> ${esc(x.t)}</li>`).join("")}</ol>` : ""}${st.look ? `<h3>${T.stLook[m.disc]}</h3><p>${esc(st.look)}</p>` : ""}${st.remember?.length ? `<h3>${T.stRem}</h3><ul class="facts">${st.remember.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`
-        : `<p><a href="${app}">${T.stCta} →</a></p>`) + srcLine;
-    const descText = m.builtin ? p.bio : st ? [lead] : [lead, ...(p.facts || []).slice(0, 2)];
     const body = `<nav class="crumbs"><a href="/${l}/">${T.catalog}</a> › <a href="/${l}/${m.disc}/">${T.disc[m.disc]}</a></nav>
 <article class="master">
 <div class="mhead">${portrait ? `<img class="portrait" src="${esc(portrait)}" alt="${T.portrait}: ${esc(p.name)}" width="200">` : ""}
 <div><p class="eyebrow">${[T.disc[m.disc], p.country, p.years].filter(Boolean).map(esc).join(" · ")}</p>
 <h1>${esc(p.name)}</h1>${gname ? `<p class="movement">${esc(gname)}</p>` : ""}
 <p class="cta"><a class="btn" href="${app}">${T.cta}</a><span>${T.ctaSub}</span></p></div></div>
-<section><h2>${T.bio}</h2>${bioHtml}</section>
+<section><h2>${T.bio}</h2>${p.bio.map((x) => `<p>${esc(x)}</p>`).join("")}${p.wiki?.url ? `<p class="src"><a href="${esc(p.wiki.url)}" rel="noopener">${T.article} ↗</a></p>` : ""}</section>
 ${works ? `<section><h2>${T.works[m.disc]}</h2><ul class="works">${works}</ul></section>` : ""}
 ${p.facts?.length ? `<section><h2>${T.facts}</h2><ul class="facts">${p.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>` : ""}
 ${rel.length ? `<section><h2>${gname ? T.related(gname) : T.relatedDisc(T.disc[m.disc])}</h2><ul class="rel">${rel.map((x) => `<li><a href="${url(x, l)}">${esc(x.pages[l].name)}</a> <span>${esc(x.pages[l].years || "")}</span></li>`).join("")}</ul></section>` : ""}
 </article>`;
-    const ld = { "@context": "https://schema.org", "@type": "Person", name: p.name, description: describe(descText), url: abs(path),
+    const ld = { "@context": "https://schema.org", "@type": "Person", name: p.name, description: describe(p.bio), url: abs(path),
       ...(portrait ? { image: portrait.startsWith("http") ? portrait : abs(portrait) } : {}),
       ...(born ? { birthDate: born } : {}), ...(died ? { deathDate: died } : {}),
       ...(p.country ? { nationality: p.country } : {}),
       sameAs: [p.wiki?.url, m.q ? `https://www.wikidata.org/wiki/${m.q}` : null].filter(Boolean) };
-    write(path, page({ l, title: T.title(p.name), desc: describe(descText), path, alternates, body, og: { type: "profile", image: portrait && (portrait.startsWith("http") ? portrait : abs(portrait)) }, ld }));
+    write(path, page({ l, title: T.title(p.name), desc: describe(p.bio), path, alternates, body, og: { type: "profile", image: portrait && (portrait.startsWith("http") ? portrait : abs(portrait)) }, ld }));
     urls.push(path);
   }
 

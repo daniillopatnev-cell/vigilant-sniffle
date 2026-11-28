@@ -15,7 +15,6 @@
     "styles/music.css",
     "styles/chat.css",
     "styles/board.css",
-    "styles/study.css",
     "styles/reader.css",
     "styles/responsive.css"
   ],
@@ -41,8 +40,6 @@
     "js/notes.js",
     "js/reader.js",
     "lib/wikibuild.js",
-    "lib/study.js",
-    "js/studynote.js",
     "js/world.js",
     "js/server.js",
     "js/actions.js",
