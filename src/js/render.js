@@ -229,7 +229,7 @@ function pageView(){
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section(num(),t("bio"),"bio",p,`<div class="bio">${(p.custom?wbCleanBio(i.bio):i.bio).map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
+    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
     ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,worksBody(p,i))}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>

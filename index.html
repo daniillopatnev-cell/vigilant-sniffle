@@ -639,8 +639,6 @@
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   .sitefoot{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;padding:28px 0 40px;font-size:13px;color:var(--muted)}
   .sitefoot a{color:inherit}
-  /* на телефоне шапка в два ряда занимала бы четверть экрана — она уезжает вместе со страницей */
-  @media (max-width:600px){header{position:relative}}
 </style>
 </head>
 <body>
@@ -2138,7 +2136,7 @@ function pageView(){
   }
   const facts=[...i.facts,...(p.extra?.[LANG]||[])];
   return head+`<div class="sections">
-    ${section(num(),t("bio"),"bio",p,`<div class="bio">${(p.custom?wbCleanBio(i.bio):i.bio).map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
+    ${section(num(),t("bio"),"bio",p,`<div class="bio">${i.bio.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${i.wiki?`<p class="gal-note" style="margin-top:10px">${i.wiki.lang!==LANG?esc(t("wikiLangNote",i.wiki.lang))+" ":""}${t(i.src==="wiki"?"srcData":"wikiSrc")} · <a href="${esc(i.wiki.url)}" target="_blank" rel="noopener">${t("wikiMore")}</a></p>`:""}`)}
     ${section(num(),galItems(p.id).length?t("gallery"):t("works_"+i.disc),"works",p,worksBody(p,i))}
     ${readSec()}
     ${!facts.length&&!sample?"":section(num(),t("facts"),"facts",p,`<div class="facts">${facts.map((f,k)=>`<div class="fact"><b>${String(k+1).padStart(2,"0")}</b>${esc(f)}</div>`).join("")}</div>
@@ -3521,44 +3519,7 @@ async function wbBuild({ q, lang = "en", disc, fetchFn = fetch, ua }) {
    Возвращает { pages: {ru,uk,en}, errors } (языки, где статья не загрузилась, — в errors) или null */
 // абзацы текста статьи: заголовки разделов («== Детство ==») и короткие строки пропускаем
 function wbParas(extract) {
-  return wbCleanBio(String(extract || "").split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s)));
-}
-
-/* Чистка текста статьи от «энциклопедических» вставок: знаки ударения, сноски [1], транскрипция,
-   оригинальное написание имени (італ. Leonardo da Vinci) и скобки с датами и местами рождения и смерти
-   в начале статьи — «(Київ, 1994 — Львів, 2090)». Годы жизни и так показаны на странице. */
-const WB_LANGABBR = /(^|[\s(;,])(англ|італ|итал|фр|франц|нім|нем|ісп|исп|порт|лат|грец|греч|давньогрец|древнегреч|яп|кит|пол|польс|чес|чеш|нідерл|нидерл|гол|рос|рус|укр|івр|ивр|араб|перс|кор|дат|швед|норв|фін|фин|угор|венг|рум|серб|хорв|болг|тур|гр|ідиш|идиш|санскр|ірл|ирл|шотл|валл|ест|эст|литов|латис|латыш|біл|бел|груз|вірм|арм|азерб|кат|галис|словен|словац|ісл|исл|чорног)\.(\s|$)/i;
-const WB_ENLANG = /\b(Italian|French|German|Spanish|Japanese|Chinese|Dutch|Russian|Ukrainian|Polish|Latin|Greek|Portuguese|Czech|Hungarian|Norwegian|Swedish|Danish|Finnish|Hebrew|Yiddish|Arabic|Persian|Korean|Catalan|Romanian|Serbian|Croatian|Turkish|Georgian|Armenian|Belarusian|Lithuanian|Latvian|Estonian|Slovak|Slovene|Irish|Welsh|Icelandic|born|née|né|pronounced|lit\.)\b/;
-function wbTrimParens(s, early) {
-  let out = "", depth = 0, start = -1;
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (ch === "(") { if (depth === 0) start = i; depth++; continue; }
-    if (ch === ")" && depth > 0) {
-      depth--;
-      if (depth === 0) {
-        const inner = s.slice(start + 1, i);
-        const drop = !inner.trim() || /[\[\]/ˈ]|МФА|IPA|listen|слушать|слухати/.test(inner) || WB_LANGABBR.test(inner) || WB_ENLANG.test(inner)
-          || (early(start) && (/\d{3,4}|;/.test(inner) || /\b(нар|род|р)\.\s/.test(inner)));
-        if (!drop) out += s.slice(start, i + 1);
-        start = -1;
-      }
-      continue;
-    }
-    if (depth === 0) out += ch;
-  }
-  if (depth > 0) out += s.slice(start);              // незакрытая скобка — оставляем как есть
-  return out;
-}
-function wbClean(text, first) {
-  let s = String(text || "").normalize("NFD").replace(/[\u0300\u0301]/g, "").normalize("NFC");
-  s = s.replace(/\[\d+\]|\[[a-zа-яіїє ]{1,20}\]/gi, "").replace(/\(\d{8}\)/g, "").replace(/[\u2063\u200b]/g, "");
-  // в первом абзаце даты и места в скобках убираем только в начале — до определения «— художник…»
-  s = wbTrimParens(s, (pos) => first && pos < 260);
-  return s.replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s*\)/g, "").replace(/[ \t]{2,}/g, " ").replace(/^\s*[,;—–-]\s*/, "").trim();
-}
-function wbCleanBio(paras) {
-  return (paras || []).map((p, k) => wbClean(p, k === 0)).filter((p) => p.length > 20);
+  return String(extract || "").split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s));
 }
 
 // article(l, title) — необязательный источник текста статьи (для массовой сборки, где статьи скачаны заранее пачками)
@@ -4095,7 +4056,7 @@ function editDist(a,b,max){
 // насколько имя похоже на запрос: 0 — почти точно; Infinity — не похоже
 function fuzzyScore(query,names){
   const qs=skel(query); if(!qs.length) return Infinity;
-  const qq=qs.join(" "), max=qq.length<6?1:qq.length<10?2:3, first=new Set([qq[0],qq[1]]);   // короткий запрос — меньше «похожих», меньше шума
+  const qq=qs.join(" "), max=qq.length<5?1:qq.length<9?2:3, first=new Set([qq[0],qq[1]]);
   let best=Infinity;
   for(const n of names){ const ws=skel(n);
     for(let i=0;i<ws.length;i++){ if(!first.has(ws[i][0])&&!first.has(ws[i][1])) continue;   // быстрый отсев: другое начало слова

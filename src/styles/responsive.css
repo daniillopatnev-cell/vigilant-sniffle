@@ -3,5 +3,3 @@
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   .sitefoot{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;padding:28px 0 40px;font-size:13px;color:var(--muted)}
   .sitefoot a{color:inherit}
-  /* на телефоне шапка в два ряда занимала бы четверть экрана — она уезжает вместе со страницей */
-  @media (max-width:600px){header{position:relative}}

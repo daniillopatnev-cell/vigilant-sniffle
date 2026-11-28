@@ -82,44 +82,7 @@ export async function wbBuild({ q, lang = "en", disc, fetchFn = fetch, ua }) {
    Возвращает { pages: {ru,uk,en}, errors } (языки, где статья не загрузилась, — в errors) или null */
 // абзацы текста статьи: заголовки разделов («== Детство ==») и короткие строки пропускаем
 export function wbParas(extract) {
-  return wbCleanBio(String(extract || "").split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s)));
-}
-
-/* Чистка текста статьи от «энциклопедических» вставок: знаки ударения, сноски [1], транскрипция,
-   оригинальное написание имени (італ. Leonardo da Vinci) и скобки с датами и местами рождения и смерти
-   в начале статьи — «(Київ, 1994 — Львів, 2090)». Годы жизни и так показаны на странице. */
-const WB_LANGABBR = /(^|[\s(;,])(англ|італ|итал|фр|франц|нім|нем|ісп|исп|порт|лат|грец|греч|давньогрец|древнегреч|яп|кит|пол|польс|чес|чеш|нідерл|нидерл|гол|рос|рус|укр|івр|ивр|араб|перс|кор|дат|швед|норв|фін|фин|угор|венг|рум|серб|хорв|болг|тур|гр|ідиш|идиш|санскр|ірл|ирл|шотл|валл|ест|эст|литов|латис|латыш|біл|бел|груз|вірм|арм|азерб|кат|галис|словен|словац|ісл|исл|чорног)\.(\s|$)/i;
-const WB_ENLANG = /\b(Italian|French|German|Spanish|Japanese|Chinese|Dutch|Russian|Ukrainian|Polish|Latin|Greek|Portuguese|Czech|Hungarian|Norwegian|Swedish|Danish|Finnish|Hebrew|Yiddish|Arabic|Persian|Korean|Catalan|Romanian|Serbian|Croatian|Turkish|Georgian|Armenian|Belarusian|Lithuanian|Latvian|Estonian|Slovak|Slovene|Irish|Welsh|Icelandic|born|née|né|pronounced|lit\.)\b/;
-function wbTrimParens(s, early) {
-  let out = "", depth = 0, start = -1;
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (ch === "(") { if (depth === 0) start = i; depth++; continue; }
-    if (ch === ")" && depth > 0) {
-      depth--;
-      if (depth === 0) {
-        const inner = s.slice(start + 1, i);
-        const drop = !inner.trim() || /[\[\]/ˈ]|МФА|IPA|listen|слушать|слухати/.test(inner) || WB_LANGABBR.test(inner) || WB_ENLANG.test(inner)
-          || (early(start) && (/\d{3,4}|;/.test(inner) || /\b(нар|род|р)\.\s/.test(inner)));
-        if (!drop) out += s.slice(start, i + 1);
-        start = -1;
-      }
-      continue;
-    }
-    if (depth === 0) out += ch;
-  }
-  if (depth > 0) out += s.slice(start);              // незакрытая скобка — оставляем как есть
-  return out;
-}
-export function wbClean(text, first) {
-  let s = String(text || "").normalize("NFD").replace(/[\u0300\u0301]/g, "").normalize("NFC");
-  s = s.replace(/\[\d+\]|\[[a-zа-яіїє ]{1,20}\]/gi, "").replace(/\(\d{8}\)/g, "").replace(/[\u2063\u200b]/g, "");
-  // в первом абзаце даты и места в скобках убираем только в начале — до определения «— художник…»
-  s = wbTrimParens(s, (pos) => first && pos < 260);
-  return s.replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s*\)/g, "").replace(/[ \t]{2,}/g, " ").replace(/^\s*[,;—–-]\s*/, "").trim();
-}
-export function wbCleanBio(paras) {
-  return (paras || []).map((p, k) => wbClean(p, k === 0)).filter((p) => p.length > 20);
+  return String(extract || "").split(/\n+/).map((s) => s.trim()).filter((s) => s.length > 40 && !/^=+.*=+$/.test(s));
 }
 
 // article(l, title) — необязательный источник текста статьи (для массовой сборки, где статьи скачаны заранее пачками)
