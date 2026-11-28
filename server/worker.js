@@ -333,7 +333,11 @@ async function bump(env, who, day) {
 }
 
 /* ---------- мелочи ---------- */
-const ip = (req) => req.headers.get("cf-connecting-ip") || "0";
+// адрес для ограничений частоты — подсеть (IPv4 /24, IPv6 /48): иначе лимит обходится сменой адреса внутри пула
+function ip(req) {
+  const a = req.headers.get("cf-connecting-ip") || "0";
+  return a.includes(":") ? a.split(":").slice(0, 3).join(":") + "::/48" : a.split(".").slice(0, 3).join(".") + ".0/24";
+}
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...headers } });
 }
