@@ -25,6 +25,10 @@
 | `img/art/vangogh-crows.webp` | [Korenveld met kraaien - s0149V1962 - Van Gogh Museum.jpg](https://commons.wikimedia.org/wiki/File:Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg) | Vincent van Gogh | Public domain |
 | `img/people/vangogh.webp` | [Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg](https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg) | Vincent van Gogh | Public domain |
 | `img/people/kahlo.webp` | [Frida Kahlo, by Guillermo Kahlo.jpg](https://commons.wikimedia.org/wiki/File:Frida_Kahlo,_by_Guillermo_Kahlo.jpg) | Guillermo Kahlo | Public domain |
+| `img/art/kahlo-urbano.webp` | [Frida Kahlo, Paisaje urbano, 1925.jpg](https://commons.wikimedia.org/wiki/File:Frida_Kahlo,_Paisaje_urbano,_1925.jpg) | фото: Artotems Co. (картина — Frida Kahlo) | CC BY 2.0 |
+| `img/art/kahlo-piquetitos.webp` | [Unos cuantos piquetitos, Frida, Museo Dolores Olmedo.webp](https://commons.wikimedia.org/wiki/File:Unos_cuantos_piquetitos,_Frida,_Museo_Dolores_Olmedo.webp) | Frida Kahlo | Public domain |
+| `img/art/kahlo-dorothy.webp` | [Le Suicide de Dorothy Hale by Frida Kahlo 1600px.webp](https://commons.wikimedia.org/wiki/File:Le_Suicide_de_Dorothy_Hale_by_Frida_Kahlo_1600px.webp) | Frida Kahlo | Public domain |
+| `img/art/kahlo-tree.webp` | [Arbol de la Esperanza, Mantente Firme (Tree of Hope, Remain Strong) by Frida Kahlo, created in 1946.jpg](https://commons.wikimedia.org/wiki/File:Arbol_de_la_Esperanza,_Mantente_Firme_(Tree_of_Hope,_Remain_Strong)_by_Frida_Kahlo,_created_in_1946.jpg) | Frida Kahlo | CC0 |
 | `img/people/dostoevsky.webp` | [Vasily Perov - Портрет Ф.М.Достоевского - Google Art Project.jpg](https://commons.wikimedia.org/wiki/File:Vasily_Perov_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%A4.%D0%9C.%D0%94%D0%BE%D1%81%D1%82%D0%BE%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_-_Google_Art_Project.jpg) | Vasily Perov | Public domain |
 | `img/people/akhmatova.webp` | [Anna Akhmatova (1912).jpg](https://commons.wikimedia.org/wiki/File:Anna_Akhmatova_(1912).jpg) | Anonymous photographer from Russian Empire (before 1917) Public domain image (ac | Public domain |
 | `img/people/bach.webp` | [Johann Sebastian Bach.jpg](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg) | Elias Gottlob Haussmann | Public domain |
@@ -40,3 +44,12 @@
 ## Записи музыки
 
 Файлы `audio/*.mp3` скачивает `tools/fetch_audio.py` с Wikimedia Commons — только записи со свободными лицензиями (общественное достояние, CC0, CC BY, CC BY-SA); файлы переведены в mp3, длинные записи укорочены. Исходный файл на Commons, исполнитель и лицензия для каждой записи — в `src/data/recordings.js`; на сайте они показаны в строке фрагмента со ссылкой на оригинал.
+
+## Мировая база: картины, портреты и записи
+
+- **Пакеты `media/p/*.wasm` и `media/a/*.wasm`** — уменьшенные копии портретов и картин с Wikimedia Commons для мастеров мировой базы (собирает `tools/fetch_media.py`). Внутри — WebP; имя исходного файла хранится в индексе пакета, на сайте у каждой картины есть ссылка на её страницу на Commons с автором и лицензией.
+- **Картины в `data/pages`** — изображения из Wikidata (P18 произведений) и категорий «Paintings by …» на Commons; на сайте показываются прямо с Commons.
+- **Записи `data/music`, `data/music_works`** — ссылки на аудиофайлы Wikimedia Commons только со свободными лицензиями (общественное достояние, CC0, CC BY, CC BY-SA). Исполнитель и лицензия показаны рядом с каждой записью, ссылка ведёт на страницу файла.
+- **Музей** — работы из открытой коллекции Art Institute of Chicago (CC0), `data/museum.json`.
+- **Биографии** — Википедия (CC BY-SA 4.0), со ссылкой на статью на каждой странице; **факты и произведения** — Wikidata (CC0).
+
