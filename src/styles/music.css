@@ -16,7 +16,7 @@
   .yt:hover{border-bottom-color:var(--accent)}
   .yt.inline{display:inline-block;margin-top:4px}
   @media(max-width:600px){.track{grid-template-columns:44px minmax(0,1fr) auto}.track .yt{grid-column:2/-1;justify-self:start}}
-  .tinfo .rec-badge{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-right:2px;vertical-align:1px}
+  .tinfo .rec-badge,.wrec .rec-badge{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-right:2px;vertical-align:1px}
   .tinfo span a{color:inherit}
   .tinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
   .tinfo b{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.15}
@@ -65,3 +65,10 @@
     .mp-sub{display:none}
     body.has-mp{padding-bottom:96px}
   }
+  /* запись произведения прямо в списке работ */
+  .wrec{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+  .wrec .play{width:34px;height:34px;flex:none}
+  .wrec .seek{flex:1;min-width:120px;max-width:320px}
+  .wrec .ttime{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wrec-src{flex-basis:100%;font-size:12px;color:var(--muted)}
+  .wrec-src a{color:inherit}

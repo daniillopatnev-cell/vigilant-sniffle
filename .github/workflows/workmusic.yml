@@ -1,0 +1,29 @@
+# Ищет свободные записи для каждого произведения композиторов (Wikimedia Commons) → data/music_works.
+# Запуск вручную: Actions → «Медиа: записи произведений» → Run workflow. После — публикация сайта.
+name: "Медиа: записи произведений"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: workmusic
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python tools/fetch_work_music.py
+      - name: Сохранить
+        run: |
+          git config user.name "folio-bot"
+          git config user.email "folio-bot@users.noreply.github.com"
+          git add data/music_works
+          git commit -m "Записи произведений композиторов (Wikimedia Commons)" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done

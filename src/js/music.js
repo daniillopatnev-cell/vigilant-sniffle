@@ -49,10 +49,27 @@ async function loadRecs(p){
   finally{RECBUSY.delete(q)}
   if(RECS.get(q).length&&view==="page"&&S.pages.find(x=>x.id===current)?.custom?.wd?.q===q) render(true);
 }
+/* записи конкретных произведений (data/music_works, собирает tools/fetch_work_music.py): кнопка «Слухати»
+   прямо в списке работ. Ключ "w:<id страницы>", номер — по порядку произведений, у которых запись есть */
+const WREC=new Map(), WRECBUSY=new Set();
+const wrecKey=p=>M[p.id]?"b:"+p.id:p.custom?.wd?.q||null;
+async function loadWorkRecs(p){
+  const k=p&&wrecKey(p); if(isClaude||!k||WREC.has(k)||WRECBUSY.has(k)||!window.fetch) return;
+  WRECBUSY.add(k);
+  const file=k.startsWith("b:")?"builtin":String(Number(k.slice(1))%32);
+  try{const r=await fetch(`./data/music_works/${file}.json`); const j=r.ok?await r.json():{}; WREC.set(k,j[k.startsWith("b:")?k.slice(2):k]||{})}catch{WREC.set(k,{})}
+  finally{WRECBUSY.delete(k)}
+  if(Object.keys(WREC.get(k)).length&&view==="page"&&current===p.id) render(true);
+}
+// [{i: номер произведения, x: запись}] по порядку
+function workRecList(p){const m=p&&WREC.get(wrecKey(p)); return m?Object.keys(m).map(Number).sort((a,b)=>a-b).map(i=>({i,x:m[i]})):[]}
+function workRecPos(p,i){return workRecList(p).findIndex(r=>r.i===i)}
 const recName=(x)=>{const t=x.t; if(typeof t==="string") return {ru:t,uk:t,en:t}; const en=t.en||t.uk||t.ru||""; return {ru:t.ru||en,uk:t.uk||en,en}};
 function recPage(key){return S.pages.find(x=>x.id===String(key).slice(2))}
 // фрагменты: готовые (TRACKS) или подобранные ИИ для композитора из коллекции (ключ "c:<id страницы>")
 function tracksFor(key){
+  if(String(key).startsWith("w:")){const p=recPage(key), list=workRecList(p); if(!list.length) return null;
+    const i=info(p); return list.map(({i:k})=>{const [y,tt]=wk(i.works[k]||[]); return {t:tt||"",y:y||"",inst:"rec",q:(catalogOf(p)?.en||M[p.id]?.en?.name||info(p).name)+" "+(tt||"")}})}
   if(String(key).startsWith("r:")){const p=recPage(key), list=recsOf(p); if(!list?.length) return null;
     const who=catalogOf(p)?.en||p.custom?.i18n?.en?.name||info(p).name;
     return list.map(x=>({t:recName(x),y:x.y||"",inst:"rec",q:who+" "+recName(x).en}))}
@@ -185,6 +202,9 @@ function bufferFor(id){
 /* ---------- настоящие записи (audio/*.mp3), играют потоково через <audio> ---------- */
 const RECFAIL=new Set();
 const recFor=(key,k)=>{const id=key+":"+k; if(RECFAIL.has(id)) return null;
+  if(String(key).startsWith("w:")){const p=recPage(key), x=workRecList(p)[k]?.x; if(!x) return null;
+    const sur=(info(p).name||"").split(/\s+/).pop().toLowerCase(), by=x.by&&!x.by.toLowerCase().includes(sur)&&!/^user:/i.test(x.by)?x.by:"";
+    return {src:x.src,dur:x.d,performer:by,license:x.lic,file:x.f.replace(/^File:/,"")}}
   if(String(key).startsWith("r:")){const p=recPage(key), x=recsOf(p)?.[k]; if(!x) return null;
     const sur=(info(p).name||"").split(/\s+/).pop().toLowerCase(), by=x.by&&!x.by.toLowerCase().includes(sur)&&!/^user:/i.test(x.by)?x.by:"";
     return {src:x.src,dur:x.d,performer:by,license:x.lic,file:x.f.replace(/^File:/,""),t:recName(x)}}
@@ -200,7 +220,7 @@ function media(){
   MEDIA.addEventListener("error",()=>{ // файл не загрузился — тот же фрагмент сыграет синтезатор
     if(!P?.real) return; const {key,k}=P, at=MEDIA.currentTime||P.offset||0;
     RECFAIL.add(key+":"+k); P=null; if(view==="page") render(true);
-    if(String(key).startsWith("r:")){toast(t("recFail")); paintAll(); mediaSession(); return}
+    if(/^[rw]:/.test(String(key))){toast(t("recFail")); paintAll(); mediaSession(); return}
     playTrack(key,k,at);
   });
   return MEDIA;
@@ -343,11 +363,22 @@ function tracksHTML(key){
         <a class="yt" href="${ytLink(trackQuery(key,tr))}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}
     <p class="gal-note">${list.some((_,k)=>recFor(key,k))?t("listenNoteRec"):t("listenNote")}${String(key).startsWith("c:")?" "+t("aiNotes"):""}</p></div>`;
 }
+function workRecHTML(p,i){
+  const pos=workRecPos(p,i); if(pos<0) return "";
+  const key="w:"+p.id, rec=recFor(key,pos); if(!rec) return "";
+  const cur=isCur(key,pos), d=cur?P.dur:rec.dur, at=cur?pos_():0, st=btnState(key,pos);
+  return `<div class="wrec${cur?" on":""}" data-tk="${key}:${pos}">
+    <button class="play ${st}" type="button" data-action="play" data-key="${key}" data-k="${pos}" aria-label="${st==="pause"?t("pause"):t("play")}">${st==="pause"?ICO.pause:ICO.play}</button>
+    <input class="seek" type="range" min="0" max="${(+d).toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${pos}" aria-label="${esc(t("seekLbl"))}" style="--p:${(at/d*100).toFixed(2)}%">
+    <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span>
+    <span class="wrec-src"><span class="rec-badge">${t("recReal")}</span>${rec.performer?" "+esc(rec.performer):""} · <a href="${esc(fileLink(rec.file))}" target="_blank" rel="noopener">${esc(rec.license)}</a></span></div>`;
+}
+const pos_=()=>pos();
 function setRange(el,sec,dur){ if(el===DRAG) return; el.value=sec.toFixed(2); el.style.setProperty("--p",(sec/dur*100).toFixed(2)+"%") }
 function paintProgress(){
   if(!P) return;
   const at=pos(), id=P.key+":"+P.k;
-  document.querySelectorAll(`.track[data-tk="${id}"]`).forEach(row=>{
+  document.querySelectorAll(`.track[data-tk="${id}"],.wrec[data-tk="${id}"]`).forEach(row=>{
     const r=row.querySelector(".seek"); if(r) setRange(r,at,P.dur);
     const c=row.querySelector(".cur"); if(c&&DRAG!==r) c.textContent=fmtSec(at);
   });
@@ -356,7 +387,7 @@ function paintProgress(){
 }
 function paintAll(){
   // строки фрагментов на странице композитора
-  document.querySelectorAll(".track[data-tk]").forEach(row=>{
+  document.querySelectorAll(".track[data-tk],.wrec[data-tk]").forEach(row=>{
     const tk=row.dataset.tk, cut=tk.lastIndexOf(":"), key=tk.slice(0,cut), k=tk.slice(cut+1), cur=isCur(key,+k), st=btnState(key,+k), b=row.querySelector(".play");
     row.classList.toggle("on",!!cur);
     if(b){b.className="play "+st; b.innerHTML=st==="pause"?ICO.pause:ICO.play; b.setAttribute("aria-label",st==="pause"?t("pause"):st==="loading"?t("preparing"):t("play"))}

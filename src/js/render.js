@@ -48,7 +48,7 @@ function worksBody(p,i){
   const g=galItems(p.id), shown=new Set(g.map(w=>w.file).filter(Boolean));
   const all=i.works.map((w,k)=>({w,k}));
   const list=items=>`<ol class="works">${items.map(({w,k})=>{const [y,tt,n]=wk(w);return `<li><span class="y">${esc(y)}</span><div><div class="t">${esc(tt)}</div>${w?.to?`<div class="to">${esc(w.to)}</div>`:""}${n?`<div class="n">${esc(n)}</div>`:""}${
-    i.disc==="music"?`<a class="yt inline" href="${ytLink(workQuery(p,i,k,w?.to||tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`
+    i.disc==="music"?(workRecHTML(p,k)||`<a class="yt inline" href="${ytLink(workQuery(p,i,k,w?.to||tt))}" target="_blank" rel="noopener">${t("listenFull")}</a>`)
     :i.disc==="art"?viewLinks(p,i,k,w?.to||tt):""}</div></li>`}).join("")}</ol>`;
   // работы художника без изображений — карточками-«рамками» с названием, годом и ссылками
   const cards=items=>`<div class="wcards">${items.map(({w,k})=>{const [y,tt,n]=wk(w);return `<article class="wcard">
@@ -93,7 +93,7 @@ function render(keepScroll){
   scrollMsgs();
   applySearch();
   paintAll(); // музыка играет дальше при переходах — обновить её кнопки на новой странице
-  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id); if(p.custom.disc==="music") loadRecs(p)}}
+  if(view==="page"){const p=S.pages.find(x=>x.id===current); const tk=p&&trackKey(p); if(tk) warmUp(tk); if(p?.custom){if(isClaude||info(p).ready) findPhoto(p.id); if(!info(p).ready) buildFromWiki(p.id); if(p.custom.disc==="music") loadRecs(p)} if(p&&(M[p.id]?.disc==="music"||p.custom?.disc==="music")) loadWorkRecs(p)}
   if(view==="page"||view==="notes") fitNotes(app);
   syncURL();
   if(sel){const n=app.querySelector(taSel);if(n){if(taVal!=null)n.value=taVal;n.focus();n.setSelectionRange(...sel)}}
