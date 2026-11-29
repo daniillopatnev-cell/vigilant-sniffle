@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Folio — культурний атлас: художники, письменники й композитори по одному майстру за раз.",
+  "author": "Daniil Lopatnev (https://github.com/daniillopatnev-cell)",
   "homepage": "https://folio.folioatlas.workers.dev",
   "license": "MIT",
   "repository": {

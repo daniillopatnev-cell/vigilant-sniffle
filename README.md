@@ -4,7 +4,8 @@
 
 <p align="center">
   <b>Культурний атлас: вивчай художників, письменників і композиторів — по одному.</b><br>
-  Біографії, картини, справжні записи музики, нотатки, прогрес і кіт-помічник, що живе у стінці.
+  Біографії, картини, справжні записи музики, нотатки, прогрес і кіт-помічник, що живе у стінці.<br>
+  <sub>Автор — <a href="https://github.com/daniillopatnev-cell">Daniil Lopatnev</a></sub>
 </p>
 
 <p align="center">
@@ -142,9 +143,15 @@ npm run server
 
 Як опублікувати власну копію (Cloudflare, база, ШІ, домен, Google) — покроково в [DEPLOY.md](DEPLOY.md). Після першого налаштування сайт публікується сам із кожним комітом у `main`.
 
+## Автор
+
+**Daniil Lopatnev** — [@daniillopatnev-cell](https://github.com/daniillopatnev-cell). Ідея, дизайн і розвиток Folio.
+
+Пропозиції та помилки — в [Issues](https://github.com/daniillopatnev-cell/vigilant-sniffle/issues).
+
 ## Дані та ліцензії
 
-- **Код** — [MIT](LICENSE).
+- **Код** — [MIT](LICENSE), © 2026 Daniil Lopatnev.
 - **Біографії** — Вікіпедія, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); на кожній сторінці є посилання на статтю.
 - **Факти, твори, імена** — Wikidata, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Картини, портрети, записи** — Wikimedia Commons, лише суспільне надбання, CC0, CC BY та CC BY-SA; ліцензія й автор показані біля кожного запису та в повноекранному перегляді картини. Деталі — у [CREDITS.md](CREDITS.md).
@@ -154,4 +161,4 @@ npm run server
 
 **Folio** is a cultural atlas for learning about painters, writers and composers one at a time. It covers 5,300+ masters in Ukrainian, Russian and English, with biographies from Wikipedia, works and facts from Wikidata, paintings and freely licensed recordings from Wikimedia Commons. You also get a cork-board for notes, accounts with sync, an AI chat and Murko the cat, who peeks out of the wall and answers anything, illustrating with real paintings.
 
-It's a framework-free single-page app built from `src/`, a Cloudflare Worker with D1 for accounts and caching, and Workers AI or Claude for the assistant. Run `npm install && npm run dev`, or see [DEPLOY.md](DEPLOY.md) to publish your own copy. Code is MIT; content keeps its original licences (Wikipedia CC BY-SA, Wikidata CC0, Commons per file).
+It's a framework-free single-page app built from `src/`, a Cloudflare Worker with D1 for accounts and caching, and Workers AI or Claude for the assistant. Run `npm install && npm run dev`, or see [DEPLOY.md](DEPLOY.md) to publish your own copy. Created by **Daniil Lopatnev** ([@daniillopatnev-cell](https://github.com/daniillopatnev-cell)). Code is MIT; content keeps its original licences (Wikipedia CC BY-SA, Wikidata CC0, Commons per file).
