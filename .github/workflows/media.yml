@@ -27,5 +27,4 @@ jobs:
           git config user.email "folio-bot@users.noreply.github.com"
           git add data/pages data/music
           git commit -m "Медиа: больше картин и настоящие записи композиторов" || exit 0
-          git pull --rebase
-          git push
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 15; done

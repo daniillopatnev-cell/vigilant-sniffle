@@ -8,35 +8,13 @@
 Выход: data/music_works/<q%32>.json  {Q: {номер_работы: запись}}  и  data/music_works/builtin.json  {id: {…}}.
 Запускается в GitHub Actions (workflow «Медиа: записи произведений»).
 """
-import json, os, re, subprocess, time, glob, urllib.request, urllib.parse, html
+import json, os, re, subprocess, sys, time, glob, urllib.request, urllib.parse, html
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from commons_audio import commons, audio_info, good, other_composer, KNOWN, BAD_NAME as BAD
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-UA = {"user-agent": "FolioStudySite/1.0 (https://folio.folioatlas.workers.dev; educational, non-commercial)"}
 SHARDS = 32
-OK_LIC = re.compile(r"^(public domain|pd|cc0|cc[- ]by)", re.I)
-BAD = re.compile(r"midi|pronunciation|spoken|speech|interview|ringtone|lecture|podcast|excerpt from a film|karaoke|test", re.I)
 STOP = set("the of in for and a an no op nr nos from on to with major minor de la le les der die das und en el il di da del des du op. bwv k kv hob d b c e f g h flat sharp version arr arranged".split())
-
-
-def get(url, tries=6):
-    for k in range(tries):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
-                return json.load(r)
-        except Exception as e:
-            wait = 5 * (k + 1)
-            if hasattr(e, "headers") and e.headers and e.headers.get("retry-after"): wait = max(wait, int(e.headers["retry-after"]))
-            print("  повтор", str(e)[:70], "через", wait, flush=True); time.sleep(wait)
-    return None
-
-
-def commons(**p):
-    p.update(format="json", formatversion=2, maxlag=5)
-    return get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p))
-
-
-def plain(s, n=80):
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()[:n]
 
 
 def norm(s):
@@ -67,28 +45,12 @@ def builtins():
     except Exception as e: print("встроенные мастера не прочитаны:", e); return {}
 
 
-def info(titles):
-    out = {}
-    for i in range(0, len(titles), 40):
-        d = commons(action="query", titles="|".join(titles[i:i + 40]), prop="videoinfo",
-                    viprop="url|size|mime|extmetadata|derivatives", viextmetadatafilter="LicenseShortName|Artist|ObjectName")
-        for pg in (d or {}).get("query", {}).get("pages", []):
-            vi = (pg.get("videoinfo") or [{}])[0]
-            if not vi: continue
-            md = vi.get("extmetadata", {})
-            mp3 = next((x["src"] for x in vi.get("derivatives", []) if "mp3" in (x.get("type") or "") or x.get("src", "").endswith(".mp3")), None)
-            out[pg["title"]] = {"src": mp3 or vi.get("url"), "mime": vi.get("mime", ""), "d": float(vi.get("duration") or 0),
-                                "lic": plain(md.get("LicenseShortName", {}).get("value"), 40), "by": plain(md.get("Artist", {}).get("value"), 70),
-                                "name": plain(md.get("ObjectName", {}).get("value"), 160)}
-        time.sleep(0.4)
-    return out
-
-
 def main():
     todo = {}     # ключ -> {name, works}
     for f in glob.glob(os.path.join(ROOT, "data", "pages", "en", "*.json")):
         for q, p in json.load(open(f, encoding="utf-8")).items():
             if p.get("disc") == "music" and p.get("works"): todo[q] = {"name": p["name"], "works": p["works"]}
+    KNOWN.update((v["name"].split() or [""])[-1].lower() for v in todo.values())
     bi = builtins()
     todo.update({"b:" + k: v for k, v in bi.items()})
     keys = [k for k in todo if k.startswith("b:")] if os.environ.get("ONLY_BUILTIN") else list(todo)[:int(os.environ.get("LIMIT", 100000))]
@@ -106,15 +68,14 @@ def main():
                 if not BAD.search(h["title"]): cand.setdefault(i, []).append(h["title"])
             time.sleep(0.3)
         allf = sorted({f for v in cand.values() for f in v})
-        inf = info(allf) if allf else {}
+        inf = audio_info(allf) if allf else {}
         picked, used = {}, set()
         for i, files in cand.items():
             sw, best = sig(works[i]["t"]), None
             for f in files:
                 x = inf.get(f)
-                if not x or f in used or not x["src"] or not x["mime"].startswith(("audio/", "application/ogg", "video/webm")): continue
-                if not OK_LIC.search(x["lic"] or "") or not (40 <= x["d"] <= 3600) or BAD.search(x["name"]): continue
-                text = f + " " + x["name"] + " " + x["by"]
+                if f in used or not good(f, x, dmin=40, dmax=3600) or other_composer(f, surname): continue
+                text = f + " " + x["name"] + " " + x["by"] + " " + " ".join(x["cats"])
                 if surname and surname not in norm(text): continue
                 sc = score(sw, f + " " + x["name"])
                 if sc < (1.0 if len(sw) <= 2 else 0.75): continue
