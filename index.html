@@ -3724,11 +3724,14 @@ async function wbBuildAll({ q, langs = WB_ALL, disc, fetchFn = fetch, ua, articl
     UNION { BIND("article" AS ?k) ?art schema:about wd:${q}; schema:isPartOf ?site; schema:name ?title.
             FILTER(?site IN (<https://ru.wikipedia.org/>, <https://uk.wikipedia.org/>, <https://en.wikipedia.org/>)) }
   }`;
+  const WB_NOT_WORKS = "wd:Q11424 wd:Q24869 wd:Q202866 wd:Q7889 wd:Q5398426 wd:Q506240 wd:Q21191270 wd:Q24862 wd:Q17517379 wd:Q226730 wd:Q1261214 wd:Q29168811 wd:Q93204 wd:Q63952888 wd:Q2431196 wd:Q15416 wd:Q20650540 wd:Q1107 wd:Q1257444";
   // сначала 30 самых известных произведений, потом их подписи, картинки и даты (так запрос быстрый даже у Пикассо)
   const works = `SELECT ?w ?sl ?img ?d ?l_ru ?l_uk ?l_en ?l_mul ?d_ru ?d_uk ?d_en WHERE {
     { SELECT DISTINCT ?w ?sl WHERE {
         { ?w wdt:P170 wd:${q} } UNION { ?w wdt:P50 wd:${q} } UNION { ?w wdt:P86 wd:${q} } UNION { wd:${q} wdt:P800 ?w }
         MINUS { ?w wdt:P31 wd:Q3331189 }
+        # фильмы, сериалы, игры и аниме, где использована музыка или сюжет мастера, — не его произведения
+        MINUS { ?w wdt:P31 ?nw. VALUES ?nw { ${WB_NOT_WORKS} } }
         ?w wikibase:sitelinks ?sl.
       } ORDER BY DESC(?sl) LIMIT 30 }
     OPTIONAL { ?w wdt:P18 ?img }
