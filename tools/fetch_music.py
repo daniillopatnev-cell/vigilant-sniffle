@@ -10,7 +10,7 @@
 """
 import json, os, re, sys, time, urllib.request, urllib.parse, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from commons_audio import get, commons, audio_info, good, clean_title, other_composer, KNOWN, BAD_NAME as BAD
+from commons_audio import get, commons, audio_info, good, clean_title, other_composer, KNOWN, set_names, is_by, BAD_NAME as BAD
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 UA = {"user-agent": "FolioStudySite/1.0 (https://folio.folioatlas.workers.dev; educational, non-commercial)"}
@@ -34,6 +34,7 @@ def main():
     comp = [r for r in world if r[1] == "music"][:int(os.environ.get("LIMIT", 100000))]
     print("композиторов:", len(comp), flush=True)
     KNOWN.update((r[2].split() or [""])[-1].lower() for r in world if r[1] == "music")
+    set_names([r[2] for r in world if r[1] == "music"])
     cand = {r[0]: [] for r in comp}          # q -> [(title_file, t, y)]
     # 1) Wikidata P51
     qs = list(cand)
@@ -74,7 +75,7 @@ def main():
             if not good(f, x, need_cat=not wd): continue
             if not wd and surname and surname not in f.lower(): continue      # из поиска — фамилия в имени файла
             if not wd and other_composer(f, surname): continue
-            if surname and surname not in (f + " " + x["name"] + " " + x["by"] + " " + " ".join(x["cats"])).lower(): continue  # и Wikidata: файл про этого композитора
+            if not is_by(f + " " + x["name"] + " " + x["by"] + " " + " ".join(x["cats"]), r[2]): continue  # файл про этого композитора, не однофамильца
             title = t or clean_title(f[5:], [r[2], r[3], r[4]])
             key = json.dumps(title, ensure_ascii=False).lower()
             if not title or key in titles: continue

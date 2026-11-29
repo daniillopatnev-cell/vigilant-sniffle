@@ -4,7 +4,7 @@
 и файл лежит в музыкальных категориях Commons (музыка, сонаты, оркестры, фортепиано…), а не в аудиокнигах,
 озвучке Википедии, интервью или произношении слов.
 """
-import html, json, re, time, urllib.parse, urllib.request
+import html, json, re, time, unicodedata, urllib.parse, urllib.request
 
 UA = {"user-agent": "FolioStudySite/1.0 (https://folio.folioatlas.workers.dev; educational, non-commercial)"}
 OK_LIC = re.compile(r"^(public domain|pd|cc0|cc[- ]by)", re.I)
@@ -77,6 +77,41 @@ def good(title, x, dmin=30, dmax=1800, need_cat=True):
 
 
 KNOWN = set()          # фамилии всех композиторов базы (заполняют сборщики)
+NAMES = {}             # фамилия -> полные имена композиторов с этой фамилией, самый известный первым (set_names)
+COMMON_WORDS = set("young brown white black green gray grey field bell rose hill wood day may king price page glass love "
+                   "little long short rich strong hope joy son best new old cook baker taylor smith miller carpenter mason "
+                   "walker hunter fisher porter cole lane bush moon star sun".split())
+
+
+def toks(s):
+    """слова без диакритики: Nørgård → norgard, Dvořák → dvorak"""
+    s = (s or "").lower().replace("ø", "o").replace("æ", "ae").replace("œ", "oe").replace("ß", "ss").replace("ł", "l").replace("đ", "d")
+    s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+    return re.findall(r"[a-z]+|\d+", s)
+
+
+def set_names(full_names):
+    """full_names — английские имена композиторов в порядке известности"""
+    NAMES.clear()
+    for n in full_names:
+        t = toks(n)
+        if t: NAMES.setdefault(t[-1], []).append(n)
+
+
+def is_by(text, name):
+    """запись про этого композитора? фамилия есть; у однофамильцев — их имя; фамилия-слово — с именем"""
+    words, mine = set(toks(text)), toks(name)
+    if not mine or mine[-1] not in words: return False
+    sur, given = mine[-1], set(mine[:-1]) - {"von", "van", "de", "der", "di", "da", "le", "la"}
+    gl = [w for w in mine[:-1] if w not in {"von", "van", "de", "der", "di", "da", "le", "la"}]
+    if len(gl) >= 2: given |= {"".join(w[0] for w in gl)}        # инициалы: CPE, JS, WF
+    others = [o for o in NAMES.get(sur, []) if o != name]
+    if others:
+        theirs = set().union(*(set(toks(o)[:-1]) for o in others)) - given
+        if words & theirs: return False                      # в записи имя другого композитора с той же фамилией
+        if NAMES[sur][0] != name and not (words & (given - set().union(*(set(toks(o)[:-1]) for o in others)))): return False
+    if (sur in COMMON_WORDS or len(sur) <= 3) and not (words & given): return False
+    return True
 
 
 def other_composer(file, surname):

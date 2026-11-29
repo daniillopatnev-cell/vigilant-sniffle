@@ -10,7 +10,7 @@
 """
 import json, os, re, subprocess, sys, time, glob, urllib.request, urllib.parse, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from commons_audio import commons, audio_info, good, other_composer, KNOWN, BAD_NAME as BAD
+from commons_audio import commons, audio_info, good, other_composer, KNOWN, set_names, is_by, BAD_NAME as BAD
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SHARDS = 32
@@ -51,6 +51,8 @@ def main():
         for q, p in json.load(open(f, encoding="utf-8")).items():
             if p.get("disc") == "music" and p.get("works"): todo[q] = {"name": p["name"], "works": p["works"]}
     KNOWN.update((v["name"].split() or [""])[-1].lower() for v in todo.values())
+    world = json.load(open(os.path.join(ROOT, "data", "world.json"), encoding="utf-8"))
+    set_names([r[2] for r in world if r[1] == "music"])
     bi = builtins()
     todo.update({"b:" + k: v for k, v in bi.items()})
     keys = [k for k in todo if k.startswith("b:")] if os.environ.get("ONLY_BUILTIN") else list(todo)[:int(os.environ.get("LIMIT", 100000))]
@@ -76,7 +78,7 @@ def main():
                 x = inf.get(f)
                 if f in used or not good(f, x, dmin=40, dmax=3600) or other_composer(f, surname): continue
                 text = f + " " + x["name"] + " " + x["by"] + " " + " ".join(x["cats"])
-                if surname and surname not in norm(text): continue
+                if not is_by(text, name): continue
                 sc = score(sw, f + " " + x["name"])
                 if sc < (1.0 if len(sw) <= 2 else 0.75): continue
                 rank = (sc, 120 <= x["d"] <= 1500, -abs(x["d"] - 420))
