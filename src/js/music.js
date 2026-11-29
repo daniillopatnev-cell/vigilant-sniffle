@@ -8,6 +8,9 @@ Object.assign(T.ru,{recReal:"запись",listenNoteRec:"Где есть пом
   preparing:"Готовлю звук…",openComposer:"Открыть страницу композитора",resume:"Продолжить"});
 Object.assign(T.uk,{recReal:"запис",listenNoteRec:"Де є позначка «запис» — справжнє виконання з вільною ліцензією з Wikimedia Commons; решту зіграно в браузері за нотами.",trPrev:"Попередній фрагмент",trNext:"Наступний фрагмент",volume:"Гучність",seekLbl:"Перемотування",closePlayer:"Закрити плеєр",
   preparing:"Готую звук…",openComposer:"Відкрити сторінку композитора",resume:"Продовжити"});
+Object.assign(T.ru,{recFail:"Эта запись сейчас не загрузилась — попробуй другую."});
+Object.assign(T.uk,{recFail:"Цей запис зараз не завантажився — спробуй інший."});
+Object.assign(T.en,{recFail:"This recording didn’t load right now — try another one."});
 Object.assign(T.en,{recReal:"recording",listenNoteRec:"Items marked “recording” are real performances under free licences from Wikimedia Commons; the rest are played in your browser from the notes.",trPrev:"Previous excerpt",trNext:"Next excerpt",volume:"Volume",seekLbl:"Seek",closePlayer:"Close player",
   preparing:"Preparing audio…",openComposer:"Open the composer’s page",resume:"Resume"});
 
@@ -35,8 +38,24 @@ function trackQuery(key,tr){
   const who=p?(catalogOf(p)?.en||p.custom?.i18n?.en?.name||info(p).name):composerName(key);
   return who+" "+(tr.t?.en||loc(tr.t));
 }
+/* настоящие записи для композиторов мировой базы: data/music/<q%32>.json (собирает tools/fetch_music.py),
+   звук играет прямо с Wikimedia Commons (на claude.ai чужие файлы закрыты — там их нет). Ключ "r:<id страницы>" */
+const RECS=new Map(), RECBUSY=new Set();
+function recsOf(p){const q=p?.custom?.wd?.q; return !isClaude&&q?RECS.get(q)||null:null}
+async function loadRecs(p){
+  const q=p?.custom?.wd?.q; if(isClaude||!q||RECS.has(q)||RECBUSY.has(q)||!window.fetch) return;
+  RECBUSY.add(q);
+  try{const r=await fetch(`./data/music/${Number(q.slice(1))%32}.json`); RECS.set(q,(r.ok?await r.json():{})[q]||[])}catch{RECS.set(q,[])}
+  finally{RECBUSY.delete(q)}
+  if(RECS.get(q).length&&view==="page"&&S.pages.find(x=>x.id===current)?.custom?.wd?.q===q) render(true);
+}
+const recName=(x)=>{const t=x.t; if(typeof t==="string") return {ru:t,uk:t,en:t}; const en=t.en||t.uk||t.ru||""; return {ru:t.ru||en,uk:t.uk||en,en}};
+function recPage(key){return S.pages.find(x=>x.id===String(key).slice(2))}
 // фрагменты: готовые (TRACKS) или подобранные ИИ для композитора из коллекции (ключ "c:<id страницы>")
 function tracksFor(key){
+  if(String(key).startsWith("r:")){const p=recPage(key), list=recsOf(p); if(!list?.length) return null;
+    const who=catalogOf(p)?.en||p.custom?.i18n?.en?.name||info(p).name;
+    return list.map(x=>({t:recName(x),y:x.y||"",inst:"rec",q:who+" "+recName(x).en}))}
   if(String(key).startsWith("c:")){const p=S.pages.find(x=>x.id===key.slice(2)); return p?.custom?.tracks?.length?p.custom.tracks:null}
   return TRACKS[key]||null;
 }
@@ -165,7 +184,11 @@ function bufferFor(id){
 }
 /* ---------- настоящие записи (audio/*.mp3), играют потоково через <audio> ---------- */
 const RECFAIL=new Set();
-const recFor=(key,k)=>{const id=key+":"+k; return RECFAIL.has(id)?null:RECORDINGS[id]||null};
+const recFor=(key,k)=>{const id=key+":"+k; if(RECFAIL.has(id)) return null;
+  if(String(key).startsWith("r:")){const p=recPage(key), x=recsOf(p)?.[k]; if(!x) return null;
+    const sur=(info(p).name||"").split(/\s+/).pop().toLowerCase(), by=x.by&&!x.by.toLowerCase().includes(sur)&&!/^user:/i.test(x.by)?x.by:"";
+    return {src:x.src,dur:x.d,performer:by,license:x.lic,file:x.f.replace(/^File:/,""),t:recName(x)}}
+  return RECORDINGS[id]||null};
 const durOf=(key,k)=>recFor(key,k)?.dur||trackDur(tracksFor(key)[k]);
 // у записи может быть своё название (например, вся первая часть симфонии, а не только тема)
 const trTitle=(key,k)=>{const r=recFor(key,k); return r?.t?loc(r.t):loc(tracksFor(key)[k].t)};
@@ -176,7 +199,9 @@ function media(){
   MEDIA.addEventListener("ended",()=>{if(P?.real&&P.playing)trackEnded()});
   MEDIA.addEventListener("error",()=>{ // файл не загрузился — тот же фрагмент сыграет синтезатор
     if(!P?.real) return; const {key,k}=P, at=MEDIA.currentTime||P.offset||0;
-    RECFAIL.add(key+":"+k); P=null; if(view==="page") render(true); playTrack(key,k,at);
+    RECFAIL.add(key+":"+k); P=null; if(view==="page") render(true);
+    if(String(key).startsWith("r:")){toast(t("recFail")); paintAll(); mediaSession(); return}
+    playTrack(key,k,at);
   });
   return MEDIA;
 }
@@ -312,7 +337,7 @@ function tracksHTML(key){
     ${list.map((tr,k)=>{const rec=recFor(key,k), d=cur0(key,k)?P.dur:durOf(key,k), cur=isCur(key,k), at=cur?pos():0;
       return `<div class="track ${cur?"on":""}" data-tk="${key}:${k}">
         <button class="play ${btnState(key,k)}" type="button" data-action="play" data-key="${key}" data-k="${k}" aria-label="${cur&&P.playing?t("pause"):t("play")}">${cur&&P.playing?ICO.pause:ICO.play}</button>
-        <div class="tinfo"><b>${esc(trTitle(key,k))}</b><span>${esc(loc(tr.y))} · ${rec?`<span class="rec-badge">${t("recReal")}</span> ${esc(loc(rec.performer)||"")}${rec.license?` · <a href="${esc(fileLink(rec.file))}" target="_blank" rel="noopener">${esc(rec.license)}</a>`:""}`:t("inst_"+tr.inst)}</span>
+        <div class="tinfo"><b>${esc(trTitle(key,k))}</b><span>${loc(tr.y)?esc(loc(tr.y))+" · ":""}${rec?`<span class="rec-badge">${t("recReal")}</span> ${esc(loc(rec.performer)||"")}${rec.license?` · <a href="${esc(fileLink(rec.file))}" target="_blank" rel="noopener">${esc(rec.license)}</a>`:""}`:t("inst_"+tr.inst)}</span>
           <input class="seek" type="range" min="0" max="${d.toFixed(2)}" step="0.1" value="${at.toFixed(2)}" data-key="${key}" data-k="${k}" aria-label="${esc(t("seekLbl"))}: ${esc(trTitle(key,k))}" style="--p:${(at/d*100).toFixed(2)}%"></div>
         <span class="ttime"><span class="cur">${fmtSec(at)}</span> / ${fmtSec(d)}</span>
         <a class="yt" href="${ytLink(trackQuery(key,tr))}" target="_blank" rel="noopener">${t("full")}</a></div>`}).join("")}

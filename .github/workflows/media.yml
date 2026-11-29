@@ -1,0 +1,31 @@
+# Добавляет художникам картины (Wikidata + категории Wikimedia Commons) и собирает настоящие записи
+# для композиторов (Wikimedia Commons) — всё со свободными лицензиями. Сохраняет data/pages и data/music.
+# Запуск вручную: Actions → «Медиа: картины и музыка» → Run workflow. После — публикация сайта.
+name: "Медиа: картины и музыка"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: media
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Картины
+        run: python tools/fetch_more_art.py
+      - name: Музыка
+        run: python tools/fetch_music.py
+      - name: Сохранить
+        run: |
+          git config user.name "folio-bot"
+          git config user.email "folio-bot@users.noreply.github.com"
+          git add data/pages data/music
+          git commit -m "Медиа: больше картин и настоящие записи композиторов" || exit 0
+          git pull --rebase
+          git push

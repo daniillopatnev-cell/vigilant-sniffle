@@ -74,6 +74,8 @@ function trackKey(p){
   const names=[p.custom.seedName,...Object.values(p.custom.i18n||{}).map(x=>x?.name)].filter(Boolean).map(norm);
   const c=CATALOG.find(c=>TRACK_BY_EN[c.en]&&[c.ru,c.uk,c.en].some(n=>names.includes(norm(n))));
   if(c) return TRACK_BY_EN[c.en];
+  // настоящие записи с Wikimedia Commons для композиторов мировой базы (data/music) — раньше, чем ноты от ИИ
+  if(recsOf(p)?.length) return "r:"+p.id;
   return p.custom.tracks?.length?"c:"+p.id:null;
 }
 
